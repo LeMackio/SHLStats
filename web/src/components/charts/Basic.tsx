@@ -22,17 +22,17 @@ export function HBars({ items, max, fmt = (v) => oddsTxt(v), color = () => 'var(
   W = useChartWidth(W)
   if (narrow && labelW > 90 && items.every((it) => it.code)) { items = items.map((it) => ({ ...it, label: it.code! })); labelW = 52; rowH = Math.max(rowH, 28) }
   const mx = max ?? Math.max(1e-9, ...items.map((i) => i.v))
-  const lw = labelW + (logos ? 26 : 0), plotW = W - lw - 58, H = items.length * rowH + 4
+  const lw = labelW + (logos ? 32 : 0), plotW = W - lw - 58, H = items.length * rowH + 4
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img">
       {items.map((it, i) => {
-        const y = i * rowH + 2, w = Math.max(it.v > 0 ? 2 : 0, it.v / mx * plotW), logo = logos && it.code && teams[it.code]?.logo
+        const y = i * rowH + 2, bar = Math.min(rowH - 10, 26), by = y + (rowH - bar) / 2, badge = Math.min(rowH - 6, 24), w = Math.max(it.v > 0 ? 2 : 0, it.v / mx * plotW), logo = logos && it.code && teams[it.code]?.logo
         return (
           <g key={i}>
             <text x={labelW - 6} y={y + rowH / 2 + 4} textAnchor="end" fontSize="13" style={{ fill: 'var(--text)' }}>{it.label}</text>
-            {logo && <image href={logo} x={lw - 24} y={y + 3} width={rowH - 6} height={rowH - 6} />}
-            <rect x={lw} y={y + 5} width={plotW} height={rowH - 10} rx="3" style={{ fill: 'var(--panel-2)' }} />
-            <rect x={lw} y={y + 5} width={w} height={rowH - 10} rx="3" style={{ fill: color(it, i) }}><title>{`${it.label}: ${fmt(it.v)}`}</title></rect>
+            {logo && <image href={logo} x={lw - 26} y={y + (rowH - badge) / 2} width={badge} height={badge} />}
+            <rect x={lw} y={by} width={plotW} height={bar} rx={bar / 3} style={{ fill: 'var(--panel-2)' }} />
+            <rect x={lw} y={by} width={w} height={bar} rx={Math.min(bar / 3, w / 2)} style={{ fill: color(it, i) }}><title>{`${it.label}: ${fmt(it.v)}`}</title></rect>
             <text x={lw + w + 6} y={y + rowH / 2 + 4} fontSize="12" fontWeight="600" style={{ fill: 'var(--muted)' }}>{fmt(it.v)}</text>
           </g>
         )

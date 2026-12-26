@@ -99,7 +99,6 @@ function Match({ g, want }: { g: Game; want: string }) {
             <div className="mbg-side mbg-home"><OutlineLogo code={g.home} /></div>
             <div className="mbg-side mbg-away"><OutlineLogo code={g.away} /></div>
           </div>
-          <div className="crumbs" style={{ padding: '16px 22px 0' }}><a href="#/matcher">Matcher</a> / {tName(g.home)} – {tName(g.away)}</div>
           <div className="mhead" style={{ '--n': Math.max(tName(g.home).length, tName(g.away).length) } as React.CSSProperties}>
             {team(g.home)}
             <div className="mscore">

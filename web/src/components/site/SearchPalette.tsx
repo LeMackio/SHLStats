@@ -16,10 +16,10 @@ const PAGES: CommandItem[] = [
   { id: '#/', label: 'Hem', group: 'Sidor', icon: <House {...icon} /> },
   { id: '#/matcher', label: 'Matcher', group: 'Sidor', icon: <CalendarDays {...icon} />, keywords: ['schema', 'resultat'] },
   { id: '#/tabell', label: 'Tabell', group: 'Sidor', icon: <Table {...icon} />, keywords: ['serietabell'] },
-  { id: '#/tabell/odds', label: 'Odds', description: 'Slutspelschanser och prognos', group: 'Sidor', icon: <Trophy {...icon} />, keywords: ['slutspel', 'prognos', 'guld'] },
+  { id: '#/tabell/odds', label: 'Odds', group: 'Sidor', icon: <Trophy {...icon} />, keywords: ['slutspel', 'prognos', 'guld'] },
   { id: '#/statistik', label: 'Statistik', group: 'Sidor', icon: <ChartColumn {...icon} />, keywords: ['poängliga', 'målvakter'] },
-  { id: '#/nexus', label: 'Nexus', description: 'Skottkvalitet och xG', group: 'Sidor', icon: <Target {...icon} />, keywords: ['xg', 'skott'] },
-  { id: '#/media', label: 'Media', description: 'Målvideor och sammandrag', group: 'Sidor', icon: <Play {...icon} />, keywords: ['video', 'mål'] },
+  { id: '#/nexus', label: 'Nexus', group: 'Sidor', icon: <Target {...icon} />, keywords: ['xg', 'skott'] },
+  { id: '#/media', label: 'Media', group: 'Sidor', icon: <Play {...icon} />, keywords: ['video', 'mål'] },
 ]
 
 // Search across the site (⌘K, Ctrl K or "/"): pages and teams straight away, players and teams as you type.

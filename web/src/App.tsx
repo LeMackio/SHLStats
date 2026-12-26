@@ -82,9 +82,8 @@ export default function App() {
 
   return (
     <>
-      <Header path={path} onSearch={() => setSearchOpen(true)} onSettings={() => setSettingsOpen(true)} />
-      <Rail onSearch={() => setSearchOpen(true)} />
-      <Strip />
+      <Header path={path} onSearch={() => setSearchOpen(true)} onSettings={() => setSettingsOpen(true)}><Strip /></Header>
+      <Rail path={path} onSearch={() => setSearchOpen(true)} />
       <main id="app">
         <PageErrorBoundary key={path}><Suspense fallback={<Skeleton kind={/^\/(lag|spelare)\//.test(path) ? 'profile' : /^\/match\//.test(path) ? 'match' : 'page'} />}>{renderRoute(path)}</Suspense></PageErrorBoundary>
       </main>

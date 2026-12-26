@@ -4,7 +4,7 @@ import { ageOf, fmtDay, initials, normName, POS_SHORT } from '@/lib/format'
 import { resultFor, safeEmbed, safeUrl } from '@/lib/game'
 import { MIN_GP, METRICS, type Card } from '@/lib/cards'
 import { shortName } from '@/lib/stats'
-import { readable, TC, tColor, teamHue } from '@/lib/teams'
+import { readable, tColor, teamHue, vivid } from '@/lib/teams'
 import { useTheme } from '@/lib/theme'
 import { isFinal, type Clip, type Lineup, type LineupPlayer, type NewsItem, type TeamNews } from '@/lib/types'
 import { useNarrow } from '@/lib/useNarrow'
@@ -125,10 +125,8 @@ export function RefHero({ bg, mark, tc, photo, photoCls = '', first, last, badge
           <h1 className="ref-last" style={{ '--w': Math.max(...String(last).split(/\s+/).map((x) => x.length)) } as React.CSSProperties}>{last}</h1>
           {badge && <span className="ref-badge">{badge}</span>}
         </div>
-        <span className="ref-rule" />
         {big.length > 0 && <>
           <div className="ref-big">{big.map(([k, v, unit]) => <div key={k}><span>{k}</span><b className="num">{v}{unit && <small>{unit}</small>}</b></div>)}</div>
-          <span className="ref-rule" />
         </>}
         {facts.length > 0 && <dl className="ref-facts">{facts.map(([k, v]) => <FactRow key={k} k={k} v={v} />)}</dl>}
       </div></div>
@@ -254,12 +252,14 @@ export function LineupGrid({ L, code, absent: showAbsent = false }: { L: Lineup 
   const keys = (o?: Record<string, unknown>) => Object.keys(o || {}).filter((k) => k !== 'null').sort((a, b) => +a - +b)
   return (
     <div className="lu">
-      {L.G?.length ? row('Målvakter', L.G.slice(0, 2), 2) : null}
-      {keys(L.F).map((k) => row(`Kedja ${k}`, L.F![k], 3))}
-      {keys(L.D).map((k) => row(`Backpar ${k}`, L.D![k], 2))}
+      <div className="lu-col">{keys(L.F).map((k) => row(`Kedja ${k}`, L.F![k], 3))}</div>
+      <div className="lu-col">
+        {keys(L.D).map((k) => row(`Backpar ${k}`, L.D![k], 2))}
+        {L.G?.length ? row('Målvakter', L.G.slice(0, 2), 2) : null}
+      </div>
       {absent.length > 0 && <>
         <div className="lu-row lu-out">
-          <span className="lu-lab">Saknas</span>
+          <span className="lu-lab" title="Ordinarie spelare utanför uppställningen">Saknas</span>
           <div className="lu-chips n3">
             {absent.map((p) => (
               <a key={p.id} className="lu-p out" href={`#/spelare/${encodeURIComponent(p.id)}`} title={`${p.name}: ${p.gp} matcher i år, inte med i uppställningen`}>
@@ -268,7 +268,6 @@ export function LineupGrid({ L, code, absent: showAbsent = false }: { L: Lineup 
             ))}
           </div>
         </div>
-        <p className="lu-note">Ordinarie spelare som inte finns med i uppställningen, oftast på grund av skada. SHL publicerar ingen skadelista.</p>
       </>}
     </div>
   )
@@ -276,11 +275,10 @@ export function LineupGrid({ L, code, absent: showAbsent = false }: { L: Lineup 
 
 // The player card on a player's own page: the impact number and the percentiles, in the team's colour
 export function PlayerCardCompact({ x }: { x: Card }) {
-  const { prev, cur } = useData()
   useTheme()
   const grpName = x.grp === 'G' ? 'målvakter' : x.grp === 'D' ? 'backar' : 'forwards', minGp = x.minGp || MIN_GP, pct = Math.round(x.impact * 100)
   const tc = readable(teamHue(x.team))
-  // The impact as a ring in the team colour; each percentile as a bar row (red under 25, grey under 50, team colour above)
+  // The impact as a ring in the team colour; each percentile as a bar row
   const R = 34, C = 2 * Math.PI * R
   return (
     <div className={pcard.card} style={{ '--tc': tc } as React.CSSProperties}>
@@ -298,7 +296,7 @@ export function PlayerCardCompact({ x }: { x: Card }) {
       </div>
       <div className={pcard.grid}>
         {(x.metrics || METRICS).map((m) => {
-          const p = x.pct[m.k], c = p < 0.25 ? 'var(--bad)' : p < 0.5 ? 'color-mix(in oklab, var(--foreground) 35%, transparent)' : tc
+          const p = x.pct[m.k], c = pColor(p, tc)
           return (
             <div key={m.k} className={pcard.row}>
               <span className={pcard.label}>{m.label}</span>
@@ -308,19 +306,19 @@ export function PlayerCardCompact({ x }: { x: Card }) {
           )
         })}
       </div>
-      <p className={pcard.note}>Percentiler bland SHL-{grpName} med minst {minGp} matcher, viktat {prev.slice(0, 2)}/{prev.slice(3)} och {cur.slice(0, 2)}/{cur.slice(3)}.{x.gp < minGp ? ` Litet underlag (${Math.round(x.gp)} viktade matcher).` : ''}</p>
+      {x.gp < minGp && <span className="small-sample">Litet underlag, {Math.round(x.gp)} matcher</span>}
     </div>
   )
 }
 
-// The full player card (Nexus): photo on the club colour, impact, role, and every percentile on a red–grey–blue scale
-const LOW = [217, 72, 95], MID = [128, 140, 156], HIGH = [74, 146, 224]
-const pColor = (p: number) => {
-  const [a, b, t] = p < 0.5 ? [LOW, MID, p / 0.5] : [MID, HIGH, (p - 0.5) / 0.5]
-  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`
-}
+// A percentile's bar: red under 25, grey under 50, the team colour above
+const pColor = (p: number, tc: string) => (p < 0.25 ? 'var(--bad)' : p < 0.5 ? 'color-mix(in oklab, var(--foreground) 35%, transparent)' : tc)
+
+// The full player card (Nexus): photo on the club colour, impact, role and every percentile
 export function PlayerCard({ x, link = true }: { x: Card; link?: boolean }) {
-  const { prev, cur, headshots, tName } = useData()
+  const { headshots, tName } = useData()
+  useTheme()
+  const tc = readable(teamHue(x.team))
   const [broken, setBroken] = useState(false)
   const grpName = x.grp === 'G' ? 'målvakter' : x.grp === 'D' ? 'backar' : 'forwards', minGp = x.minGp || MIN_GP
   const [first, ...rest] = String(x.name).split(' ')
@@ -328,7 +326,7 @@ export function PlayerCard({ x, link = true }: { x: Card; link?: boolean }) {
   const photo = headshots[x.id]?.[1]
   return (
     <article className="pcard" style={{ '--tc': tColor(x.team) } as React.CSSProperties}>
-      <div className="pc-top pc-hero" style={{ '--tc': (TC[x.team] || ['#3a4a5e'])[0] } as React.CSSProperties}>
+      <div className="pc-top pc-hero" style={{ '--tc': vivid(teamHue(x.team)) } as React.CSSProperties}>
         <span className="pc-num" aria-hidden="true">{x.num ?? ''}</span>
         {photo && !broken ? <img className="pc-img" src={photo} alt="" onError={() => setBroken(true)} /> : <span className="pc-ini">{initials(x.name)}</span>}
         <div className="pc-war"><span className="lbl">Påverkan</span><span className="big num">{Math.round(x.impact * 100)}%</span></div>
@@ -338,14 +336,14 @@ export function PlayerCard({ x, link = true }: { x: Card; link?: boolean }) {
           <div className="pc-meta"><span>Ålder <b>{ageOf(x.born)}</b></span><span>Roll <b>{x.role || '–'}</b></span></div>
         </div>
       </div>
-      <div className="pc-grid">
+      <div className="pc-grid" title={`Percentil bland SHL-${grpName}`}>
         {(x.metrics || METRICS).map((m) => {
           const p = x.pct[m.k]
-          return <div key={m.k} className="metric"><span>{m.label}</span><span className="bar"><i style={{ width: `${Math.max(3, p * 100)}%`, background: pColor(p) }} /></span><span className="pct num" style={{ color: pColor(p) }}>{Math.round(p * 100)}%</span></div>
+          return <div key={m.k} className="metric"><span>{m.label}</span><span className="bar"><i style={{ width: `${Math.max(3, p * 100)}%`, background: pColor(p, tc) }} /></span><span className="pct num">{Math.round(p * 100)}%</span></div>
         })}
       </div>
       <div className="pc-foot">
-        <span>Viktat urval {prev} + {cur}, percentil bland SHL-{grpName} (minst {minGp} matcher). {x.gp < minGp && <span className="small-sample">Litet underlag ({Math.round(x.gp)} viktade matcher). Tolka rankningarna försiktigt.</span>}</span>
+        {x.gp < minGp ? <span className="small-sample">Litet underlag, {Math.round(x.gp)} matcher</span> : <span />}
         <span className="mark">SHLSTATS</span>
       </div>
     </article>

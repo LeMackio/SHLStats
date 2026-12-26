@@ -2,13 +2,12 @@ import { Clock, CloudOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 
-// A card on a page: title row (with an optional round arrow to the page with more), body and optional footer. No
+// A card on a page: title row (with an optional round arrow to the page with more) and body. No
 // subtitle: a card whose title and content need explaining gets a clearer title or layout instead.
-export function Panel({ title, more, extra, foot, className = '', id, children }: {
+export function Panel({ title, more, extra, className = '', id, children }: {
   title?: ReactNode
   more?: { href: string; label: string } // the label is the arrow's accessible name and tooltip
   extra?: ReactNode // other controls in the title row (a toggle), which stay there on phones
-  foot?: ReactNode
   className?: string
   id?: string
   children: ReactNode
@@ -23,7 +22,6 @@ export function Panel({ title, more, extra, foot, className = '', id, children }
         </div>
       )}
       <div className="p-body">{children}</div>
-      {foot && <div className="p-foot">{foot}</div>}
     </section>
   )
 }

@@ -27,7 +27,7 @@ export function VideoDialog() {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={styles.content} title={video?.title || 'Video'} description="Video från SHL via Staylive." closeLabel="Stäng video">
+      <DialogContent className={styles.content} title={video?.title || 'Video'} closeLabel="Stäng video">
         {/* The player only exists while the dialog is open */}
         <div className={styles.frame}>
           {open && video && <iframe ref={player} title={video.title} src={video.url} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />}

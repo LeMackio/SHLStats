@@ -33,7 +33,6 @@ ol.lb .v, .kpi b, .score, .gr-num, .gr-time, .gr-rank, .tc-pts, .lfeat-val, .til
 .stamp { letter-spacing: 0; }
 .lsec-tabs { margin-bottom: 10px; }
 .p-body:has(> .seg-wrap + .fill) { grid-template-rows: auto 1fr; }
-.p-foot { padding: 12px 20px; }
 .grow { padding: 12px 16px; border-radius: 14px; }
 .gr-rank { background: var(--panel); }
 /* The place and the score take only the room they need, so the names get the rest */
@@ -49,7 +48,6 @@ ol.lb .v, .kpi b, .score, .gr-num, .gr-time, .gr-rank, .tc-pts, .lfeat-val, .til
 [class*="_track_"] [class*="_button_"] { border-radius: 999px !important; }
 [class*="_track_"] [class*="_selection_"] { border: 0 !important; background: var(--solid) !important; box-shadow: none !important; }
 [class*="_track_"] [class*="_button_"][aria-pressed="true"] { color: var(--on-solid) !important; }
-.tabs .sl-line, .utabs .sl-line { height: 3px; border-radius: 3px; }
 
 /* Your own team: a lime edge, no tinted text */
 table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--panel)); }
@@ -71,26 +69,21 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
 .kpi em.dark { background: var(--solid); color: var(--on-solid); }
 .kpi small { color: var(--muted); font-size: 13px; }
 
-/* ---------- Computers: header, rail, strip ---------- */
+/* ---------- Computers: the rail (the site's menu), and one row with the logo, the score strip and the theme ---------- */
 .rail { display: none; }
 @media (min-width: 701px) {
-  main, .top-in, .strip, #foot { max-width: 1440px; margin-right: auto; margin-left: auto; padding-right: 24px; padding-left: 24px; }
+  body { --edge: 96px; }
+  main, .top-in, #foot { max-width: 1440px; margin-right: auto; margin-left: auto; padding-right: 24px; padding-left: var(--edge); }
   main { gap: 18px; padding-top: 18px; }
 
-  header.top { border: 0; background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .top-in { min-height: 72px; }
-  nav.main { align-self: center; gap: 4px; }
-  nav.main a { display: grid; height: 40px; place-items: center; padding: 0 20px; border-radius: 999px; color: var(--muted); font: 500 14.5px var(--body); }
-  nav.main a.on { color: var(--on-solid); font-weight: 600; }
-  nav.main .sl-pill { top: 0 !important; border-radius: 999px; background: var(--solid); box-shadow: none; }
-  .theme-btn, header [class*="_trigger_"] { border: 1px solid var(--round-line) !important; background: none !important; }
-  .theme-btn { width: 42px; height: 42px; }
-  /* A gap in the page's colour keeps the menu apart from the score strip behind it */
+  header.top { position: relative; border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .top-in { display: flex; min-height: 0; align-items: center; gap: 24px; padding-top: 18px; }
+  header [class*="_trigger_"] { display: none !important; }
+  .theme-btn { width: 42px; height: 42px; border: 1px solid var(--round-line) !important; background: none !important; }
+  /* A gap in the page's colour keeps the menu apart from the cards behind it */
   .theme-menu .theme-toggle { box-shadow: 0 0 0 6px var(--bg); }
-  .favlink, .favlink:hover { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: var(--brand); }
-  .favlink .tb, .favlink .tb img { width: 28px; height: 28px; }
 
-  .strip { border: 0; background: none; }
+  .strip { flex: 1; min-width: 0; padding: 0; border: 0; background: none; }
   .strip-track { gap: 8px; padding: 2px 0; -webkit-mask-image: none; mask-image: none; }
   .s-game { border-radius: 14px; background: var(--panel); box-shadow: none; }
   .s-game:hover { background: var(--float); }
@@ -101,25 +94,24 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
   .strip-btn { border: 1px solid var(--round-line); }
   .strip-btn:hover { border-color: transparent; background: var(--solid); color: var(--on-solid); }
   .strip-today:hover { background: var(--panel); }
-}
-@media (min-width: 701px) and (max-width: 1100px) {
-  nav.main a { padding: 0 13px; }
-  header [class*="_trigger_"] { width: 42px !important; height: 42px !important; justify-content: center; padding: 0 !important; }
-  header [class*="_triggerLabel_"], header [class*="_triggerKey_"] { display: none !important; }
-}
-/* The rail: in the page's left margin from the width where it fits; search leaves the header then */
-@media (min-width: 1101px) {
-  main, .strip, #foot { padding-left: 100px; }
-  header [class*="_trigger_"] { display: none !important; }
-  .rail { position: fixed; z-index: 15; top: 50%; left: max(24px, calc((100vw - 1440px) / 2 + 24px)); display: grid; gap: 6px; padding: 7px; border-radius: 999px; background: var(--rail); transform: translateY(-50%); }
-  .rail-i { position: relative; display: grid; width: 42px; height: 42px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: #f2f2f2; cursor: pointer; text-decoration: none !important; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+
+  .rail { --i: 42px; position: fixed; z-index: 30; top: 50%; left: max(20px, calc((100vw - 1440px) / 2 + 20px)); display: grid; gap: 6px; padding: 7px; border-radius: 999px; background: var(--rail); transform: translateY(-50%); }
+  .rail-i { position: relative; display: grid; width: var(--i); height: var(--i); place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: #f2f2f2; cursor: pointer; text-decoration: none !important; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
   .rail-i .ic { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .rail-i.on, .rail-i:hover, .rail-i:focus-visible { background: #333; color: var(--brand); }
+  .rail-i .tb, .rail-i .tb img { width: 26px; height: 26px; }
+  .rail-i:hover, .rail-i:focus-visible { background: #333; }
+  .rail-i.on { background: var(--brand); color: var(--brand-ink); }
   .rail-i:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
   .rail-t { position: absolute; top: 50%; left: calc(100% + 14px); padding: 8px 12px; border-radius: 10px; background: var(--rail); color: #f2f2f2; font: 500 13px/1 var(--body); opacity: 0; pointer-events: none; transform: translate(-4px, -50%); transition: opacity var(--duration-fast), transform var(--duration-fast) var(--ease-standard); white-space: nowrap; }
   .rail-i:hover .rail-t, .rail-i:focus-visible .rail-t { opacity: 1; transform: translate(0, -50%); }
 }
-@media (min-width: 1101px) and (max-height: 470px) { .rail { display: none; } }
+@media (min-width: 701px) and (max-width: 1100px) {
+  body { --edge: 78px; }
+  .rail { left: 11px; }
+  .top-in { gap: 14px; }
+}
+/* A low window: the menu is the only way around, so it shrinks instead of leaving */
+@media (min-width: 701px) and (max-height: 430px) { .rail { --i: 34px; gap: 2px; padding: 5px; } }
 
 /* ---------- Hem on computers ---------- */
 .ov-row { gap: 18px; }
@@ -146,7 +138,7 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
 
 /* ---------- Matcher on computers: the calendar stays beside the list ---------- */
 .with-side { display: grid; grid-template-columns: 340px minmax(0, 1fr); align-items: start; gap: 18px; }
-.side-card { position: sticky; top: 90px; }
+.side-card { position: sticky; top: 18px; }
 .side-card .p-body { gap: 20px; }
 .daygroups { gap: 16px; }
 @media (max-width: 900px) { .with-side { grid-template-columns: minmax(0, 1fr); } .side-card { position: static; } }
@@ -161,6 +153,131 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
 .clip .thumb { border-radius: 0; }
 .clip .ct { padding: 4px 12px 0; font-family: var(--display); font-weight: 600; letter-spacing: -.01em; }
 .clip .cs { padding: 0 12px 10px; }
+
+/* ---------- Tabs: pills in a tray, like the other toggles ---------- */
+.tabs { display: flex; width: fit-content; max-width: calc(100% - 32px); gap: 2px; margin: 0 16px 16px; padding: 4px; border: 0; border-radius: 999px; background: var(--tile); }
+.tabs a, .tabs a.on { flex: none; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; color: var(--muted); font: 500 14px var(--body); letter-spacing: 0; }
+.tabs a:hover { color: var(--text); }
+.tabs a.on { position: relative; z-index: 1; color: var(--on-solid); font-weight: 600; }
+.tabs a.on .count { color: inherit; opacity: .7; }
+.tabs .sl-pill { top: 0; border-radius: 999px; background: var(--solid); box-shadow: none; }
+
+/* ---------- Page headers in club colour (team, player, game): one flat colour with the crest's outline ---------- */
+.ref { --club: color-mix(in oklab, var(--tc, #333) 84%, #000); --muted-ref: rgba(255, 255, 255, .74); background: var(--club); }
+.ref::before, .ref::after, .ref .ref-bg { display: none; }
+.ref .ref-mark-svg, .ref .ref-mark { opacity: .28; }
+.ref .ref-last, .ref .ref-first { text-shadow: none; }
+.ref .ref-photo { filter: none; }
+.ref .ref-first { font: 500 24px/1.1 var(--display); color: rgba(255, 255, 255, .8); letter-spacing: -.02em; }
+.ref .ref-badge { font-family: var(--display); font-weight: 600; }
+.ref .ref-big { gap: 8px; margin: 22px 0 20px; }
+.ref .ref-big > div { min-width: 92px; padding: 12px 16px 13px; border-radius: 14px; background: rgba(0, 0, 0, .24); }
+.ref .ref-stats { border: 0; background: color-mix(in oklab, var(--tc, #333) 62%, #000); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.ref .ref-stats .ref-row-l { font: 600 17px var(--display); letter-spacing: -.02em; }
+.ref .ref-stats + .tabs { margin-top: 0; }
+.ref .ref-row + .ref-row { border-color: rgba(255, 255, 255, .16); }
+.ref .tabs { z-index: 1; border: 0; background: rgba(0, 0, 0, .28); }
+.ref .tabs a { color: rgba(255, 255, 255, .8); }
+.ref .tabs a:hover { color: #fff; }
+.ref .tabs a.on { color: #0a0a0a; }
+.ref .tabs .sl-pill { background: #fff; }
+.ref .fm { background: rgba(0, 0, 0, .28); color: #fff; }
+.ref .fm-w, .ref .fm-o { background: #1f8a4c; }
+.ref .fm-l, .ref .fm-ol { background: #cf2f3f; }
+.mbg-side { background: color-mix(in oklab, var(--tc) 84%, #000); }
+.mpanel .band { background: none; }
+.mpanel .band::after, .mbg::after { display: none; }
+.mpanel .mmeta { color: var(--text); font-weight: 500; }
+.mpanel .tabs { margin: 0 auto 16px; }
+.skel-hero { background: var(--panel); }
+@media (min-width: 701px) {
+  .ref .ref-main { min-height: 330px; padding: 34px 36px 24px; }
+  .ref .ref-stats { margin-top: 0; padding: 6px 36px 10px; }
+  /* The photo's box is the top row, so it stands on the figures below */
+  .ref { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .ref > .ref-main, .ref > .ref-photo { grid-row: 1; grid-column: 1; }
+  .ref .ref-photo.ref-logo { bottom: 12%; height: 74%; }
+  .ref .tabs { margin: 0 32px 24px; }
+  .ref .ref-stats ~ .tabs { width: auto; max-width: none; margin: 0; padding: 8px 32px 20px; border-radius: 0; background: color-mix(in oklab, var(--tc, #333) 62%, #000); }
+  .mpanel .mhead { padding-bottom: 28px; }
+}
+
+@media (min-width: 701px) and (max-width: 1100px) { .ref .ref-photo.ref-logo { bottom: 28%; height: 48%; } }
+
+/* ---------- Leader cards: the leader on a flat slab in the club's colour, the chosen row solid ---------- */
+.lsec-grid { grid-template-columns: 210px minmax(0, 1fr); align-items: stretch; gap: 14px; }
+.lfeat-slot { display: grid; }
+.lfeat { align-content: space-between; justify-items: start; gap: 8px; overflow: hidden; padding: 18px 18px 0; border-radius: 16px; background: color-mix(in oklab, var(--tc) 84%, #000); color: #fff; text-align: left; }
+.lfeat-info { order: -1; justify-items: start; gap: 7px; }
+.lfeat .lfeat-name, .lfeat .lfeat-name:hover { color: #fff; font-size: 22px; line-height: 1.08; }
+.lfeat .lfeat-meta, .lfeat .lfeat-lbl { color: rgba(255, 255, 255, .8); }
+.lfeat .lfeat-lbl { margin-top: 6px; font: 500 13px var(--body); letter-spacing: 0; text-transform: none; }
+.lfeat .lfeat-val { font-size: 52px; line-height: .95; }
+.lfeat .portrait { width: 100%; max-width: 190px; margin: 0 auto; }
+.lfeat .portrait img { -webkit-mask-image: none; mask-image: none; }
+.ltop10 li { position: relative; z-index: 1; background: var(--tile); border-radius: 12px; }
+.ltop10 .sl-pill { z-index: 0; border-radius: 12px; background: var(--solid); box-shadow: none; }
+.ltop10.has-ind li.on { background: none; }
+.ltop10 li.on, .ltop10.has-ind li.on a, .ltop10.has-ind li.on .r { color: var(--on-solid); }
+.ltop10 li:not(.on):hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); }
+
+/* ---------- Tables: no frame inside the card ---------- */
+.stable > * { border: 0 !important; border-radius: 0 !important; }
+.stable > * > [class*="_footer_"] { height: auto !important; padding: 14px 0 0 !important; border: 0 !important; }
+/* The button for the rest of a list */
+.more, .pg-more { display: block; width: fit-content; min-height: 38px; margin: 4px 0 0; padding: 0 18px; border: 0; border-radius: 999px; background: var(--tile); color: var(--text); font: 500 13.5px/38px var(--body); letter-spacing: 0; text-transform: none; }
+.more:hover, .pg-more:hover { background: var(--solid); color: var(--on-solid); opacity: 1; }
+
+/* ---------- Choices and fields: filled slabs, no outlines ---------- */
+.chip { min-height: 34px; padding: 0 14px; border: 0; background: var(--tile); color: var(--muted); font: 500 13.5px var(--body); }
+.chip[aria-pressed="true"] { background: var(--solid); color: var(--on-solid); }
+
+main button[role="combobox"], main input[class*="_input_"], main [class*="_shell_"] { border-color: transparent !important; border-radius: 12px !important; background: var(--tile) !important; }
+main [class*="_shell_"] input { background: none !important; }
+main button[role="combobox"]:hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)) !important; }
+.tt-seg { padding: 4px; border: 0; border-radius: 999px; background: var(--tile); }
+.tt-seg .sl-pill { background: var(--solid); box-shadow: none; }
+.tt-seg button[aria-pressed="true"] { color: var(--on-solid); }
+
+/* ---------- Player card ---------- */
+.pcard { border-radius: 16px; background: var(--tile); }
+.pcard .pc-hero { background: color-mix(in oklab, var(--tc) 84%, #000); }
+.pcard .pc-hero::after { display: none; }
+.pcard .pc-img { filter: none; }
+.pcard .pc-hero .pc-name, .pcard .pc-hero .pc-war .big { text-shadow: none; }
+.small-sample { justify-self: start; padding: 5px 10px; border-radius: 8px; background: var(--tile); color: var(--text); font-size: 13px; }
+
+/* ---------- Line-ups: forwards beside defence and goalies, each player on one line ---------- */
+.lu-col { display: grid; align-content: start; gap: 14px; }
+@media (min-width: 1000px) {
+  .lu { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px 28px; }
+  .lu > :not(.lu-col) { grid-column: 1 / -1; }
+  .lu-chips.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lu-p { grid-template-columns: 44px minmax(0, 1fr); justify-items: start; gap: 0 12px; align-items: center; padding: 10px 12px; text-align: left; }
+  .lu-p .av { grid-row: 1 / 3; margin: 0; }
+  .lu-p b { align-self: end; } .lu-p small { align-self: start; }
+}
+.lu-p { border-radius: 14px; background: var(--tile); }
+.lu-p b { font-family: var(--display); font-weight: 600; letter-spacing: -.01em; }
+.lu-p.empty { background: none; }
+a.lu-p:hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); }
+
+/* ---------- A goal on the shot map ---------- */
+.smd { position: relative; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 10px 10px 14px; }
+.smd .smd-video { width: 100%; }
+.smd .smd-info { padding: 0 48px 0 6px; }
+.smd > .round { position: absolute; right: 12px; bottom: 14px; }
+
+/* The scoring team's number stands out in black or white: club colours are too dark or light to read here */
+.gl-sc b.on { color: var(--text); }
+
+/* ---------- News ---------- */
+.news-page { display: grid; align-items: start; gap: 18px; }
+.nitem { padding: 8px; border-radius: 14px; background: var(--tile); }
+.nitem:hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); }
+.nitem b { font: 600 15.5px/1.25 var(--display); letter-spacing: -.01em; }
+.narticle-body h1 { font-weight: 600; letter-spacing: -.035em; }
+@media (min-width: 1000px) { .news-page { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } }
 
 /* ---------- Phones ---------- */
 @media (max-width: 700px) {
@@ -178,5 +295,20 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
   .m-sec h2 { font-size: 21px; }
   body:not(.is-home) .m-title { font: 600 26px/1.15 var(--display); letter-spacing: -.04em; text-transform: none; }
   .settings-btn, .m-back, header [class*="_trigger_"] { border-radius: 50% !important; background: var(--panel) !important; }
+  .tabs { max-width: calc(100% - 24px); margin: 0 12px 12px; }
+  .tabs a, .tabs a.on { min-height: 42px; padding: 0 14px; }
+  .ref .ref-first { font-size: 18px; }
+  .ref .ref-big { gap: 6px; margin: 14px 0; }
+  .ref .ref-big > div { min-width: 0; padding: 9px 11px 10px; border-radius: 12px; }
+  .ref .ref-stats + .tabs { margin-top: 12px; }
+  .grow { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 8px; padding: 12px; }
+  .gr-t { grid-template-columns: 28px minmax(0, 1fr) auto auto; gap: 7px; }
+  .gr-t .tb, .gr-t .tb img { width: 28px; height: 28px; }
+  .gr-t b { font-size: 15px; }
+  .gr-end { gap: 0; }
+  .lsec-grid { grid-template-columns: minmax(0, 1fr); }
+  .lfeat { grid-template-columns: minmax(0, 1fr) 132px; align-items: end; padding: 16px 16px 0; }
+  .lfeat-info { padding-bottom: 16px; }
+  .lfeat .portrait { width: 132px; }
   .bottom-nav a.on .ic, .bottom-nav a.bn-hover .ic { color: var(--brand) !important; }
 }

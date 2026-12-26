@@ -57,7 +57,7 @@ const TAB_ICON: Record<string, string> = {
 }
 export type TabDef = { key: string; label: ReactNode; count?: ReactNode; icon?: string }
 
-// A row of tabs that are links (#/tabell, #/tabell/odds …), underlined with a sliding line
+// A row of tabs that are links (#/tabell, #/tabell/odds …), as pills with a sliding highlight
 export function RouteTabs({ base, tabs, active }: { base: string; tabs: TabDef[]; active: string }) {
   const ref = useRef<HTMLElement>(null)
   // Wider than the screen (phones): scroll so the open tab is in view
@@ -67,7 +67,7 @@ export function RouteTabs({ base, tabs, active }: { base: string; tabs: TabDef[]
   }, [active])
   return (
     <nav className="tabs has-ind" aria-label="Flikar" ref={ref}>
-      <SlideIndicator kind="line" active=".on" groupKey={`tabs${base}`} dep={active} />
+      <SlideIndicator kind="pill" active=".on" groupKey={`tabs${base}`} dep={active} />
       {tabs.map((t) => (
         <a key={t.key} href={`#${base}${t.key ? '/' + t.key : ''}`} className={t.key === active ? 'on' : undefined} aria-current={t.key === active ? 'page' : undefined}>
           <Icon name={t.icon || TAB_ICON[t.key]} />{t.label}{t.count ? <span className="count">{t.count}</span> : null}

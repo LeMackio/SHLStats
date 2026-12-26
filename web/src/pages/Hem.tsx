@@ -112,7 +112,7 @@ function Overview() {
           )) : <Empty>Inga fler matcher i grundserien.</Empty>}
         </Panel>
         <Panel title="Slutspelsstrecket" more={{ href: '#/tabell/odds', label: 'Alla odds' }}>
-          <div className="chart"><HBars items={race} max={1} labelW={140} rowH={30} logos color={(it) => (it.v >= 0.5 ? 'var(--accent)' : 'var(--solid)')} /></div>
+          <div className="chart"><HBars items={race} max={1} labelW={140} rowH={52} logos color={(it) => (it.v >= 0.5 ? 'var(--accent)' : 'var(--solid)')} /></div>
         </Panel>
       </div>
       {hls.length > 0 && (

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useData } from '@/data/context'
 import { POS_SHORT } from '@/lib/format'
-import { readable, teamHue, tColor } from '@/lib/teams'
+import { readable, teamHue, vivid } from '@/lib/teams'
 import { useTheme } from '@/lib/theme'
 import { CountUp } from './CountUp'
 import { Seg } from './Layout'
@@ -73,7 +73,7 @@ export function LeaderSection({ sec, hidden = false }: { sec: LeaderSectionDef; 
 function Feature({ p, label, value }: { p: LeaderRow; label: string; value: string }) {
   const [first, ...rest] = String(p.name).split(' ')
   return (
-    <div className="lfeat" style={{ '--tc': tColor(p.team) } as React.CSSProperties}>
+    <div className="lfeat" style={{ '--tc': vivid(teamHue(p.team)) } as React.CSSProperties}>
       <Portrait id={p.id} name={p.name} team={p.team} size="feat" />
       <div className="lfeat-info">
         <a className="lfeat-name" href={`#/spelare/${encodeURIComponent(p.id)}`}>{first}<br />{rest.join(' ')}</a>

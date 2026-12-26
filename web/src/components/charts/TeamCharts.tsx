@@ -90,12 +90,12 @@ export interface ScatterRow { code: string; name: string; x: number | null; y: n
 
 // Attack (x) against defence (y) per team. Fewer goals conceded plots higher, so the best teams sit top right.
 // Defaults to goals per game; the Nexus page passes expected goals.
-export function TeamScatter({ rows, xLabel = 'Gjorda mål per match', what = ['gjorda', 'insläppta'] }: { rows: ScatterRow[]; xLabel?: string; what?: [string, string] }) {
+export function TeamScatter({ rows, xLabel = 'Gjorda mål per match', what = ['gjorda', 'insläppta'], ratio = 0.78 }: { rows: ScatterRow[]; xLabel?: string; what?: [string, string]; ratio?: number }) {
   const { teams, fav } = useData()
   const W = useChartWidth(560)
   const pts = rows.filter((r) => r.x != null && r.y != null) as (ScatterRow & { x: number; y: number })[]
   if (!pts.length) return <Empty>Inga spelade matcher ännu.</Empty>
-  const H = Math.round(W * 0.78), p = 44
+  const H = Math.round(W * ratio), p = 44
   const xs = pts.map((r) => r.x), ys = pts.map((r) => r.y)
   const [x0, x1] = [Math.min(...xs) - 0.2, Math.max(...xs) + 0.2], [y0, y1] = [Math.min(...ys) - 0.2, Math.max(...ys) + 0.2]
   const X = (v: number) => p + (v - x0) / (x1 - x0) * (W - 2 * p), Y = (v: number) => p / 2 + (v - y0) / (y1 - y0) * (H - 1.5 * p)
@@ -143,7 +143,7 @@ export function SpecialTeams({ rows }: { rows: { code: string; name: string; pp:
               {teams[r.code]?.logo && <image href={teams[r.code].logo} x={left - 26} y={y + 3} width="20" height="20" />}
               <rect x={mid - 4 - pp * half} y={y + 5} width={pp * half} height={rowH - 10} rx="3" style={{ fill: 'var(--accent)' }}><title>{`${r.name} powerplay ${pctTxt(pp, 1)}`}</title></rect>
               <text x={mid - 8 - pp * half} y={y + 17} textAnchor="end" fontSize="11" style={{ fill: 'var(--muted)' }}>{Math.round(pp * 100)}</text>
-              <rect x={mid + 4} y={y + 5} width={pkW(pk)} height={rowH - 10} rx="3" style={{ fill: 'var(--good)' }}><title>{`${r.name} boxplay ${pctTxt(pk, 1)}`}</title></rect>
+              <rect x={mid + 4} y={y + 5} width={pkW(pk)} height={rowH - 10} rx="3" style={{ fill: 'var(--solid)' }}><title>{`${r.name} boxplay ${pctTxt(pk, 1)}`}</title></rect>
               <text x={mid + 8 + pkW(pk)} y={y + 17} fontSize="11" style={{ fill: 'var(--muted)' }}>{Math.round(pk * 100)}</text>
             </g>
           )

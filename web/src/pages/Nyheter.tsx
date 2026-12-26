@@ -14,16 +14,14 @@ export function NyheterPage({ id }: { id: string }) {
   if (!n) return <NotFound msg="Nyheten finns inte längre bland de senaste nyheterna." />
   const url = safeUrl(n.url), others = news.filter((x) => x.id !== id)
   return (
-    <>
-      <div className="crumbs"><a href="#/">Översikt</a> / Nyheter</div>
+    <div className="news-page">
       <article className="panel narticle">
         {n.img && <img className="narticle-img" src={n.img} alt="" />}
         <div className="narticle-body">
           <span className="mini-lbl">{n.label ? `${n.label} · ` : ''}{fmtDay(n.date)} {dateParts(n.date).y}</span>
           <h1>{n.title}</h1>
           <p className="narticle-intro">{n.intro}</p>
-          {url && <a className="btn" href={url} target="_blank" rel="noopener">Läs hela artikeln på shl.se ↗</a>}
-          <p className="note">Artikeln är skriven av SHL och publiceras på shl.se.</p>
+          {url && <a className="btn" href={url} target="_blank" rel="noopener">Läs på shl.se</a>}
         </div>
       </article>
       {others.length > 0 && (
@@ -38,6 +36,6 @@ export function NyheterPage({ id }: { id: string }) {
           </div>
         </Panel>
       )}
-    </>
+    </div>
   )
 }

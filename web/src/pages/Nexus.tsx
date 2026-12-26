@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { TeamScatter } from '@/components/charts/TeamCharts'
 import { PageHead, PageSwitch, Seg } from '@/components/site/Layout'
 import { LeaderSection, type LeaderSectionDef } from '@/components/site/Leaders'
-import { Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
+import { ArrowLink, Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
 import { PickSearch } from '@/components/site/PickSearch'
 import { PlayerCard } from '@/components/site/Pieces'
 import { Portrait } from '@/components/site/Portrait'
@@ -141,7 +141,7 @@ function Nexus({ E, tab }: { E: Edge; tab: '' | 'lag' }) {
       <div className="ov-row r-two">
         <Panel title="Rättvis tabell"><FairTable E={E} /></Panel>
         <Panel title="Lag: xG för och mot">
-          <div className="chart"><TeamScatter rows={teamRows.map((r) => ({ code: r.code, name: r.name, x: r.xgfpg, y: r.xgapg }))} xLabel="xG för per match" what={['xG för', 'xG mot']} /></div>
+          <div className="chart"><TeamScatter rows={teamRows.map((r) => ({ code: r.code, name: r.name, x: r.xgfpg, y: r.xgapg }))} xLabel="xG för per match" what={['xG för', 'xG mot']} ratio={1.2} /></div>
         </Panel>
       </div>
       {teamRows.some((r) => r.hasAtt) && (
@@ -321,8 +321,8 @@ function GoalDetail({ E, s, nameOf }: { E: Edge; s: Shot | null; nameOf: (id: st
           <span><b>{dec(s.xg * 100, s.xg < 0.1 ? 1 : 0)} %</b> chans (xG)</span><span><b>{dec(Math.hypot(s.x, s.y) / 10, 1)} m</b> från mål</span>
           <span>{s.en ? 'Tom kasse' : STR_NAME[s.str]}</span>{s.gk && !s.en && <span>Målvakt: {nameOf(s.gk)}</span>}
         </div>
-        {gid && <a className="more-link" href={`#/match/${gid}`}>Matchfakta ›</a>}
       </div>
+      {gid && <ArrowLink href={`#/match/${gid}`} label="Matchen" />}
     </div>
   )
 }

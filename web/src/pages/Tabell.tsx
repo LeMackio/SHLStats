@@ -44,7 +44,7 @@ interface TeamRow {
 }
 
 function TableTab() {
-  const { core, tName, fav, stamp } = useData()
+  const { core, tName, fav } = useData()
   const narrow = useNarrow()
   const [pane, setPane] = useKeptState<'std' | 'adv'>('tabell-pane', 'std')
 
@@ -83,7 +83,7 @@ function TableTab() {
               </div>
             </div>
           </Panel>
-        : <Panel className="wide" foot={<span className="stamp">Uppdaterad {stamp}</span>}>
+        : <Panel className="wide">
             <SortableTable key="table" cols={cols} rows={rows} sortKey="rank" desc={false} fav={fav} minWidth={1040} />
             <Legend />
           </Panel>}
@@ -100,7 +100,7 @@ function TableTab() {
 interface OddsRow { rank: number; code: string; team: string; name: string; gp: number; pts: number; proj: number; top6: number; top10: number; semi: number; final: number; gold: number; rel: number }
 
 function OddsTab() {
-  const { core, stamp, tName, fav } = useData()
+  const { core, tName, fav } = useData()
   const narrow = useNarrow()
   // Poängprognos and Slutplacering share one layout: the same rows (ordered by projected points)
   const rows = [...core.standings].sort((a, b) => core.sim[b.code].proj - core.sim[a.code].proj)
@@ -119,7 +119,7 @@ function OddsTab() {
   ]
   return (
     <Board>
-      <Panel className="wide" foot={<span className="stamp">Uppdaterad {stamp}</span>}>
+      <Panel className="wide">
         <SortableTable key="odds" cols={cols} rows={odds} sortKey={narrow ? 'pts' : 'rank'} desc={narrow} fav={fav} minWidth={narrow ? 640 : 960} caption="Odds" />
         <Legend />
         <details className="explain">

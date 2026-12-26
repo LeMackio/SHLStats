@@ -1,28 +1,32 @@
 import { useData } from '@/data/context'
-import { usePath } from '@/lib/router'
+import { navKey, segOf } from '@/lib/router'
 import { Icon } from './Icon'
+import { TeamBadge } from './TeamBadge'
 
-// The places the top menu doesn't have, one press away. A page that is in the top menu doesn't belong here too.
+// The pages, in the same order as the phone menu
 const ITEMS: [string, string, string][] = [
-  ['/', 'Hem', 'home'],
-  ['/matcher/spelade', 'Resultat', 'list'],
-  ['/tabell/odds', 'Odds', 'trophy'],
-  ['/nexus/lag', 'Lagens skott', 'target'],
-  ['/media', 'Media', 'play'],
+  ['', 'Hem', 'home'],
+  ['matcher', 'Matcher', 'calendar'],
+  ['statistik', 'Statistik', 'chart'],
+  ['tabell', 'Tabell', 'table'],
+  ['nexus', 'Nexus', 'target'], // not in the phone menu while it's a beta
+  ['media', 'Media', 'play'],
 ]
 
-// Computers: a black rail down the left side with search on top. Icons only; the name shows beside the icon on hover and
-// keyboard focus. Narrower windows have no room for it and keep search in the header (look.css, "The rail").
-export function Rail({ onSearch }: { onSearch: () => void }) {
-  const path = usePath()
-  const { fav, tName } = useData()
-  const items = fav ? [...ITEMS, [`/lag/${fav}`, tName(fav), 'shield'] as [string, string, string]] : ITEMS
+// Computers: the site's menu, a black rail down the left side with search on top and your team last. Icons only; the name
+// shows beside the icon on hover and keyboard focus. Your team's own pages light up the team, not Tabell.
+export function Rail({ path, onSearch }: { path: string; onSearch: () => void }) {
+  const { fav, teams, tName } = useData()
+  const onTeam = !!fav && path.split('/')[1] === 'lag' && path.split('/')[2] === fav
+  const active = onTeam ? 'team' : navKey(segOf(path))
+  const link = (key: string, to: string, label: string, icon: React.ReactNode) => (
+    <a key={key} className={`rail-i ${active === key ? 'on' : ''}`} href={`#/${to}`} aria-label={label} aria-current={active === key ? 'page' : undefined}>{icon}<span className="rail-t">{label}</span></a>
+  )
   return (
-    <nav className="rail" aria-label="Genvägar">
+    <nav className="rail" aria-label="Sidor">
       <button className="rail-i" aria-label="Sök spelare, lag eller sida" aria-keyshortcuts="Control+K Meta+K /" onClick={onSearch}><Icon name="search" /><span className="rail-t">Sök</span></button>
-      {items.map(([to, label, icon]) => (
-        <a key={to} className={`rail-i ${path === to ? 'on' : ''}`} href={`#${to}`} aria-label={label} aria-current={path === to ? 'page' : undefined}><Icon name={icon} /><span className="rail-t">{label}</span></a>
-      ))}
+      {ITEMS.map(([key, label, icon]) => link(key, key, label, <Icon name={icon} />))}
+      {fav && teams[fav] && link('team', `lag/${fav}`, tName(fav), <TeamBadge code={fav} />)}
     </nav>
   )
 }

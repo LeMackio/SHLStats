@@ -1,20 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useData } from '@/data/context'
 import { usePageName } from '@/lib/pageTitle'
-import { navKey, segOf, TITLES } from '@/lib/router'
+import { segOf, TITLES } from '@/lib/router'
 import { THEMES, useTheme, type ThemeName } from '@/lib/theme'
-import { Icon } from './Icon'
 import { Search as SearchIcon } from 'lucide-react'
 import searchStyles from './SearchPalette.module.css'
 import { SlideIndicator } from './SlideIndicator'
-import { TeamBadge } from './TeamBadge'
-
-const MAIN_NAV: [string, string, string][] = [
-  ['statistik', 'Statistik', 'chart'],
-  ['tabell', 'Tabell', 'table'],
-  ['matcher', 'Matcher', 'calendar'],
-  ['nexus', 'Nexus (beta)', 'target'], // desktop only for now: the top menu is hidden on phones
-]
 
 const THEME_ICON: Record<ThemeName, ReactNode> = {
   dark: <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" /></svg>,
@@ -22,12 +12,15 @@ const THEME_ICON: Record<ThemeName, ReactNode> = {
 }
 const THEME_LABEL: Record<ThemeName, [string, string]> = { dark: ['Mörkt', 'Mörkt tema'], light: ['Ljust', 'Ljust tema'] }
 
-export function Header({ path, onSearch, onSettings }: {
+// Computers: the logo, the score strip (children) and the theme in one row; the pages are in the rail. Phones: the logo or
+// the page's name with search.
+export function Header({ path, onSearch, onSettings, children }: {
   path: string
   onSearch: () => void
   onSettings: () => void
+  children?: ReactNode
 }) {
-  const seg = segOf(path), active = navKey(seg), pageName = usePageName(path, { phone: true })
+  const seg = segOf(path), pageName = usePageName(path, { phone: true })
   return (
     <header className="top">
       <div className="top-in">
@@ -40,38 +33,19 @@ export function Header({ path, onSearch, onSettings }: {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
         <span className="m-title brand-word">{pageName || TITLES[seg] || ''}</span>
-        <nav className="main has-ind" aria-label="Sidor">
-          <SlideIndicator kind="pill" active=".on" groupKey="nav.main" dep={active} />
-          {MAIN_NAV.map(([key, label, icon]) => (
-            <a key={key} href={`#/${key}`} className={active === key ? 'on' : undefined} aria-current={active === key ? 'page' : undefined}>
-              <Icon name={icon} /><span className="nl">{label}</span>
-            </a>
-          ))}
-        </nav>
+        {children}
         <div className="top-tools">
           <button className="settings-btn" aria-label="Inställningar" onClick={onSettings}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3.2" /><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.54 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03z" /></svg>
           </button>
-          <FavLink />
-          {/* Opens the search palette (also ⌘K, Ctrl K or "/") */}
+          {/* Phones: opens the search palette. Computers have it in the rail (also ⌘K, Ctrl K or "/") */}
           <button className={searchStyles.trigger} onClick={onSearch} aria-label="Sök spelare, lag eller sida" aria-keyshortcuts="Control+K Meta+K /">
-            <SearchIcon size={16} strokeWidth={1.75} aria-hidden="true" /><span className={searchStyles.triggerLabel}>Sök</span><kbd className={searchStyles.triggerKey}>⌘K</kbd>
+            <SearchIcon size={16} strokeWidth={1.75} aria-hidden="true" />
           </button>
           <ThemeMenu />
         </div>
       </div>
     </header>
-  )
-}
-
-// Shortcut to your team's page
-function FavLink() {
-  const { fav, teams, tName } = useData()
-  if (!fav || !teams[fav]) return null
-  return (
-    <a className="favlink" href={`#/lag/${fav}`} title={tName(fav)} aria-label={`${tName(fav)}, lagsidan`}>
-      <TeamBadge code={fav} /><span>{fav}</span>
-    </a>
   )
 }
 

@@ -129,7 +129,7 @@ function Overview({ code, teamGames, logs }: { code: string; teamGames: Game[]; 
               </motion.div>}
           </AnimatePresence>
         </Grow>
-        {sk.length > 8 && <button className="more" onClick={() => setAllSk(!allSk)} aria-expanded={allSk}>{allSk ? 'Visa topp 8' : `Visa statistik för alla ${sk.length} spelare`}</button>}
+        {sk.length > 8 && <button className="more" onClick={() => setAllSk(!allSk)} aria-expanded={allSk}>{allSk ? 'Visa topp 8' : `Visa alla ${sk.length}`}</button>}
       </Panel>
       <Panel title="Slutspel och prognos"><Outlook code={code} /></Panel>
       {S && <GameByGame S={S} />}
@@ -305,7 +305,7 @@ function GameByGame({ S }: { S: SeasonLog }) {
           )
         })}
       </div>
-      {S.rows.length > 10 && <button className="more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? 'Visa färre' : `Visa alla ${S.rows.length} matcher`}</button>}
+      {S.rows.length > 10 && <button className="more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? 'Visa färre' : `Visa alla ${S.rows.length}`}</button>}
     </Panel>
   )
 }

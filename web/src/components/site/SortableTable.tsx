@@ -55,8 +55,8 @@ export function SortableTable<R extends { team?: string }>({ cols, rows, sortKey
   })), [cols, narrow])
 
   return (
-    <SortableDataTable rows={cells} columns={columns} rowKey="$key" caption={caption} emptyMessage="Inga rader att visa"
+    <div className="stable"><SortableDataTable rows={cells} columns={columns} rowKey="$key" caption={caption} emptyMessage="Inga rader att visa"
       defaultSort={{ key: sortKey, direction: desc ? 'desc' : 'asc' }} strings={TABLE_STRINGS} locale="sv"
-      rowHighlight={fav ? (row) => (row.$row as R).team === fav : undefined} limit={limit} minWidth={minWidth ?? (narrow ? 1 : undefined)} fold={false} />
+      rowHighlight={fav ? (row) => (row.$row as R).team === fav : undefined} limit={limit} minWidth={minWidth ?? (narrow ? 1 : undefined)} fold={false} /></div>
   )
 }

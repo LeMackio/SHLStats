@@ -43,8 +43,11 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - Headings, names and figures are Space Grotesk in sentence case; other text is Inter. Archivo is only the logo.
 - "More" is a round arrow in the card's corner (`Panel`'s `more`, `ArrowLink`), never a text link. Its label is required.
 - `PageHead` holds the page's title with its controls or key figures beside it. On phones only the controls show.
-- On computers a black rail (`Rail`) holds search and the pages the top menu lacks; below 1101 px it's gone and search is
-  in the header.
+- From 701 px a black rail (`Rail`) on the left is the only menu: search, the pages and the followed team last. The top row
+  holds just the logo, the score strip and the theme. Phones have the bottom menu, and search in the header.
+- Page headers in club colour (`RefHero`, the match header) are one flat, slightly darkened colour with the crest's outline:
+  no gradient, fade or text shadow. Tabs (`RouteTabs`) and toggles are pills in a tray.
+- A chosen chip, row or option is solid (`--solid`), never outlined. Fields and chips are `--tile` slabs without borders.
 - One solid accent pill marks the main action (follow a team, a game's highlights).
 - Chips on a dark or club-colour header stay a dark see-through tint, not a slab.
 - The phone menu is a glass tray with the current page in a dark pill, in both themes.

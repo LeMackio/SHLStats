@@ -362,7 +362,7 @@ ol.lb .v { min-width: 2.6em; font-variant-numeric: tabular-nums; text-align: rig
   --bg: #0c0c0c; --bg-2: #0c0c0c; --panel: #1b1b1b; --panel-2: #272727; --line: #303030;
   --text: #f2f2f2; --muted: #a6a6a6; --faint: #8a8a8a; --good: #4fb37f; --bad: #e8606f; --gold: #e3b75a;
   --brand: #bfff68; --brand-ink: #0a0a0a; --accent: var(--brand); --accent-ink: var(--brand-ink); --accent-line: var(--accent);
-  --solid: var(--text); --on-solid: var(--bg); --round-line: #3d3d3d; --rail: #1b1b1b; --brand-ink-mark: #fff;
+  --solid: var(--text); --on-solid: var(--bg); --round-line: #3d3d3d; --rail: #1b1b1b; --brand-ink-mark: #fff; --ice-blue: #5b8fd6;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
@@ -438,11 +438,6 @@ header [class*="_trigger_"] { box-shadow: var(--tile-rim), var(--float-shadow) !
 @media (min-width: 560px) and (max-width: 700px) {
   .daylist { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .daylist .gc-nm b { font-size: 16px; }
-}
-/* Sideways, the header is one row (logo, menu, search) instead of two, so the short screen keeps its height for content */
-@media (min-width: 860px) and (max-width: 1080px) {
-  .top-in { grid-template-columns: auto 1fr auto; }
-  nav.main { grid-row: 1; grid-column: 2; justify-self: center; }
 }
 /* A side rail instead of the bottom bar, in the strip some screens give the page down their right side (useSideRail
    sets .side-rail and --rail-w, the strip's width). The same glass and dark pill, the items stacked top to bottom,

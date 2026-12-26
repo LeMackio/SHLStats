@@ -242,7 +242,7 @@ export function MatchVideo({ d }: { d: GameDetails }) {
   if (!clips.length && !d.hl) return <Panel title="Video"><Empty>Inga videor publicerade för den här matchen ännu. De brukar komma någon timme efter slutsignalen.</Empty></Panel>
   return (
     <Board>
-      {d.hl && <Panel title="Sammandrag" className="wide"><ClipCard c={d.hl} title={`${tName(d.home)} ${d.hs}–${d.as} ${tName(d.away)}`} sub="Matchens höjdpunkter" big /></Panel>}
+      {d.hl && <Panel title="Sammandrag" className="wide"><ClipCard c={d.hl} title={`${tName(d.home)} ${d.hs}–${d.as} ${tName(d.away)}`} big /></Panel>}
       {clips.length > 0 && (
         <Panel title="Alla mål" className="wide">
           <div className="clips">
@@ -380,14 +380,14 @@ function Rink({ d }: { d: GameDetails }) {
       <svg viewBox={`-4 -4 ${W + 8} ${H + 8}`} role="img" aria-label={`Skottkarta: ${tName(d.home)} anfaller åt höger, ${tName(d.away)} åt vänster`}>
         <rect x="0" y="0" width={W} height={H} rx="84" style={{ fill: 'var(--panel-2)', stroke: 'var(--line)' }} strokeWidth="2" />
         <line x1={W / 2} x2={W / 2} y1="0" y2={H} style={{ stroke: 'color-mix(in srgb, var(--bad) 55%, transparent)' }} strokeWidth="4" />
-        <line x1={W / 2 - 71} x2={W / 2 - 71} y1="0" y2={H} style={{ stroke: 'color-mix(in srgb, var(--accent-line) 60%, transparent)' }} strokeWidth="4" />
-        <line x1={W / 2 + 71} x2={W / 2 + 71} y1="0" y2={H} style={{ stroke: 'color-mix(in srgb, var(--accent-line) 60%, transparent)' }} strokeWidth="4" />
+        <line x1={W / 2 - 71} x2={W / 2 - 71} y1="0" y2={H} style={{ stroke: 'var(--ice-blue)' }} strokeWidth="4" />
+        <line x1={W / 2 + 71} x2={W / 2 + 71} y1="0" y2={H} style={{ stroke: 'var(--ice-blue)' }} strokeWidth="4" />
         <circle cx={W / 2} cy={H / 2} r="45" style={{ fill: 'none', stroke: 'var(--line)' }} strokeWidth="2" />
         <line x1={GL} x2={GL} y1="12" y2={H - 12} style={{ stroke: 'color-mix(in srgb, var(--bad) 45%, transparent)' }} strokeWidth="2" />
         <line x1={W - GL} x2={W - GL} y1="12" y2={H - 12} style={{ stroke: 'color-mix(in srgb, var(--bad) 45%, transparent)' }} strokeWidth="2" />
         {[[GL + 60, 80], [GL + 60, 220], [W - GL - 60, 80], [W - GL - 60, 220]].map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r="45" style={{ fill: 'none', stroke: 'var(--line)' }} strokeWidth="2" />)}
-        <path d={`M${GL} 132 a18 18 0 0 1 0 36`} style={{ fill: 'color-mix(in srgb, var(--accent) 25%, transparent)' }} />
-        <path d={`M${W - GL} 132 a18 18 0 0 0 0 36`} style={{ fill: 'color-mix(in srgb, var(--accent) 25%, transparent)' }} />
+        <path d={`M${GL} 132 a18 18 0 0 1 0 36`} style={{ fill: 'color-mix(in srgb, var(--ice-blue) 35%, transparent)' }} />
+        <path d={`M${W - GL} 132 a18 18 0 0 0 0 36`} style={{ fill: 'color-mix(in srgb, var(--ice-blue) 35%, transparent)' }} />
         {/* Each team's logo in the zone it attacks, so the map reads without a caption: away attacks left, home right */}
         {teams[d.away]?.logo && <image href={teams[d.away].logo} x={W / 2 - 71 - 150} y={H / 2 - 60} width="120" height="120" opacity="0.12" />}
         {teams[d.home]?.logo && <image href={teams[d.home].logo} x={W / 2 + 71 + 30} y={H / 2 - 60} width="120" height="120" opacity="0.12" />}
@@ -397,9 +397,6 @@ function Rink({ d }: { d: GameDetails }) {
           return <g key={`g${i}`} transform={`translate(${x} ${y})`}><circle r="9" style={{ fill: col(g.team), stroke: 'var(--text)' }} strokeWidth="2" /><title>{`Mål: ${g.scorer?.name || ''} (${g.t})`}</title></g>
         })}
       </svg>
-      <div className="legend" style={{ marginTop: 8 }}>
-        <span>Stor ring = mål</span>
-      </div>
     </>
   )
 }
