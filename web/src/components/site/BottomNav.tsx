@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useData } from '@/data/context'
-import { go, navKey, segOf } from '@/lib/router'
+import { addressPath, go, navKey, segOf } from '@/lib/router'
+import { scroller } from '@/lib/scroller'
 import { Icon } from './Icon'
 import { TeamBadge } from './TeamBadge'
 
@@ -17,7 +18,7 @@ const ITEMS: [string, string, string][] = [
 // what scrolls. The current page sits in a pill that can be dragged along the bar: it follows the finger,
 // the item under it lights up, and letting go opens that page (a tap works as usual). The stylesheet places the pill from
 // --at, the item's number (a fraction while dragging), so nothing is measured or kept in step. Following a team puts its
-// logo on the Hem button in place of the house icon.
+// logo on the Hem button in place of the house icon. Pressing the page you are on goes to its top.
 export function BottomNav({ path }: { path: string }) {
   const { fav } = useData()
   const active = navKey(segOf(path)), at = ITEMS.findIndex(([key]) => key === active)
@@ -62,7 +63,8 @@ export function BottomNav({ path }: { path: string }) {
 
   return createPortal(
     <nav ref={nav} className={`bottom-nav${held != null ? ' bn-dragging' : ''}`} aria-label="Meny" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
-      onClickCapture={(e) => { if (dragged.current) { e.preventDefault(); e.stopPropagation() } }}>
+      onClickCapture={(e) => { if (dragged.current) { e.preventDefault(); e.stopPropagation() } }}
+      onClick={(e) => { if ((e.target as Element).closest('a')?.pathname === addressPath()) scroller().scrollTo({ top: 0, behavior: 'smooth' }) }}>
       <span className="bn-pill" aria-hidden="true" hidden={at < 0 && held == null} style={{ '--at': held ?? last } as React.CSSProperties} />
       {ITEMS.map(([key, label, icon], i) => (
         <a key={key} href={`/${key}`} className={[i === at && 'on', held != null && i === Math.round(held) && 'bn-hover'].filter(Boolean).join(' ') || undefined} aria-current={i === at ? 'page' : undefined} draggable={false}>

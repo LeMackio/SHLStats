@@ -3,3 +3,39 @@
 // scroll position through this, never through window.
 export const scroller = (): Element =>
   (document.documentElement.classList.contains('app') && matchMedia('(max-width: 700px)').matches && document.getElementById('root')) || document.scrollingElement || document.documentElement
+
+// Where each page in the history was scrolled to: going back shows it where you left it, also after a reload. The browser
+// can't do it here, since pages arrive after the address has changed.
+const KEY = 'shlstats-scroll'
+const spots = new Map<string, number>((() => { try { return JSON.parse(sessionStorage.getItem(KEY) || '[]') } catch { return [] } })())
+const newId = () => Math.random().toString(36).slice(2)
+let here = ''
+// Call when the address has changed: which entry of the history we are at
+export function enterEntry() {
+  here = (history.state as { id?: string } | null)?.id ?? ''
+  if (!here) { here = newId(); history.replaceState({ id: here }, '') }
+}
+export const newEntry = () => ({ id: newId() })
+export const rememberSpot = () => { spots.set(here, scroller().scrollTop) }
+history.scrollRestoration = 'manual'
+enterEntry()
+addEventListener('pagehide', () => {
+  rememberSpot()
+  try { sessionStorage.setItem(KEY, JSON.stringify([...spots].slice(-50))) } catch { /* storage is full or off */ }
+})
+
+// Go to where this entry was left, or the top. Parts of a page may load later, so it tries for a moment until the page is
+// tall enough, or the reader starts to scroll.
+let run = 0
+export function restoreSpot() {
+  const y = spots.get(here) ?? 0, mine = ++run, until = performance.now() + 1200
+  const stop = () => { run++ }
+  addEventListener('touchstart', stop, { once: true, passive: true }); addEventListener('wheel', stop, { once: true, passive: true })
+  const step = () => {
+    if (mine !== run) return
+    const el = scroller()
+    el.scrollTo(0, y)
+    if (Math.abs(el.scrollTop - y) > 2 && performance.now() < until) requestAnimationFrame(step)
+  }
+  step()
+}

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { pageTransition } from './pageTransition'
+import { enterEntry, newEntry, rememberSpot } from './scroller'
 
 // Every page has an address of its own (/tabell, /spelare/<id>/karriar …). On the published site each is a file that
 // ../../../pages.mjs writes, so search engines and link previews can read it; inside the app a click only swaps the page.
@@ -7,7 +8,7 @@ import { pageTransition } from './pageTransition'
 // Without the slash the host adds at the end
 export const addressPath = () => decodeURIComponent(location.pathname).replace(/\/+$/, '') || '/'
 // The site's addresses used to be /#/tabell: old links and bookmarks move to the new address
-const fromOldLink = () => { if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1)) }
+const fromOldLink = () => { if (location.hash.startsWith('#/')) history.replaceState(history.state, '', location.hash.slice(1)) }
 fromOldLink()
 
 // The path on screen. It follows the address, but a new page waits for its file (preload) and arrives with a transition.
@@ -34,10 +35,12 @@ async function arrive() {
   await Promise.race([preload(to, true).catch(() => {}), new Promise((r) => setTimeout(r, 400))])
   if (mine === turn) pageTransition(path, to, commit)
 }
-window.addEventListener('popstate', arrive)
+window.addEventListener('popstate', () => { rememberSpot(); enterEntry(); arrive() })
 export const go = (to: string) => {
   if (to === addressPath()) return
-  history.pushState(null, '', to)
+  rememberSpot()
+  history.pushState(newEntry(), '', to)
+  enterEntry()
   arrive()
 }
 // Ordinary links work as they are: a plain click stays in the app, anything else (a new tab, a download) is left to the browser

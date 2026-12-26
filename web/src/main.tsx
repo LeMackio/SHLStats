@@ -16,7 +16,7 @@ const failed = (
 const start = () => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>
-      <DataProvider loading={<main id="app" aria-busy="true"><Skeleton /></main>} failed={failed}>
+      <DataProvider loading={<><header className="top" aria-hidden="true"><div className="top-in" /></header><main id="app" aria-busy="true"><Skeleton /></main></>} failed={failed}>
         <App />
       </DataProvider>
     </ThemeProvider>

@@ -422,6 +422,33 @@ a.tv:hover { color: var(--text); text-decoration: none; }
   .app #root::after { content: ""; display: block; height: calc(96px + env(safe-area-inset-bottom, 0px)); }
 }
 
+/* ---------- Phones: the clock beside the page ----------
+   The iPhone Duo's outer screen can have the camera and the clock down its right edge instead of along the top. The page keeps its
+   full width under them (the owner's choice), but what you press or read at the top of a page keeps clear: --strip, 0 elsewhere. */
+@media (max-width: 700px) {
+  :root { --strip: env(safe-area-inset-right, 0px); }
+  .top-in { padding-right: calc(12px + var(--strip)); }
+  main > .page-head, main > .seg-wrap, main > .stat-tabs { margin-right: var(--strip); }
+  .datetabs { margin-right: calc(var(--strip) - 12px); }
+  .ref .ref-action { right: calc(14px + var(--strip)); }
+  .ref .ref-photo.ref-logo { right: calc(18px + var(--strip)); }
+  .ref-photo:not(.ref-logo) { transform: translateX(calc(var(--strip) * -.8)); }
+}
+
+/* ---------- Phones: what you press answers at once, and the news follow the finger ---------- */
+@media (max-width: 700px) and (hover: none) {
+  a, button, summary, [role="tab"], [role="option"], [role="combobox"] { -webkit-tap-highlight-color: transparent; }
+  main :is(a, button):active, header.top button:active { opacity: .6; }
+  main :is(.grow, .clip, .tnews, .sim-row, .smd, .gchip, .nslide):active { opacity: .82; }
+  .bottom-nav a:active :is(.ic, .bn-team) { scale: .88; }
+  .bottom-nav a :is(.ic, .bn-team) { transition: scale .2s var(--ease-standard); }
+}
+@media (max-width: 700px) {
+  .nslides { display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .nslides::-webkit-scrollbar { display: none; }
+  .nslide { position: relative; inset: auto; flex: 0 0 100%; opacity: 1; pointer-events: auto; scroll-snap-align: start; scroll-snap-stop: always; transition: none; }
+}
+
 /* The language button beside the theme (computers) */
 .lang-btn { font: 600 13.5px/1 var(--display) !important; letter-spacing: 0; }
 .lang-btn:hover { color: var(--text); }

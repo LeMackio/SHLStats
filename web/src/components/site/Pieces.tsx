@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { dataUrl, useData } from '@/data/context'
 import { ageOf, fmtDay, initials, normName, POS_SHORT } from '@/lib/format'
 import { safeEmbed, safeUrl } from '@/lib/game'
@@ -166,6 +166,7 @@ async function outlineSvg(code: string) {
 // On a new page the lines draw themselves; always: every time the drawing appears (a card that changes club). plan: also the drawing's guides and nodes, at the outermost points of the logo's
 // biggest shapes.
 type Plan = { nodes: [number, number][]; xs: number[]; ys: number[] }
+const PLANS = new Map<string, Plan>() // walking along a logo's shapes is slow (half a second on a phone), so each is done once
 export function OutlineLogo({ code, fallback, plan = false, always = false }: { code: string; fallback?: string; plan?: boolean; always?: boolean }) {
   const box = useRef<HTMLSpanElement>(null)
   const [draw] = useState(() => always || enteredPage())
@@ -188,7 +189,9 @@ export function OutlineLogo({ code, fallback, plan = false, always = false }: { 
       n.style.setProperty('--len', String(Math.ceil(n.getTotalLength() * (m ? Math.hypot(m.a, m.b) : 1)) + 2))
       n.style.setProperty('--n', String(Math.min(i, 24)))
     })
-    if (!plan) return
+    if (!plan || matchMedia('(max-width: 700px)').matches) return // phones don't show it
+    const done = PLANS.get(code)
+    if (done) { setMarks(done); return }
     const area = (n: SVGGeometryElement) => { const b = n.getBoundingClientRect(); return b.width * b.height }
     const nodes: [number, number][] = []
     for (const n of [...shapes].sort((a, b) => area(b) - area(a)).slice(0, 2)) {
@@ -202,8 +205,10 @@ export function OutlineLogo({ code, fallback, plan = false, always = false }: { 
     const apart = nodes.filter((p, i) => !nodes.slice(0, i).some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 4))
     // Guides that would lie on top of each other become one
     const spread = (v: number[]) => v.sort((a, b) => a - b).filter((x, i, all) => !i || x - all[i - 1] > 3)
-    setMarks({ nodes: apart, xs: spread(nodes.map((p) => p[0])), ys: spread(nodes.map((p) => p[1])) })
-  }, [svg, plan, draw])
+    const found = { nodes: apart, xs: spread(nodes.map((p) => p[0])), ys: spread(nodes.map((p) => p[1])) }
+    PLANS.set(code, found)
+    setMarks(found)
+  }, [svg, plan, draw, code])
   if (svg) return <>
     {marks && (
       <span className={`ref-plan ${draw ? 'draw' : ''}`} aria-hidden="true">
@@ -390,33 +395,33 @@ function HideOnError({ src }: { src: string }) {
   return gone ? null : <img src={src} alt="" loading="lazy" onError={() => setGone(true)} />
 }
 
-// SHL news as a carousel: rotates every 7 seconds, pauses while you hover or focus it; arrows, dots and swipe
+// SHL news as a carousel: rotates every 7 seconds, pauses while you hover or focus it; arrows and dots. On phones the slides
+// lie side by side in a row the finger scrolls (look.css), and the dots follow the row.
 export function NewsBox() {
   const { core } = useData()
   const news: NewsItem[] = core.news || []
   const [i, setI] = useState(0)
   const paused = useRef(false)
   const n = news.length
-  const go = (k: number) => setI(((k % n) + n) % n)
+  const track = useRef<HTMLDivElement>(null), at = useRef(0)
+  useEffect(() => { at.current = i }, [i])
+  const go = useCallback((k: number) => {
+    const to = ((k % n) + n) % n, el = track.current
+    if (el && el.scrollWidth > el.clientWidth + 1) el.scrollTo({ left: to * el.clientWidth, behavior: 'smooth' })
+    else setI(to)
+  }, [n])
   useEffect(() => {
     if (n < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const t = setInterval(() => { if (!paused.current && document.visibilityState === 'visible') setI((x) => (x + 1) % n) }, 7000)
+    const t = setInterval(() => { if (!paused.current && document.visibilityState === 'visible') go(at.current + 1) }, 7000)
     return () => clearInterval(t)
-  }, [n])
-  const x0 = useRef<number | null>(null)
+  }, [n, go])
   if (!n) return <div className="news news-empty"><p>Inga nyheter just nu.</p></div>
   return (
     <div className="news" id="news" aria-roledescription="karusell" aria-label="Senaste nyheterna från SHL"
       onMouseEnter={() => { paused.current = true }} onMouseLeave={() => { paused.current = false }}
       onFocus={() => { paused.current = true }} onBlur={() => { paused.current = false }}
-      onTouchStart={(e) => { x0.current = e.touches[0].clientX }}
-      onTouchEnd={(e) => {
-        if (x0.current == null) return
-        const dx = e.changedTouches[0].clientX - x0.current
-        x0.current = null
-        if (Math.abs(dx) > 40) { go(i + (dx < 0 ? 1 : -1)); paused.current = true }
-      }}>
-      <div className="nslides">
+      onTouchStart={() => { paused.current = true }}>
+      <div className="nslides" ref={track} onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {news.map((item, k) => (
           <a key={item.id} className={`nslide ${k === i ? 'on' : ''}`} href={`/nyheter/${encodeURIComponent(item.id)}`} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1}>
             {item.img && <img src={item.img} alt="" loading={k ? 'lazy' : undefined} />}

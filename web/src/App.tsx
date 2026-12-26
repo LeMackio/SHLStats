@@ -12,7 +12,7 @@ import { useData } from '@/data/context'
 import { loadGame } from '@/data/games'
 import { playersFile, teamsFile } from '@/data/loaders'
 import { useAppMode, useBodyClass, useCompactNav, usePullToRefresh } from '@/lib/appHooks'
-import { scroller } from '@/lib/scroller'
+import { restoreSpot } from '@/lib/scroller'
 import { usePageName } from '@/lib/pageTitle'
 import { onPreload, segOf, SUB_PAGES, TITLES, usePath } from '@/lib/router'
 import { NotFound } from '@/pages/NotFound'
@@ -118,12 +118,12 @@ function Site() {
   )
 }
 
-// A new page starts at the top; switching tabs within the same page keeps the scroll position near the tabs
+// A new page starts at the top, one you go back to where you left it; switching tabs within the same page keeps the scroll position near the tabs
 function useScrollOnNavigate(path: string) {
-  const last = useRef(path)
+  const last = useRef('')
   useEffect(() => {
     const page = (p: string) => p.split('/').slice(0, 3).join('/')
-    if (page(path) !== page(last.current)) scroller().scrollTo(0, 0)
+    if (page(path) !== page(last.current)) restoreSpot()
     last.current = path
   }, [path])
 }

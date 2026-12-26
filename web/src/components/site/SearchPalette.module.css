@@ -15,7 +15,7 @@
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (max-width: 700px) {
-  .content { top: calc(var(--space-3) + env(safe-area-inset-top, 0px)); width: calc(100vw - var(--space-6)); }
+  .content { top: calc(var(--space-3) + env(safe-area-inset-top, 0px)); left: calc(50% - var(--strip) / 2); width: calc(100vw - var(--space-6) - var(--strip)); }
 }
 
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 6px); } }
