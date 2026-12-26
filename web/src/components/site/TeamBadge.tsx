@@ -18,13 +18,18 @@ export function TeamBadge({ code, size = '' }: { code: string; size?: '' | 'md' 
 }
 
 export function TeamLink({ code, name = false, size = '' }: { code: string; name?: boolean; size?: '' | 'md' | 'lg' | 'xl' }) {
-  const { tName } = useData()
   return (
     <a className="teamlink" href={`/lag/${encodeURIComponent(code)}`}>
       <TeamBadge code={code} size={size} />
-      {name && <span>{tName(code)}</span>}
+      {name && <TeamName code={code} />}
     </a>
   )
+}
+
+// A team's name, or its code on phones inside an element with the class "codes" (tables that would not fit otherwise)
+export function TeamName({ code }: { code: string }) {
+  const { tName } = useData()
+  return <><span className="tm-name">{tName(code)}</span><span className="tm-code">{code}</span></>
 }
 
 export const PlayerLink = ({ id, name }: { id?: string | null; name: string }) =>

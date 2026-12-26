@@ -104,6 +104,9 @@ a.round { overflow: hidden; }
 .page-move .rail { view-transition-name: rail; }
 .page-move header.top { view-transition-name: top; }
 .page-move .bottom-nav { view-transition-name: menu; }
+/* The menu is shown live, not faded with its old picture, or the pill would be seen in two places */
+::view-transition-old(menu) { display: none; }
+::view-transition-new(menu) { animation: none; }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; } }
 ::view-transition { pointer-events: none; }

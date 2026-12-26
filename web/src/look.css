@@ -88,7 +88,7 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
   main, .top-in, #foot { max-width: var(--page); margin-right: auto; margin-left: auto; padding-right: 24px; padding-left: var(--edge); }
   main { gap: 18px; padding-top: 18px; }
 
-  header.top { position: relative; border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  header.top { position: relative; border: 0; background: none; backdrop-filter: none; }
   .top-in { display: flex; min-height: 0; align-items: center; gap: 24px; padding-top: 18px; }
   header [class*="_trigger_"] { display: none !important; }
   .theme-btn { width: 42px; height: 42px; border: 1px solid var(--round-line) !important; background: none !important; }
@@ -181,7 +181,7 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
 .ref .ref-badge { font-family: var(--display); font-weight: 600; }
 .ref .ref-big { gap: 8px; margin: 22px 0 20px; }
 .ref .ref-big > div { min-width: 92px; padding: 12px 16px 13px; border-radius: 14px; background: rgba(0, 0, 0, .24); }
-.ref .ref-stats { border: 0; background: color-mix(in oklab, var(--tc, #333) 62%, #000); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.ref .ref-stats { border: 0; background: color-mix(in oklab, var(--tc, #333) 62%, #000); backdrop-filter: none; }
 .ref .ref-stats .ref-row-l { font: 600 17px var(--display); letter-spacing: -.02em; }
 .ref .ref-stats + .tabs { margin-top: 0; }
 .ref .ref-row + .ref-row { border-color: rgba(255, 255, 255, .16); }
@@ -297,7 +297,6 @@ a.lu-p:hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); }
 .tv .ic { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 a.tv:hover { color: var(--text); text-decoration: none; }
 .mmeta .tv { color: inherit; font-size: inherit; }
-@media (max-width: 700px) { .grow .tv { margin-right: 7px; font-size: 0; gap: 0; } }
 
 /* ---------- News ---------- */
 .news-page { display: grid; align-items: start; gap: 18px; }
@@ -317,7 +316,8 @@ a.tv:hover { color: var(--text); text-decoration: none; }
   .p-body { padding: 0 16px 16px; }
   .m-sec { align-items: center; }
   .m-sec h2 small { letter-spacing: 0; }
-  .nslide-text { padding-bottom: 66px; }
+  .nslide-text { padding-bottom: 44px; }
+  .nctrl { left: 16px; } .nnav { display: none; } /* swiped, not clicked */
   .gl-row { grid-template-columns: 38px 38px minmax(0, 1fr) 40px 32px; }
   .gl-name a { font-size: 15px; letter-spacing: -.02em; }
   .m-sec h2 { font-size: 21px; }
@@ -329,12 +329,42 @@ a.tv:hover { color: var(--text); text-decoration: none; }
   .ref .ref-big { gap: 6px; margin: 14px 0; }
   .ref .ref-big > div { min-width: 0; padding: 9px 11px 10px; border-radius: 12px; }
   .ref .ref-stats + .tabs { margin-top: 12px; }
-  .grow { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 8px; padding: 12px; }
-  .gr-t { grid-template-columns: 28px minmax(0, 1fr) auto auto; gap: 7px; }
-  .gr-t .tb, .gr-t .tb img { width: 28px; height: 28px; }
-  .gr-t b { font-size: 15px; }
+  .grow { grid-template-columns: 66px minmax(0, 1fr) auto; gap: 6px; padding: 12px 10px; }
+  .grow .gr-day { font-size: 12.5px; letter-spacing: -.01em; }
+  .grow .tv { display: none; }
+  .gr-t { grid-template-columns: 26px minmax(0, 1fr) auto auto; gap: 6px; }
+  .gr-t .tb, .gr-t .tb img { width: 26px; height: 26px; }
+  .gr-t b { font-size: 14.5px; letter-spacing: -.01em; }
   .gr-end { gap: 0; }
-  .bottom-nav a.on .ic, .bottom-nav a.bn-hover .ic { color: var(--mark) !important; }
+}
+
+.clip .ct:last-child { padding-bottom: 14px; }
+.clip .cs span { margin-left: 10px; }
+@media (max-width: 700px) { .clip .cs span { margin-left: 0; } }
+/* Phones: what a narrow card needs. Tables with the class "codes" name the teams by their codes */
+.tm-code { display: none; }
+@media (max-width: 700px) {
+  .codes .tm-name { display: none; } .codes .tm-code { display: inline; }
+  .t .pcell { padding: 4px 0; }
+  body.is-sub .m-back { margin-left: 0; }
+  /* The days: the chosen one solid, like every other choice */
+  .datetabs { gap: 4px; margin: -8px -12px 0; padding: 4px 12px 8px; border: 0; }
+  .datetabs a, .datetabs a.on { flex: 0 0 64px; padding: 8px 0; border: 0; border-radius: 16px; background: var(--panel); }
+  .datetabs a.on { background: var(--solid); color: var(--on-solid); } .datetabs a.on b { color: inherit; }
+  .datetabs + .daylist { margin-top: 0; }
+  /* The club's crest beside the key figures, clear of the rows under them */
+  .ref .ref-photo.ref-logo { top: 58px; right: 18px; height: 70px; max-width: 24%; filter: none; }
+  .mpanel .mscore .st { color: rgba(255, 255, 255, .85); letter-spacing: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .tiles .tile { min-width: 0; padding: 12px 10px; }
+  .rx-sub { display: grid; grid-template-columns: 1fr auto; } .rx-sub span:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+  .fairt td.ft-diff { min-width: 52px; } .fairt th, .fairt td { padding-right: 3px; padding-left: 3px; } .fairt th { letter-spacing: -.02em; } .fairt .teamcell { gap: 6px; } .fairt .tb.md { width: 26px; height: 26px; }
+  .ps-tiles b { font: 600 24px/1 var(--display); letter-spacing: -.04em; }
+  .clip .cs:has(span) { display: flex; flex-wrap: wrap; gap: 1px 10px; }
+  .sim-row { grid-template-columns: 18px auto minmax(0, 1fr) 60px; } .sim-n small { display: block; line-height: 1.35; white-space: normal; } .sim-n small .tb { display: none; }
+  /* The big player card: the name in its own band, so it never lies on the player */
+  .pc-top.pc-hero { height: 300px; }
+  .pc-hero .pc-info { right: 0; bottom: 0; left: 0; padding: 12px 18px 14px; background: color-mix(in oklab, var(--tc) 62%, #000); }
+  .pc-hero .pc-img { right: 0; bottom: 104px; height: 186px; max-width: none; }
 }
 
 /* ---------- Half a rink (HalfRink.tsx): flat, drawn from the colour of the text on the surface it lies on ---------- */
@@ -345,12 +375,53 @@ a.tv:hover { color: var(--text); text-decoration: none; }
 .hr-crease { fill: color-mix(in srgb, currentColor 16%, transparent); }
 .hr-net { fill: none; stroke: currentColor; stroke-width: 2.4; }
 
+/* ---------- Phone menu (BottomNav.tsx) ----------
+   A glass tray with the current page in a dark pill. The pill is never measured: it is a fifth of the tray, moved by --at
+   (0 is the first item), so it fits whatever size the tray has, also while it shrinks. */
+@media (max-width: 700px) {
+  .bottom-nav { --pad: 6px; --bn-ink: #f4f5f7; --bn-glass: rgba(27, 27, 27, .74); --bn-edge: rgba(255, 255, 255, .12);
+    position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: var(--pad); border: 1px solid var(--bn-edge); border-radius: 999px; background: var(--bn-glass); backdrop-filter: blur(20px) saturate(170%);
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: left .3s var(--ease-standard), right .3s var(--ease-standard); }
+  .bottom-nav a { position: relative; z-index: 1; display: flex; height: 58px; min-width: 0; flex-direction: column; align-items: center; justify-content: center; border-radius: 999px;
+    color: var(--bn-ink); font: 500 12px/16px var(--body); text-decoration: none !important; -webkit-tap-highlight-color: transparent; -webkit-user-drag: none; transition: height .3s var(--ease-standard), color .2s; }
+  .bottom-nav a .ic, .bn-team, .bn-team .tb, .bn-team .tb img { width: 24px; height: 24px; }
+  .bottom-nav a .ic { stroke-width: 1.8; }
+  .bn-team { display: grid; place-items: center; }
+  .bottom-nav .nl { max-height: 20px; padding-top: 4px; overflow: hidden; box-sizing: border-box; transition: max-height .3s var(--ease-standard), padding .3s var(--ease-standard), opacity .2s; }
+  .bn-pill { position: absolute; inset: var(--pad) auto var(--pad) var(--pad); width: calc((100% - 2 * var(--pad)) / 5); border-radius: 999px; background: var(--pill-dark);
+    translate: calc(var(--at) * 100%) 0; transition: translate .32s var(--ease-standard), scale .2s, opacity .2s; pointer-events: none; }
+  .bn-pill[hidden] { display: block; opacity: 0; }
+  .bottom-nav a:is(.on, .bn-hover) { color: #fff; }
+  .bottom-nav a:is(.on, .bn-hover) .ic { color: #fff; stroke-width: 2; }
+  .bottom-nav.bn-dragging a.on:not(.bn-hover), .bottom-nav.bn-dragging a.on:not(.bn-hover) .ic { color: var(--bn-ink); }
+  .bottom-nav.bn-dragging .bn-pill { scale: 1.06; transition: scale .2s; }
+  /* While scrolling: narrower, icons only */
+  body.nav-compact .bottom-nav { left: 48px; right: 48px; }
+  body.nav-compact .bottom-nav a { height: 42px; }
+  body.nav-compact .bottom-nav .nl { max-height: 0; padding-top: 0; opacity: 0; }
+  :root[data-theme="light"] .bottom-nav { --bn-ink: #17202b; --bn-glass: rgba(240, 240, 240, .76); --bn-edge: rgba(255, 255, 255, .7); }
+}
+@media (max-width: 700px) and (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .bottom-nav { --bn-ink: #17202b; --bn-glass: rgba(240, 240, 240, .76); --bn-edge: rgba(255, 255, 255, .7); }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) { .bottom-nav, .bottom-nav *, .bottom-nav.bn-dragging .bn-pill { transition: none; } }
+/* An unfolded foldable keeps a phone's width in the middle */
+@media (min-width: 520px) and (max-width: 700px) {
+  .bottom-nav { left: calc(50% - 240px); right: calc(50% - 240px); }
+  body.nav-compact .bottom-nav { left: calc(50% - 190px); right: calc(50% - 190px); }
+}
+/* A rail in the strip some screens give the page down their right side (useSideRail): the same tray on end, labels always on */
+@media (max-width: 700px) {
+  body.side-rail .bottom-nav { top: 50%; right: calc(var(--rail-w) / 2 - 36px); bottom: auto; left: auto; width: 72px; grid-template-columns: 1fr; border-radius: 36px; transform: translateY(-50%); }
+  body.side-rail .bn-pill { inset: var(--pad) var(--pad) auto; width: auto; height: calc((100% - 2 * var(--pad)) / 5); border-radius: 30px; translate: 0 calc(var(--at) * 100%); }
+}
+
 /* The language button beside the theme (computers) */
 .lang-btn { font: 600 13.5px/1 var(--display) !important; letter-spacing: 0; }
 .lang-btn:hover { color: var(--text); }
 
 /* English words that are longer than the Swedish ones they stand in for */
 @media (max-width: 700px) {
-  :lang(en) .bottom-nav a { font-size: 11.5px; letter-spacing: -.02em; }
   :lang(en) .grow .gr-day { font-size: 12px; letter-spacing: -.02em; }
 }

@@ -13,6 +13,9 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   - Check the change in the browser, at desktop width and at phone width (375 px), in both the dark and the light theme.
     Layout changes also at the iPhone Duo's sizes: folded about 466 x 678, unfolded about 626 x 890 upright and
     890 x 626 sideways (estimates; Apple hasn't published CSS sizes). The foldable rules are at the end of brand.css.
+    Look at phones on the built site (`npm run build`, `node assemble-site.mjs`, serve `site/`): the build rewrites the CSS, so
+    `npm run dev` can look right when the live site doesn't. Never write `-webkit-backdrop-filter`; the build adds it, and a
+    hand-written one makes it drop the blur.
   - If data or `fetch-data.mjs` changed, run `node fetch-data.mjs` from the repo root. It must exit with 0.
 - A local `node fetch-data.mjs` run also rewrites `history/odds.json`. Discard that with
   `git checkout -- history/odds.json` before committing or pulling. The scheduled GitHub Action owns that file.
@@ -58,7 +61,10 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - A chosen chip, row or option is solid (`--solid`), never outlined. Fields and chips are `--tile` slabs without borders.
 - One solid accent pill marks the main action (follow a team, a game's highlights).
 - Chips on a dark or club-colour header stay a dark see-through tint, not a slab.
-- The phone menu is a glass tray with the current page in a dark pill, in both themes.
+- The phone menu is a glass tray with the current page in a dark pill, in both themes. The pill is placed by CSS from `--at`
+  (the item's number), never measured.
+- Tables that are too wide for a phone get the class `codes` (team codes instead of names, through `TeamName`) and `ph-x` on the
+  columns to leave out.
 - Phone cards follow the match card (`GameCard`): status chip, team rows (logo, name, place chip, big number), chips.
 - The tokens live at the end of `web/src/brand.css` ("Soft surfaces") and what is built from them in `web/src/look.css`;
   use them instead of new borders or shadows.

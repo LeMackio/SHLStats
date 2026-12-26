@@ -66,6 +66,8 @@
 .big span { display: grid; gap: 6px; padding: 14px 15px; border-radius: 14px; background: var(--tile); } .big b { font: 600 25px/1 var(--display); letter-spacing: -.04em; } .big small { color: var(--muted); font-size: 13px; }
 .prose { max-width: 68ch; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
 @media (max-width: 760px) {
+  .big { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .big span { padding: 12px 10px; } .big b { font-size: 21px; } .big small { font-size: 12px; }
+  .pick { grid-template-columns: minmax(0, 1fr) auto; } .pick > :nth-child(2) { grid-row: 1 / 3; grid-column: 2; align-self: center; }
   .calc { grid-template-columns: minmax(0, 1fr); }
   .half { gap: 10px; padding: 18px 14px; } .half > span { display: grid; justify-items: start; } .half:last-child > span { justify-items: end; }
   .matrix { grid-template-columns: 26px repeat(7, minmax(0, 1fr)); gap: 3px; } .matrix > * { aspect-ratio: 1; border-radius: 7px; }

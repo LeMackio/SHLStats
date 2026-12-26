@@ -203,8 +203,8 @@ function Preview({ g }: { g: Game }) {
     <CmpRow key={label} label={label} h={h == null ? '–' : fmt(h)} a={av == null ? '–' : fmt(av)} hv={h ?? 0} av={av ?? 0} lowerBetter={lowerBetter} />
   const topScorers = (c: string) => core.seasons[cur].skaters.filter((p) => p.team === c).sort((x, y) => y.pts - x.pts || y.g - x.g).slice(0, 4)
   const hot = (c: string) => (
-    <div style={{ display: 'grid', gap: 8 }}>
-      <div className="row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}><TeamLink code={c} name /><Form code={c} /></div>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>
+      <div className="codes" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}><TeamLink code={c} name /><Form code={c} /></div>
       <ol className="lb">
         {topScorers(c).map((p, i) => (
           <li key={p.id}><span className="r">{i + 1}.</span><TeamBadge code={c} /><Avatar id={p.id} name={p.name} team={c} /><span className="n"><PlayerLink id={p.id} name={p.name} /></span><span className="v">{p.g}+{p.a}</span></li>
@@ -238,7 +238,7 @@ function Preview({ g }: { g: Game }) {
           {cmp('Slutspelschans', core.sim[g.home]?.top10 ?? null, core.sim[g.away]?.top10 ?? null, (v) => oddsTxt(v))}
         </Cmp>
       </Panel>
-      <Panel title="Form och poängbästa"><div style={{ display: 'grid', gap: 18 }}>{hot(g.home)}{hot(g.away)}</div></Panel>
+      <Panel title="Form och poängbästa"><div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 18 }}>{hot(g.home)}{hot(g.away)}</div></Panel>
       <H2H g={g} />
     </Board>
   )
@@ -267,12 +267,12 @@ function H2H({ g }: { g: Game }) {
       </Panel>
       <Panel title={all || meet.length <= 5 ? 'Alla möten' : 'Senaste mötena'} className="wide">
         <div className="tscroll">
-          <table className="t">
-            <thead><tr><th className="l">Säsong</th><th className="l">Datum</th><th className="l">Hemma</th><th>Resultat</th><th className="l">Borta</th></tr></thead>
+          <table className="t codes">
+            <thead><tr><th className="l ph-x">Säsong</th><th className="l">Datum</th><th className="l">Hemma</th><th>Resultat</th><th className="l">Borta</th></tr></thead>
             <tbody>
               {(all ? meet : meet.slice(0, 5)).map((m, i) => (
                 <tr key={i}>
-                  <td className="l">{m.s}</td><td className="l">{fmtDate(m.d)}</td><td className="l"><TeamLink code={m.home} name /></td>
+                  <td className="l ph-x">{m.s}</td><td className="l">{fmtDate(m.d)}</td><td className="l"><TeamLink code={m.home} name /></td>
                   <td className="hl">{m.id ? <a href={`/match/${m.id}`}>{m.hs}–{m.as}</a> : `${m.hs}–${m.as}`}{m.ex && <> <span className="faint">ÖT</span></>}</td>
                   <td className="l"><TeamLink code={m.away} name /></td>
                 </tr>

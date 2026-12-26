@@ -10,7 +10,7 @@
 .value { font: 600 clamp(54px, 13cqi, 88px)/.82 var(--display); letter-spacing: -.06em; white-space: nowrap; }
 /* The photo stands on the banner's bottom edge and is cut off by it, never floating */
 .photo { position: relative; }
-.photo > :global(.portrait) { position: absolute; right: 14px; bottom: 0; width: 100%; height: 94%; aspect-ratio: auto; border-radius: 0; background: none; box-shadow: none; animation: step .32s var(--ease-standard); }
+.photo > :global(.portrait) { position: absolute; right: 0; bottom: 0; width: auto; height: 94%; aspect-ratio: 1; border-radius: 0; background: none; box-shadow: none; animation: step .32s var(--ease-standard); }
 .photo :global(.portrait) img { left: auto; right: 0; bottom: 0; height: 100%; max-width: none; translate: 0; filter: none; -webkit-mask-image: none; mask-image: none; }
 .photo :global(.portrait .ini) { color: rgba(255, 255, 255, .35); font-size: 64px; }
 @keyframes step { from { opacity: 0; transform: translateX(14px); } }
@@ -25,5 +25,7 @@
 .on .r { color: inherit; opacity: .7; }
 .list > :global(.sl-pill) { z-index: 0; border-radius: 12px; background: var(--solid); box-shadow: none; }
 @media (hover: hover) and (pointer: fine) { .list li:not(.on):hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); } }
+/* In a narrow card the photo has a slab of its own, as wide as the photo, so the cut shoulders end where the slab does */
+@container (max-width: 559px) { .feat { grid-template-columns: minmax(0, 1fr) 150px; } .photo { overflow: hidden; background: rgba(0, 0, 0, .18); } .photo > :global(.portrait) { right: -7px; width: 164px; height: 164px; } }
 @container (max-width: 559px) { .list { grid-auto-flow: row; grid-template-rows: none; } }
 @media (prefers-reduced-motion: reduce) { .photo > :global(.portrait) { animation: none; } }

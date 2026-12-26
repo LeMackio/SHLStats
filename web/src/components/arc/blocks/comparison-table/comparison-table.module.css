@@ -24,7 +24,7 @@
 
 .scroller { position: relative; overscroll-behavior: contain; scrollbar-width: thin; }
 .table { --band: color-mix(in oklab, var(--accent) 6%, var(--surface)); --grid: minmax(0, 1.7fr) repeat(var(--columns), minmax(0, 1fr)); display: grid; }
-.head { position: sticky; z-index: 3; top: var(--sticky-top, 0); background: color-mix(in oklab, var(--background) 94%, transparent); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+.head { position: sticky; z-index: 3; top: var(--sticky-top, 0); background: color-mix(in oklab, var(--background) 94%, transparent); backdrop-filter: blur(14px) saturate(1.4); }
 .headRow, .row, .sectionRow, .footRow { display: grid; grid-template-columns: var(--grid); }
 .headRow { border-bottom: 1px solid var(--border); }
 .headFeature { min-height: 84px; }

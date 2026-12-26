@@ -7,7 +7,7 @@ import { PickSearch } from '@/components/site/PickSearch'
 import { PlayerCard } from '@/components/site/Pieces'
 import { Portrait } from '@/components/site/Portrait'
 import { SortableTable, type Col } from '@/components/site/SortableTable'
-import { Avatar, TeamBadge } from '@/components/site/TeamBadge'
+import { TeamName, Avatar, TeamBadge } from '@/components/site/TeamBadge'
 import { Duel } from '@/components/nexus/Duel'
 import { ModelTab } from '@/components/nexus/Model'
 import { Finishers, GoalieZones, SkaterLab, type GkE, type SkE } from '@/components/nexus/Players'
@@ -350,7 +350,7 @@ function ShotRink({ shots, color, mode, sel, onGoal }: { shots: Shot[]; color: s
 // (empty-net shots left out) give the chance of a win in regulation and of a draw going to overtime; that is
 // turned into expected points (3 for a win, 2 or 1 for an overtime result, so 1.5 on average for a draw).
 function FairTable({ E }: { E: Edge }) {
-  const { core, gamesById, tName } = useData()
+  const { core, gamesById } = useData()
   const pois = (l: number) => { const p = [Math.exp(-l)]; for (let k = 1; k <= 12; k++) p.push(p[k - 1] * l / k); return p }
   const perGame = new Map<number, { h: number; a: number }>()
   for (const s of E.shots) {
@@ -384,19 +384,19 @@ function FairTable({ E }: { E: Edge }) {
   return (
     <>
       <div className="tscroll">
-        <table className="t fairt" style={{ minWidth: 480 }}>
-          <thead><tr><th className="rank">#</th><th className="l">Lag</th><th>M</th><th title="Förväntade poäng utifrån chanserna">xPoäng</th><th>Poäng</th><th title="Verkliga poäng minus xPoäng: plus är fler poäng än chanserna motiverar">Tur</th><th title="Platser högre (▲) eller lägre (▼) i den riktiga tabellen">Tabell</th><th>xG%</th></tr></thead>
+        <table className="t fairt codes">
+          <thead><tr><th className="rank">#</th><th className="l">Lag</th><th className="ph-x">M</th><th title="Förväntade poäng utifrån chanserna">xPoäng</th><th>Poäng</th><th title="Verkliga poäng minus xPoäng: plus är fler poäng än chanserna motiverar">Tur</th><th title="Platser högre (▲) eller lägre (▼) i den riktiga tabellen">Tabell</th><th className="ph-x">xG%</th></tr></thead>
           <tbody>
             {rows.map((t, i) => {
               const diff = t.pts - t.xpts, move = realRank.get(t.code)! - (i + 1)
               return (
                 <tr key={t.code}>
                   <td className="rank">{i + 1}</td>
-                  <td className="l"><a className="teamcell" href={`/lag/${t.code}`}><TeamBadge code={t.code} size="md" /><div className="nm"><b>{tName(t.code)}</b></div></a></td>
-                  <td>{t.gp}</td><td className="hl">{dec(t.xpts, 1)}</td><td>{t.pts}</td>
+                  <td className="l"><a className="teamcell" href={`/lag/${t.code}`}><TeamBadge code={t.code} size="md" /><div className="nm"><b><TeamName code={t.code} /></b></div></a></td>
+                  <td className="ph-x">{t.gp}</td><td className="hl">{dec(t.xpts, 1)}</td><td>{t.pts}</td>
                   <td className="ft-diff"><span className={`ft-bar ${diff >= 0 ? 'up' : 'down'}`} style={{ '--w': `${Math.abs(diff) / mx * 50}%` } as React.CSSProperties} /><b className="num">{diff >= 0 ? '+' : ''}{dec(diff, 1)}</b></td>
                   <td className={`ft-move ${move > 0 ? 'up' : move < 0 ? 'down' : ''}`} title={`Verklig placering: ${realRank.get(t.code)}`}>{move > 0 ? `▼ ${move}` : move < 0 ? `▲ ${-move}` : '–'}</td>
-                  <td>{dec(t.xgf / Math.max(0.001, t.xgf + t.xga) * 100, 1)}</td>
+                  <td className="ph-x">{dec(t.xgf / Math.max(0.001, t.xgf + t.xga) * 100, 1)}</td>
                 </tr>
               )
             })}

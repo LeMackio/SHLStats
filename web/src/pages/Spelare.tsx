@@ -230,7 +230,7 @@ function Career({ rows, gk }: { rows: Row[]; gk: boolean }) {
     const sv = tot(3), ga = tot(4), mins = tot(10)
     const b = { gp: bestOf(2), sv: bestOf(3), svp: bestOf(5), gaa: bestOf(6, true), so: bestOf(7), w: bestOf(8) }
     table = (
-      <table className="t career-t">
+      <table className="t career-t codes">
         <thead><tr><th className="l">Säsong</th><th className="l">Lag</th><th>SM</th><th className="ph-x">Räddn.</th><th className="ph-x">Insl.</th><th>Rädd%</th><th>GAA</th><th className="ph-x">Nollor</th><th className="ph-x">V</th><th className="ph-x">{pick('F', 'L')}</th></tr></thead>
         <tbody>
           {rows.map((r, k) => (
@@ -251,7 +251,7 @@ function Career({ rows, gk }: { rows: Row[]; gk: boolean }) {
     const gp = tot(2)
     const b = { gp: bestOf(2), g: bestOf(3), a: bestOf(4), p: bestOf(5), pm: bestOf(6), sog: bestOf(8), ppg: bestOf(10) }
     table = (
-      <table className="t career-t">
+      <table className="t career-t codes">
         <thead><tr><th className="l">Säsong</th><th className="l">Lag</th><th>SM</th><th>M</th><th>A</th><th>P</th><th className="ph-x">P/M</th><th className="ph-x">+/-</th><th className="ph-x">Utv</th><th className="ph-x">PPM</th><th className="ph-x">Skott</th><th className="ph-x">Istid</th></tr></thead>
         <tbody>
           {rows.map((r, k) => (
@@ -338,7 +338,7 @@ function PointsByGame({ log }: { log: (string | number)[][] }) {
                   {x.g > 0 && <i className={pbg.g} style={{ height: `${(x.g / top) * 100}%` }} />}
                   {x.g + x.a === 0 && <i className={pbg.zero} />}
                 </span>
-                <small>{(x.i + 1) % 5 === 0 || x.i === 0 || x.i === gp - 1 ? x.i + 1 : ''}</small>
+                <small>{(x.i + 1) % 5 === 0 || x.i === 0 || (x.i === gp - 1 && gp % 5 > 2) ? x.i + 1 : ''}</small>
               </a>
             )
           })}

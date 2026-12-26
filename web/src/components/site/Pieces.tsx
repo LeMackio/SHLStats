@@ -265,7 +265,7 @@ export function LineupGrid({ L, code, absent: showAbsent = false }: { L: Lineup 
   if (!L) return <Empty>Ingen uppställning ännu. Den visas efter lagets första match.</Empty>
   const chip = (r: LineupPlayer | undefined, i: number) => {
     if (!r) return <span key={i} className="lu-p empty" />
-    const inner = <><Avatar id={r.id} name={r.name} team={code} eager /><b>{shortName(r.name)}</b><small>#{r.num ?? '–'}{POS_SHORT[r.pos || ''] ? ` · ${POS_SHORT[r.pos || '']}` : ''}</small></>
+    const inner = <><Avatar id={r.id} name={r.name} team={code} eager /><b>{shortName(r.name)}</b><small>#{r.num || '–'}{POS_SHORT[r.pos || ''] ? ` · ${POS_SHORT[r.pos || '']}` : ''}</small></>
     return r.id ? <a key={i} className="lu-p" href={`/spelare/${encodeURIComponent(r.id)}`}>{inner}</a> : <div key={i} className="lu-p">{inner}</div>
   }
   const row = (lab: string, list: LineupPlayer[] | undefined, n: number) => (
@@ -285,7 +285,7 @@ export function LineupGrid({ L, code, absent: showAbsent = false }: { L: Lineup 
           <div className="lu-chips n3">
             {absent.map((p) => (
               <a key={p.id} className="lu-p out" href={`/spelare/${encodeURIComponent(p.id)}`} title={`${p.name}: ${p.gp} matcher i år, inte med i uppställningen`}>
-                <Avatar id={p.id} name={p.name} team={code} eager /><b>{shortName(p.name)}</b><small>#{p.num ?? '–'}{POS_SHORT[p.pos || ''] ? ` · ${POS_SHORT[p.pos || '']}` : ''} · {p.gp} M</small>
+                <Avatar id={p.id} name={p.name} team={code} eager /><b>{shortName(p.name)}</b><small>#{p.num || '–'}{POS_SHORT[p.pos || ''] ? ` · ${POS_SHORT[p.pos || '']}` : ''} · {p.gp} M</small>
               </a>
             ))}
           </div>

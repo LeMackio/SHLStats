@@ -98,7 +98,7 @@ function Overview({ code, teamGames, logs }: { code: string; teamGames: Game[]; 
   const [allSk, setAllSk] = useState(false)
   const narrow = useNarrow()
   const skCols: Col<Skater>[] = [
-    { k: 'name', label: 'Spelare', l: true, asc: true, w: narrow ? undefined : 200, h: (p) => <div className="pcell"><Avatar id={p.id} name={p.name} team={code} /><div><PlayerLink id={p.id} name={p.name} /><br /><small>#{p.num ?? '–'} · {POS_SHORT[p.pos] || 'F'}</small></div></div> },
+    { k: 'name', label: 'Spelare', l: true, asc: true, w: narrow ? undefined : 200, h: (p) => <div className="pcell"><Avatar id={p.id} name={p.name} team={code} /><div><PlayerLink id={p.id} name={p.name} /><br /><small>{p.num ? `#${p.num} · ` : ''}{POS_SHORT[p.pos] || 'F'}</small></div></div> },
     { k: 'gp', label: 'SM', title: 'Spelade matcher' }, { k: 'g', label: 'M', title: 'Mål' }, { k: 'a', label: 'A', title: 'Assist' }, { k: 'pts', label: 'P', title: 'Poäng' },
     { k: 'pm', label: '+/-', f: signed, wide: true }, { k: 'toi', label: 'Istid', title: 'Istid per match', f: mmss, wide: true },
   ]
@@ -375,7 +375,7 @@ function Roster({ code }: { code: string }) {
                 const g = gkStats.get(p.id), s = skStats.get(p.id)
                 return (
                   <tr key={p.id}>
-                    <td className="l"><div className="pcell"><Avatar id={p.id} name={p.name} team={code} /><div><PlayerLink id={p.id} name={p.name} /><br /><small>#{p.num ?? '–'} · {NAT[p.nat || ''] || p.nat || ''}</small></div></div></td>
+                    <td className="l"><div className="pcell"><Avatar id={p.id} name={p.name} team={code} /><div><PlayerLink id={p.id} name={p.name} /><br /><small>{p.num ? `#${p.num} · ` : ''}{NAT[p.nat || ''] || p.nat || ''}</small></div></div></td>
                     {pos === 'GK'
                       ? <><td>{g?.gpi ?? 0}</td><td className="hl">{g ? dec(g.svp, 2) : '–'}</td><td>{g ? dec(g.gaa, 2) : '–'}</td><td className="ph-x">{g?.so ?? 0}</td></>
                       : <><td>{s?.gp ?? 0}</td><td>{s?.g ?? 0}</td><td>{s?.a ?? 0}</td><td className="hl">{s?.pts ?? 0}</td><td className="ph-x">{s ? signed(s.pm) : '–'}</td><td className="ph-x">{s ? mmss(s.toi) : '–'}</td></>}

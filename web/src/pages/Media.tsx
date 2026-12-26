@@ -173,7 +173,7 @@ function Find({ goals, M }: { goals: GoalVideo[]; M: MediaData }) {
     ? M.highlights.filter((h) => (team === 'ALL' || h.home === team || h.away === team) && hit(h.home, h.away, tName(h.home), tName(h.away))).map((h) => ({ id: h.gid, c: h, title: `${h.home} ${h.hs}–${h.as} ${h.away}`, sub: fmtDay(h.date) }))
     : goals.filter((g) => fits[what](g) && (team === 'ALL' || g.team === team) && hit(g.name, g.goalie, g.team, g.opp, tName(g.team), tName(g.opp)))
       .sort((a, b) => sort === 'hard' ? a.shot.xg - b.shot.xg : sort === 'long' ? metres(b.shot) - metres(a.shot) : 0)
-      .map((g) => ({ id: g.id, c: g, title: g.name, sub: `${versus(g)} · ${sort === 'long' ? `${dec(metres(g.shot), 1)} m` : sort === 'hard' ? `${chance(g.shot.xg)} chans` : fmtDay(g.date)}` }))
+      .map((g) => ({ id: g.id, c: g, title: g.name, sub: <>{versus(g)}<span>{sort === 'long' ? `${dec(metres(g.shot), 1)} m` : sort === 'hard' ? `${chance(g.shot.xg)} chans` : fmtDay(g.date)}</span></> }))
   const reset = <T,>(f: (v: T) => void) => (v: T) => { f(v); setN(STEP) }
   return (
     <Panel title={<>Hitta video <small className="faint num">{found.length}</small></>}>
