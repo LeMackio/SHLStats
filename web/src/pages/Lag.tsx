@@ -1,4 +1,5 @@
 import { pick } from '@/i18n'
+import { OddsHistory } from '@/components/charts/OddsHistory'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { GameRow } from '@/components/site/Games'
@@ -134,6 +135,7 @@ function Overview({ code, teamGames, logs }: { code: string; teamGames: Game[]; 
         {sk.length > 8 && <button className="more" onClick={() => setAllSk(!allSk)} aria-expanded={allSk}>{allSk ? 'Visa topp 8' : `Visa alla ${sk.length}`}</button>}
       </Panel>
       <Panel title="Slutspel och prognos"><Outlook code={code} /></Panel>
+      <Panel title="Oddsen över tid"><OddsHistory code={code} /></Panel>
       {S && <GameByGame S={S} />}
       {S && <HomeAway S={S} />}
     </Board>

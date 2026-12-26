@@ -47,11 +47,12 @@ function Overview() {
   const goals = finals.length ? sum(finals.map((g) => (g.hs ?? 0) + (g.as ?? 0))) / finals.length : 0
 
   const anyLive = games.some(isLive)
-  const [skStat, setSkStat] = useState<'pts' | 'g' | 'a'>('pts')
+  const [skStat, setSkStat] = useState<'pts' | 'g' | 'a' | 'form'>('pts')
   const [gkStat, setGkStat] = useState<'svp' | 'gaa' | 'gsaa'>('svp')
 
   const SK: Record<typeof skStat, [(p: Skater) => number, (p: Skater) => number]> = {
     pts: [(p) => p.pts * 1000 + p.g, (p) => p.pts], g: [(p) => p.g * 1000 + p.pts, (p) => p.g], a: [(p) => p.a * 1000 + p.pts, (p) => p.a],
+    form: [(p) => core.form?.[p.id]?.[2] ?? -99, (p) => core.form?.[p.id]?.[2] ?? 0],
   }
   const GK: Record<typeof gkStat, [(g: Goalie) => number, (g: Goalie) => string]> = {
     svp: [(g) => g.svp, (g) => dec(g.svp, 2)],
@@ -88,9 +89,10 @@ function Overview() {
           <Legend />
         </Panel>
         <Panel title="Spelare" more={{ href: '/statistik', label: 'All statistik' }}>
-          <Seg id="ov-sk-stat" label="Spelare: statistik" value={skStat} onChange={setSkStat} options={[['pts', 'Poäng'], ['g', 'Mål'], ['a', 'Assist']]} />
+          <Seg id="ov-sk-stat" label="Spelare: statistik" value={skStat} onChange={setSkStat} options={[['pts', 'Poäng'], ['g', 'Mål'], ['a', 'Assist'], ['form', 'Form']]} />
           <div id="ov-sk" className="fill">
-            <LeaderList rows={[...season.skaters].sort((a, b) => skOrder(b) - skOrder(a))} val={skVal} avatars={false} sub={(p) => `${p.g}+${p.a} på ${p.gp} matcher`} />
+            <LeaderList rows={[...season.skaters].sort((a, b) => skOrder(b) - skOrder(a))} val={skVal} fmt={skStat === 'form' ? (v) => dec(v, 2) : undefined} avatars={false}
+              sub={(p) => { const f = skStat === 'form' && core.form?.[p.id]; return f ? `${f[0]}+${f[1]} på 5 matcher` : `${p.g}+${p.a} på ${p.gp} matcher` }} />
           </div>
         </Panel>
         <Panel title="Målvakter" more={{ href: '/statistik', label: 'Alla målvakter' }}>

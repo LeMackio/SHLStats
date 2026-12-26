@@ -15,10 +15,14 @@ export interface Game {
   so?: boolean
   ph: number // home win probability before the game
   hv?: number // the game has video
+  st?: [Outcomes, Outcomes] // games in the next nine days: what is at stake for the home and the away team (lib/stakes.ts)
   arena?: string
   started?: boolean
   [k: string]: unknown
 }
+
+// After a win, an overtime loss and a loss: the chance of the top 6, the top 10 and SHL-kval
+export type Outcomes = [[number, number, number], [number, number, number], [number, number, number]]
 
 export interface Team {
   code: string
@@ -128,6 +132,7 @@ export interface Core {
   standings: Standing[]
   sim: Record<string, Sim>
   teamStats: Record<string, TeamStat>
+  form?: Record<string, [number, number, number]> // a skater's last five games: goals, assists, Game Score per game
   headshots?: Record<string, [string, string]>
   live: { season: string; series: string; type: string }
   news?: NewsItem[]

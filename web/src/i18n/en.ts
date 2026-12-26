@@ -2,6 +2,13 @@
 // around it. The same word with a small or capital first letter only needs one entry. `npm run i18n` lists what is missing.
 
 export const WORDS: Record<string, string> = {
+  // The odds over time, what a game means, and shot profiles
+  'Oddsen över tid': 'The odds over time', 'Välj lag': 'Pick a team', 'Det här står på spel': 'What’s at stake', 'Matcherna som betyder mest': 'The games that matter most', 'Vid förlust och vid vinst': 'With a loss and with a win',
+  Ändring: 'Change', 'Slutspelschansen mot förra matchdagen, i procentenheter': 'The playoff chance against the previous game day, in percentage points',
+  'Rädd% farliga skott': 'SV% dangerous shots', 'Rädd% medelsvåra skott': 'SV% medium shots', 'Rädd% enkla skott': 'SV% easy shots', 'Räddningar per område': 'Saves by area', Skottprofil: 'Shot profile', 'Räddningsprocent per område': 'Save percentage by area',
+  'Andel av skotten per område': 'Share of the shots by area', 'Under ligan': 'Below the league', 'Över ligan': 'Above the league',
+  'Framför mål': 'Net front', Slottet: 'Slot', 'Vänster sida': 'Left side', 'Höger sida': 'Right side', 'Långt ut till vänster': 'Left point', 'Långt ut': 'High slot', 'Långt ut till höger': 'Right point',
+ 
   // Menus and pages
   Hem: 'Home', Matcher: 'Games', Statistik: 'Stats', Tabell: 'Standings', Spelare: 'Players', Lag: 'Team', Lagen: 'Teams', Nyheter: 'News', Match: 'Game', Meny: 'Menu', Sidor: 'Pages',
   Inställningar: 'Settings', Språk: 'Language', Tema: 'Theme', Färgtema: 'Colour theme', Mörkt: 'Dark', 'Mörkt tema': 'Dark theme', Ljust: 'Light', 'Ljust tema': 'Light theme',
@@ -62,7 +69,7 @@ export const WORDS: Record<string, string> = {
   gjorda: 'scored', insläppta: 'conceded', Tätast: 'Tightest', 'Bäst åt båda håll': 'Best both ways', 'Släpper in mest': 'Concede the most', Målgladast: 'Wide open', 'Lagen mot ligans snitt': 'The teams against the league average', Specialteam: 'Special teams', Båda: 'Both', 'Ordna efter': 'Order by',
   'Projicerade poäng efter 52 omgångar': 'Projected points after 52 rounds', 'Direkt till kvartsfinal': 'Straight to the quarter-finals', 'Plats 13–14': 'Places 13–14', 'plats 13–14': 'places 13–14', 'Hur räknas oddsen?': 'How are the odds worked out?', Lagstyrka: 'Team strength', Simulering: 'Simulation', Poängprognos: 'Points forecast', Slutplacering: 'Final place', 'Spelar nu': 'Playing now', Takt: 'Pace', '52 matcher': '52 games', 'direkt KF': 'straight to QF', 'topp 10': 'top 10',
   'Varje lag får ett anfalls- och ett försvarsvärde från gjorda och insläppta mål per match. Förra säsongen räknas som 15 matchers underlag, dragen mot ligasnittet, och årets matcher läggs ovanpå.': 'Each team gets an attack and a defence rating from goals for and against per game. Last season counts as 15 games, pulled towards the league average, and this season’s games are added on top.',
-  'Resten av grundserien spelas 10 000 gånger med slumpade mål, hemmafördel och övertid. Poäng enligt SHL: 3 för vinst, 2 för vinst efter övertid eller straffar och 1 för förlust efter övertid eller straffar.': 'The rest of the regular season is played 10,000 times with random goals, home advantage and overtime. Points as in the SHL: 3 for a win, 2 for a win in overtime or a shootout and 1 for a loss in overtime or a shootout.',
+  'Resten av grundserien spelas 40 000 gånger med slumpade mål, hemmafördel och övertid. Poäng enligt SHL: 3 för vinst, 2 för vinst efter övertid eller straffar och 1 för förlust efter övertid eller straffar.': 'The rest of the regular season is played 40,000 times with random goals, home advantage and overtime. Points as in the SHL: 3 for a win, 2 for a win in overtime or a shootout and 1 for a loss in overtime or a shootout.',
   'Plats 1–6 går direkt till kvartsfinal, 7–10 spelar play in i bäst av tre och 13–14 spelar SHL-kval. Slutspelet simuleras också, med omseedning efter varje runda och bäst av sju från kvartsfinal.': 'Places 1–6 go straight to the quarter-finals, 7–10 meet in a best-of-three play in and 13–14 play to stay up. The playoffs are simulated too, reseeded after each round and best of seven from the quarter-finals.',
   'utforska per': 'explore by', 'Välj en serie att visa': 'Pick a series to show', 'serier visas': 'series shown', 'Inga värden ännu': 'No values yet', serie: 'series',
   // Media
@@ -93,6 +100,7 @@ export const WORDS: Record<string, string> = {
 // Sentences with something in them. {a}, {b} … take any text, which is translated too; {n}, {n2} … only numbers. The first that
 // fits is used, so a longer one goes before a shorter. "goal(s)" gets its s from the number before it.
 export const PATTERNS: Record<string, string> = {
+  '{a}: {b}, ligan {c} ({d} skott)': '{a}: {b}, league {c} ({d} shots)', '{a} i SHL': '{a} in SHL',
   // The game report
   '{a} vann hemma mot {c} med {d} efter {e}.': '{a} beat {c} {d} at home after {e}.', '{a} vann borta mot {c} med {d} efter {e}.': '{a} beat {c} {d} away after {e}.',
   '{a} tog en klar hemmaseger mot {c} och vann med {d}.': '{a} cruised past {c} at home, {d}.', '{a} tog en klar bortaseger mot {c} och vann med {d}.': '{a} cruised past {c} away, {d}.',

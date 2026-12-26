@@ -124,6 +124,9 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - `web/src/data/edge.ts` reads the shot file: every shot with its place and chance (xG), and `videosOf` for Media.
   `HalfRink` draws the ice for both pages.
 - shl.se publishes no clips of saves, only goals and game highlights. Media's goalie list plays the game's highlights.
+- What a coming game means for the season (`g.st`, `lib/stakes.ts`) comes from the same simulated seasons as the odds, split by how the
+  game ends (`simulate` in `model.mjs`). `history/odds.json` is what "Oddsen över tid" draws.
+- `ShotProfile` on a player's page compares areas of the ice with the league: where a skater shoots, how much a goalie saves.
 - Nexus is the deep end: players, teams, a duel between two teams, and the xG model itself (`components/nexus/`).
 
 ## Live scores

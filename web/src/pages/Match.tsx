@@ -8,6 +8,7 @@ import { Form } from '@/components/site/Form'
 import { Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
 import { LineupGrid, OutlineLogo } from '@/components/site/Pieces'
 import { RollNumber } from '@/components/site/RollNumber'
+import { Stakes } from '@/components/match/Stakes'
 import { useSeam } from '@/components/match/useSeam'
 import { Tv } from '@/components/site/Tv'
 import { Avatar, PlayerLink, TeamBadge, TeamLink } from '@/components/site/TeamBadge'
@@ -226,6 +227,7 @@ function Preview({ g }: { g: Game }) {
           <div className="wc-foot"><span>Förväntade mål</span><b className="num">{dec(lh, 1)} – {dec(la, 1)}</b></div>
         </div>
       </Panel>
+      <Stakes g={g} />
       <Panel title="Säsongsjämförelse">
         <Cmp home={g.home} away={g.away}>
           {cmp('Poäng per match', per(H.pts, H.gp), per(A.pts, A.gp))}

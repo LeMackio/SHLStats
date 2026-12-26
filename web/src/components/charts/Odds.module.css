@@ -1,0 +1,45 @@
+/* The odds over time, and what the coming games do to them */
+.hist { display: grid; gap: 16px; }
+.histHead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 20px; }
+.histHead > div:first-child { display: grid; gap: 6px; }
+.histHead b { font: 600 38px/.9 var(--display); letter-spacing: -.045em; }
+.histHead span { color: var(--muted); font-size: 14px; }
+.histHead button span { color: inherit; }
+.teams { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px; }
+.teams button { display: grid; height: 48px; place-items: center; padding: 0; border: 0; border-radius: 12px; background: var(--tile); cursor: pointer; }
+.teams button[aria-pressed="true"] { background: var(--solid); }
+.svg { display: block; width: 100%; touch-action: pan-y; overflow: visible; }
+.grid { stroke: color-mix(in srgb, var(--text) 10%, transparent); }
+.lbl { fill: var(--muted); font: 500 12.5px var(--body); }
+.other { fill: none; stroke: color-mix(in srgb, var(--text) 15%, var(--panel)); stroke-width: 1.5; stroke-linejoin: round; }
+.line { fill: none; stroke: var(--accent-line); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: draw .8s var(--ease-standard) backwards; }
+.dot { fill: var(--text); stroke: var(--panel); stroke-width: 3; }
+.up { color: var(--good); font-weight: 600; } .down { color: var(--bad); font-weight: 600; }
+
+.stakes { display: grid; gap: 20px; }
+.stake { display: grid; gap: 10px; }
+.stakeHead { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.stakeHead > b { overflow: hidden; font: 600 16px/1.2 var(--display); text-overflow: ellipsis; white-space: nowrap; }
+.stakeHead > span:last-child { margin-left: auto; color: var(--muted); font-size: 14px; white-space: nowrap; }
+.stakeHead span b { color: var(--text); font: 600 15px/1 var(--display); }
+.stake dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.stake dl div { display: grid; gap: 7px; padding: 12px 14px; border-radius: 14px; background: var(--tile); }
+.stake dt { color: var(--muted); font-size: 13px; }
+.stake dd { margin: 0; font: 600 23px/1 var(--display); letter-spacing: -.035em; }
+
+.keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.key { display: grid; gap: 10px; padding: 13px 15px; border-radius: 16px; background: var(--tile); color: var(--text); text-decoration: none !important; }
+.key small { color: var(--muted); font-size: 13px; }
+.span { display: grid; grid-template-columns: 34px 44px 64px minmax(0, 1fr) 90px; align-items: center; gap: 9px; }
+.span b { font: 600 15px/1 var(--display); } .span b:last-child { text-align: right; white-space: nowrap; }
+.track { position: relative; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--text) 10%, transparent); }
+.track i { position: absolute; top: 0; bottom: 0; left: var(--lo); width: max(4px, var(--w)); border-radius: 3px; background: color-mix(in srgb, var(--text) 62%, transparent); }
+.mine .track i { background: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .key:hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); } .teams button:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--text) 14%, var(--tile)); } }
+@media (max-width: 1200px) { .keys { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .keys { grid-template-columns: minmax(0, 1fr); } }
+/* Narrow phones: what it is about under the team, so the bar keeps its room */
+@media (max-width: 420px) { .span { grid-template-columns: 34px 62px minmax(0, 1fr) 90px; row-gap: 4px; } .span > * { grid-row: 1 / span 2; } .span > b:nth-of-type(1) { grid-area: 1 / 2; } .span > small { grid-area: 2 / 2; } }
+@media (max-width: 700px) { .teams { grid-template-columns: repeat(7, minmax(0, 1fr)); } .stake dl div { padding: 11px 12px; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .line { animation: none; } }

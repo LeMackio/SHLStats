@@ -442,7 +442,10 @@ const played = cur.games.filter(isFinal);
 const prevPlayed = prev.games.filter(isFinal);
 const model = buildRatings(prevPlayed, played, codes);
 const remaining = cur.games.filter((g) => !isFinal(g));
-const sim = simulate(model, cur.standings, remaining, codes, 10000);
+// 40 000 seasons, so that splitting them by how a coming game ends still leaves thousands behind every number
+const NEAR = Date.now() + 9 * 864e5;
+const { teams: sim, stakes } = simulate(model, cur.standings, remaining, codes, 40000, remaining.filter((g) => gameTime(g) < NEAR).length);
+const stakesOf = new Map(remaining.slice(0, stakes.length).map((g, i) => [g.id, stakes[i]]));
 // Arenas: played games have theirs in the play-by-play; games in the next three weeks are looked up
 // once via game-info (cached); anything further ahead uses the home team's usual arena.
 const ARENA_CACHE = 'cache/arenas.json';
@@ -463,6 +466,7 @@ const usualArena = (code) => Object.entries(homeArena[code] || {}).sort((a, b) =
 const games = cur.games.map((g) => ({
   ...g,
   ph: isFinal(g) ? undefined : Math.round(winProb(model, g.home, g.away) * 1000) / 1000,
+  st: stakesOf.get(g.id), // what is at stake: [home, away], each [win, overtime loss, loss], each [top 6, top 10, SHL-kval]
   hv: videos[g.id]?.hl || videos[g.id]?.clips.length ? 1 : undefined, // game has video
   arena: arenaCache[g.id] || usualArena(g.home) || undefined,
 }));
@@ -618,6 +622,16 @@ for (const d of detailsByDate) {
   }
 }
 
+// Form: a skater's last five games as [goals, assists, Game Score per game] (the weights of gameScore in web/src/lib/stats.ts).
+// Only players who took part in one of their team's two latest games
+const form = {};
+for (const [id, log] of Object.entries(gamelogs)) {
+  const last = log.slice(-5), code = last[last.length - 1][1];
+  if (last.length < 5 || !(teamLogs[code] || []).slice(-2).some((t) => t[0] === last[4][0])) continue;
+  const t = (k) => last.reduce((s, r) => s + (r[k] || 0), 0);
+  form[id] = [t(4), t(5), Math.round((0.75 * t(4) + 0.62 * t(5) + 0.075 * t(8) + 0.05 * t(11) + 0.15 * t(6) - 0.075 * t(9)) / 5 * 100) / 100];
+}
+
 // ---------- career rows across the loaded seasons ----------
 const career = {}, goalieCareer = {};
 // Older seasons often lack player IDs; match those rows to the player's ID by name and birth date
@@ -684,7 +698,7 @@ const core = {
   games, standings: cur.standings, sim, model,
   history: history.days,
   seasons: { [cur.label]: { skaters: markJuniors(strip(cur.skaters), curJr), goalies: markJuniors(strip(cur.goalies), curJr) }, [prev.label]: { skaters: markJuniors(strip(prev.skaters), prevJr), goalies: markJuniors(strip(prev.goalies), prevJr) } },
-  teamStats, lineups, rosters, headshots,
+  teamStats, form, lineups, rosters, headshots,
   pastStandings: Object.fromEntries(SEASONS.map((s) => [s.label, s.standings])),
   pastGames: SEASONS.slice(1).flatMap((s) => s.games.filter(isFinal).map((g) => [s.label, g.start.slice(0, 10), g.home, g.away, g.hs, g.as, g.ot || g.so ? 1 : 0])),
   recentClips: allClips.slice(0, 16),

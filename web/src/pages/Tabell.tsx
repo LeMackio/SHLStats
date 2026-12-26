@@ -1,4 +1,7 @@
 import { pick } from '@/i18n'
+import { OddsHistory } from '@/components/charts/OddsHistory'
+import styles from '@/components/charts/Odds.module.css'
+import { KeyGames } from '@/components/match/Stakes'
 import { SpecialTeams } from '@/components/charts/SpecialTeams'
 import { FinalPlacing, PointsRange } from '@/components/charts/TeamCharts'
 import { TeamScatter } from '@/components/charts/TeamScatter'
@@ -102,7 +105,7 @@ function TableTab() {
   )
 }
 
-interface OddsRow { rank: number; code: string; team: string; name: string; gp: number; pts: number; proj: number; top6: number; top10: number; semi: number; final: number; gold: number; rel: number }
+interface OddsRow { rank: number; code: string; team: string; name: string; gp: number; pts: number; proj: number; top6: number; top10: number; move: number; semi: number; final: number; gold: number; rel: number }
 
 function OddsTab() {
   const { core, tName, fav } = useData()
@@ -110,15 +113,17 @@ function OddsTab() {
   // Poängprognos and Slutplacering share one layout: the same rows (ordered by projected points)
   const rows = [...core.standings].sort((a, b) => core.sim[b.code].proj - core.sim[a.code].proj)
   // The odds table is built like the Tabell tab's table: same columns first, then the odds as shaded pills
+  const days = Object.values(core.history), before = (c: string) => days[days.length - 2]?.t[c]?.[1] ?? core.sim[c].top10
   const odds: OddsRow[] = core.standings.map((r, i) => {
     const s = core.sim[r.code]
-    return { rank: i + 1, code: r.code, team: r.code, name: tName(r.code), gp: r.gp, pts: r.pts, proj: s.proj, top6: s.top6, top10: s.top10, semi: s.semi, final: s.final, gold: s.gold, rel: s.rel }
+    return { rank: i + 1, code: r.code, team: r.code, name: tName(r.code), gp: r.gp, pts: r.pts, proj: s.proj, top6: s.top6, top10: s.top10, move: Math.round((s.top10 - before(r.code)) * 100), semi: s.semi, final: s.final, gold: s.gold, rel: s.rel }
   })
   const pill = (k: 'top6' | 'top10' | 'semi' | 'final' | 'gold' | 'rel', color?: string, stretch?: number) => (r: OddsRow) => <OddsPill p={r[k]} color={color} stretch={stretch} />
   const cols: Col<OddsRow>[] = [
     ...teamCols<OddsRow>(narrow),
     { k: 'gp', label: 'SM' }, { k: 'pts', label: 'P' }, { k: 'proj', label: 'Proj. P', title: 'Projicerade poäng efter 52 omgångar', f: (v: number) => dec(v, 0) },
     { k: 'top6', label: 'Topp 6', title: 'Direkt till kvartsfinal', h: pill('top6') }, { k: 'top10', label: 'Slutspel', title: 'Topp 10', h: pill('top10') },
+    { k: 'move', label: 'Ändring', title: 'Slutspelschansen mot förra matchdagen, i procentenheter', h: (r) => <span className={r.move > 0 ? styles.up : r.move < 0 ? styles.down : 'faint'}>{r.move ? signed(r.move) : '–'}</span> },
     { k: 'semi', label: 'Semifinal', h: pill('semi') }, { k: 'final', label: 'Final', h: pill('final') },
     { k: 'gold', label: 'SM-guld', h: pill('gold', 'var(--gold)', 3) }, { k: 'rel', label: 'SHL-kval', title: 'Plats 13–14', asc: true, h: pill('rel', 'var(--bad)') },
   ]
@@ -131,11 +136,13 @@ function OddsTab() {
           <summary>Hur räknas oddsen?</summary>
           <div className="method">
             <div><h3>Lagstyrka</h3><p>Varje lag får ett anfalls- och ett försvarsvärde från gjorda och insläppta mål per match. Förra säsongen räknas som 15 matchers underlag, dragen mot ligasnittet, och årets matcher läggs ovanpå.</p></div>
-            <div><h3>Simulering</h3><p>Resten av grundserien spelas 10 000 gånger med slumpade mål, hemmafördel och övertid. Poäng enligt SHL: 3 för vinst, 2 för vinst efter övertid eller straffar och 1 för förlust efter övertid eller straffar.</p></div>
+            <div><h3>Simulering</h3><p>Resten av grundserien spelas 40 000 gånger med slumpade mål, hemmafördel och övertid. Poäng enligt SHL: 3 för vinst, 2 för vinst efter övertid eller straffar och 1 för förlust efter övertid eller straffar.</p></div>
             <div><h3>Slutspel</h3><p>Plats 1–6 går direkt till kvartsfinal, 7–10 spelar play in i bäst av tre och 13–14 spelar SHL-kval. Slutspelet simuleras också, med omseedning efter varje runda och bäst av sju från kvartsfinal.</p></div>
           </div>
         </details>
       </Panel>
+      <Panel title="Oddsen över tid" className="wide"><OddsHistory /></Panel>
+      <KeyGames />
       <Panel title="Poängprognos">
         <PointsRange rows={rows} />
       </Panel>

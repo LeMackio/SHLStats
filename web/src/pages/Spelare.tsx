@@ -5,6 +5,7 @@ import { LineChart } from '@/components/charts/Basic'
 import { Board, RouteTabs, type TabDef } from '@/components/site/Layout'
 import { Empty, Panel, Skeleton } from '@/components/site/Panel'
 import { ClipCard, PlayerCardCompact, RefHero } from '@/components/site/Pieces'
+import { ShotProfile } from '@/components/site/ShotProfile'
 import { TeamBadge, TeamLink } from '@/components/site/TeamBadge'
 import { useData } from '@/data/context'
 import { playersFile, useFile } from '@/data/loaders'
@@ -79,7 +80,7 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
     const g = gamesById[gid]
     if (!g) return null
     const r = resultFor(g, code), mine = g.home === code ? g.hs : g.as, th = g.home === code ? g.as : g.hs
-    return <a href={`/match/${gid}`}>{r === 'v' || r === 'ov' ? 'V' : 'F'} {mine}–{th}{g.ot || g.so ? ' ÖT' : ''}</a>
+    return <a href={`/match/${gid}`}>{r === 'v' || r === 'ov' ? 'V' : pick('F', 'L')} {mine}–{th}{g.ot || g.so ? ' ÖT' : ''}</a>
   }
   const svPct = (r: Row) => dec(n(r[5]) ? n(r[6]) / n(r[5]) * 100 : 0, 1)
 
@@ -125,6 +126,7 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
       narrow && curP ? <SeasonCard key="season" p={curP} gk={gk} team={team} /> : null,
       card ? <Panel key="card" title="Spelarkort"><PlayerCardCompact x={card} /></Panel> : null,
       trend,
+      <ShotProfile key="shots" id={id} />,
       recent.length ? (
         <Panel key="clips" title="Senaste målen" more={clips.length > 3 ? { href: `/spelare/${encodeURIComponent(id)}/mal`, label: 'Alla mål' } : undefined}>
           <div className="clips">{recent.map(([, cid, thumb, embed, date, opp]) => <ClipCard key={cid} c={{ id: cid, thumb, embed }} title={`Mot ${tName(opp)}`} sub={fmtDay(date)} />)}</div>
@@ -197,7 +199,7 @@ function GameRows({ log, gk }: { log: Row[]; gk: boolean }) {
             <a key={r[0]} className="pg-row" href={`/match/${r[0]}`} hidden={i >= 5 && !all}>
               <span className="pg-d">{dp.d}/{dp.m}</span>
               <span className="pg-opp"><TeamBadge code={r[2] as string} /><span><b>{tName(r[2] as string)}</b><small>{r[3] ? 'Hemma' : 'Borta'}</small></span></span>
-              <span className={`pg-res ${win ? 'w' : 'l'}`}>{win ? 'V' : 'F'} {mine}–{th}{g.ot || g.so ? <> <small>ÖT</small></> : null}</span>
+              <span className={`pg-res ${win ? 'w' : 'l'}`}>{win ? 'V' : pick('F', 'L')} {mine}–{th}{g.ot || g.so ? <> <small>ÖT</small></> : null}</span>
               <span className="pg-st">{gk
                 ? <><b className="num">{dec(n(r[5]) ? n(r[6]) / n(r[5]) * 100 : 0, 1)}</b><small>Rädd%</small></>
                 : <><b className="num">{r[4]}+{r[5]}</b><small>{signed(n(r[6]))}</small></>}</span>

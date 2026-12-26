@@ -1,4 +1,4 @@
-import { Children, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { Children, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { useSwipeTabs } from '@/lib/swipeTabs'
 import { go } from '@/lib/router'
@@ -21,6 +21,7 @@ const ROW = 4, GAP = 20
 export function Board({ className = '', children }: { className?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const pinned = useRef('')
+  const [, again] = useState(0) // a card that draws itself later (its data arrives after the page's) is laid out when it appears
   const items = Children.toArray(children).filter(Boolean)
   useLayoutEffect(() => {
     const box = ref.current
@@ -48,7 +49,9 @@ export function Board({ className = '', children }: { className?: string; childr
     })
     pin()
     ro.observe(box)
-    return () => ro.disconnect()
+    const late = new MutationObserver(() => again((n) => n + 1))
+    late.observe(box, { childList: true })
+    return () => { ro.disconnect(); late.disconnect() }
   })
   return <div className={`board ${className}`} ref={ref}>{items}</div>
 }
