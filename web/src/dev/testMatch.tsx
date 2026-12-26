@@ -30,8 +30,14 @@ const add = (type: string, side?: Side, more: object = {}) => s.events.push({ ty
 const length = () => (s.p === 4 ? 300 : 1200)
 const pass = (n: number) => { if (s.p < 5) s.sec = Math.min(length() - 1, s.sec + n) }
 
-const skaters = (side: Side) => core.seasons[core.cur].skaters.filter((p) => p.team === (side === 'home' ? home : away))
-const goalie = (side: Side) => core.seasons[core.cur].goalies.find((p) => p.team === (side === 'home' ? home : away))
+const skaters = (side: Side) => lineup(side).map((x) => x.p)
+const goalie = (side: Side) => core.lineups[side === 'home' ? home : away].G?.[0]
+const both = <T,>(f: (side: Side) => T) => ({ home: f('home'), away: f('away') })
+// The lines from each team's latest game
+const lineup = (side: Side) => {
+  const L = core.lineups[side === 'home' ? home : away]
+  return [L.F, L.D].flatMap((x) => Object.entries(x ?? {}).flatMap(([line, ps]) => ps.map((p) => ({ p, line: Number(line) }))))
+}
 const spot = () => ({ x: rand(40, 170), y: rand(-90, 90) })
 const boxed = (side: Side) => s.events.filter((e) => {
   const [m, n] = e.t.split(':').map(Number)
@@ -94,7 +100,17 @@ const relay: Record<string, () => object> = {
     return { state: { play: 'Ongoing', pause: 'Intermission', ended: 'GameEnded' }[s.phase], p: s.p, t: clock(s.sec), hs, as, arena: 'Testhallen', att: 8094, events: s.events }
   },
   today: () => { const [hs, as] = score(); return { games: [{ id: ID, hs, as, ...feedState() }] } },
-  [`lineup/${ID}`]: () => ({ ready: false }),
+  ...(new URLSearchParams(location.search).get('testmatch') === 'enkel' ? {} : {
+    [`lineup/${ID}`]: () => ({ ready: true, ...both((side) => [...lineup(side).map(({ p, line }) => ({ name: p.name, num: p.num, pos: p.pos, line })), { name: goalie(side)?.name, pos: 'GK', line: 1 }]) }),
+    [`box/${ID}`]: () => both((side) => ({
+      gk: [],
+      // Ice time and the like follow the clock, so they grow as the game goes on
+      box: lineup(side).map(({ p, line }, i) => {
+        const min = ((s.p - 1) * 1200 + s.sec) / 60, n = (k: number) => Math.floor(min * ((i * 7 + k * 5) % 11) / 90)
+        return { name: p.name, num: p.num, pos: p.pos, line, g: 0, a: 0, sog: 0, pim: 0, ppg: 0, pm: count('goal', side) - count('goal', other(side)) > 0 && line < 3 ? 1 : 0, toi: Math.round(min * 60 * (0.36 - line * 0.04)), hits: n(1), blk: n(2), fow: p.pos === 'CE' ? n(3) + n(4) : 0, fol: p.pos === 'CE' ? n(5) : 0 }
+      }),
+    })),
+  }),
 }
 const real = window.fetch.bind(window)
 window.fetch = async (input, init) => {
@@ -102,6 +118,7 @@ window.fetch = async (input, init) => {
   if (url.startsWith(`${LIVE_API}/`)) {
     const answer = relay[url.slice(LIVE_API.length + 1).split('?')[0]]
     if (answer) return Response.json(answer())
+    if (url.includes(ID)) return new Response('{}', { status: 404 })
   }
   const r = await real(input, init)
   if (!/\/core\.json/.test(url)) return r

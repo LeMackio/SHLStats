@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useData } from '@/data/context'
 import { liveClock, loadLive, pollLive, type LiveData } from '@/data/live'
+import { Tv } from './Tv'
 import { fmtDay, fmtTime, todayStr } from '@/lib/format'
 import { liveTable } from '@/lib/liveTable'
 import { lum, tColor } from '@/lib/teams'
@@ -72,6 +73,7 @@ export function TeamNow({ f }: { f: string }) {
               <TeamBadge code={G.opp} size="md" />
               <span className={styles.main}><b>{tName(G.opp)}</b><small>{G.home ? 'Hemma' : 'Borta'}</small></span>
               {live && <b className={`${styles.big} num`}>{G.us}–{G.them}</b>}
+              {!live && <Tv g={game} />}
             </span>
           </a>
         )}

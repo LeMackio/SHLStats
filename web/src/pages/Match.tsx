@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { FeedCard } from '@/components/match/Feed'
 import { Cmp, CmpRow, GoalList, MatchEvents, MatchPlayers, MatchVideo, Momentum, Recap, TeamCompare, WinChart } from '@/components/match/MatchParts'
 import { Board, RouteTabs, type TabDef } from '@/components/site/Layout'
@@ -6,21 +6,21 @@ import { Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
 import { FormChips, LineupGrid, OutlineLogo } from '@/components/site/Pieces'
 import { RollNumber } from '@/components/site/RollNumber'
 import { useSeam } from '@/components/match/useSeam'
+import { Tv } from '@/components/site/Tv'
 import { Avatar, PlayerLink, TeamBadge, TeamLink } from '@/components/site/TeamBadge'
 import { TeamToggle } from '@/components/site/TeamToggle'
 import { useTeamSide } from '@/lib/pageState'
 import { useData } from '@/data/context'
-import { hasGame, liveDetails, loadGame, peekGame } from '@/data/games'
+import { hasGame, liveDetails, loadGame, peekGame, type Lineups } from '@/data/games'
 import { useOfficialLineup } from '@/data/lineups'
-import { LIVE_API, liveClock, loadLive, pollLive, type LiveData } from '@/data/live'
+import { LIVE_API, liveClock, loadBox, loadLive, pollLive, type LiveBox, type LiveData } from '@/data/live'
 import { dateParts, dec, fmtDate, fmtDay, fmtTime, oddsTxt, pctTxt, sum } from '@/lib/format'
 import { statusTxt } from '@/lib/game'
 import { expectedGoals } from '@/lib/match'
 import { usePageTitle } from '@/lib/pageTitle'
-import { zoneBad } from '@/lib/stats'
+import { shortName, zoneBad } from '@/lib/stats'
 import { pairColors, teamHue, vivid } from '@/lib/teams'
 import { isFinal, isLive, type Game, type GameDetails } from '@/lib/types'
-import { useNarrow } from '@/lib/useNarrow'
 import { NotFound } from './NotFound'
 
 export function MatchPage({ id, tab }: { id: string; tab: string }) {
@@ -31,39 +31,63 @@ export function MatchPage({ id, tab }: { id: string; tab: string }) {
   return <Match g={g} want={tab} />
 }
 
-// A played game's data, and while it is being played the relay's live data on top (refreshed every 6 seconds)
-function useMatchData(g: Game) {
+// A played game's data, and while it is being played the relay's live data on top (refreshed every 6 seconds). When it ends,
+// the relay's data stays until the site's own data has the game.
+function useMatchData(g: Game, lineups: Lineups) {
   const { core, cur } = useData()
   const done = isFinal(g), live = isLive(g)
   const [base, setBase] = useState<{ ready: boolean; d: GameDetails | null }>({ ready: !(done || live) || hasGame(g.id), d: peekGame(g.id) })
   // tried: the relay has answered (or failed) at least once, so the first draw already shows the live state
-  const [live$, setLive] = useState<{ tried: boolean; L: LiveData | null }>({ tried: false, L: null })
+  const [live$, setLive] = useState<{ tried: boolean; L: LiveData | null; box: LiveBox | null }>({ tried: false, L: null, box: null })
   useEffect(() => {
     if (!done && !live) return
     let off = false
     loadGame(g.id).then((d) => { if (!off) setBase({ ready: true, d }) })
     return () => { off = true }
   }, [g.id, done, live])
+  const follow = !!LIVE_API && (live || (done && base.ready && !base.d))
   useEffect(() => {
-    if (!live || !LIVE_API) return
+    if (!follow) return
     let off = false
-    const tick = () => loadLive(g.id, 0).then((x) => { if (!off) setLive((p) => ({ tried: true, L: x ? { ...x } : p.L })) })
-    const stop = pollLive(tick, 6000)
+    const tick = () => Promise.all([loadLive(g.id, 0), loadBox(g.id)]).then(([x, box]) => { if (!off) setLive((p) => ({ tried: true, L: x ? { ...x } : p.L, box })) })
+    const stop = pollLive(tick, live ? 6000 : 60000)
     return () => { off = true; stop() }
-  }, [g.id, live])
+  }, [g.id, live, follow])
   const L = live$.L
-  const d = live && L ? liveDetails(g, L, base.d, core.seasons[cur]) : base.d
-  return { ready: base.ready && (!live || !LIVE_API || live$.tried), d }
+  const d = follow && L && (live || L.events.length) ? liveDetails(g, L, base.d, core.seasons[cur], live$.box, lineups) : base.d
+  return { ready: base.ready && (!follow || live$.tried), d }
+}
+
+// A goal while the page is open: the scoring club's colour floods the header, and the scorer takes the clock's place for a while
+function useGoalCheer(id: string, d: GameDetails | null, flood: (side: 'home' | 'away') => void) {
+  const [cheer, setCheer] = useState<GameDetails['goals'][number] | null>(null)
+  const seen = useRef<{ id: string; n: number } | null>(null)
+  const n = d?.goals.length
+  useEffect(() => {
+    if (!d || n == null) return
+    const before = seen.current
+    seen.current = { id, n }
+    if (before?.id !== id || n <= before.n) return
+    const goal = d.goals[n - 1]
+    flood(goal.team)
+    setCheer(goal)
+  }, [id, n]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!cheer) return
+    const t = setTimeout(() => setCheer(null), 5000)
+    return () => clearTimeout(t)
+  }, [cheer])
+  return cheer
 }
 
 function Match({ g, want }: { g: Game; want: string }) {
   const { core, cur, tName } = useData()
-  const narrow = useNarrow()
   const done = isFinal(g), live = isLive(g)
-  const { ready, d } = useMatchData(g)
-  const official = useOfficialLineup(g, core.seasons[cur], (!done && !live && want === 'uppstallning') || (live && want === 'spelare' && narrow && !d?.box?.home?.length))
+  const official = useOfficialLineup(g, core.seasons[cur], live || (!done && want === 'uppstallning'))
+  const { ready, d } = useMatchData(g, official)
 
-  const band = useSeam(ready)
+  const [band, flood] = useSeam(ready)
+  const cheer = useGoalCheer(g.id, live ? d : null, flood)
 
   if (!ready) return <Skeleton kind="match" />
   // During a game the score comes from the live data
@@ -106,12 +130,14 @@ function Match({ g, want }: { g: Game; want: string }) {
             {team(g.home)}
             <div className="mscore">
               {done || live ? <div className="sc"><RollNumber id={`${g.id}h`} value={hs ?? 0} />–<RollNumber id={`${g.id}a`} value={as ?? 0} /></div> : <div className="sc sm">{fmtTime(g.start)}</div>}
-              <div className={`st ${live ? 'live' : ''}`}>{done ? statusTxt(g) : live ? <><i className="live-dot" />{liveClock(d?.live ?? null)}</> : fmtDay(g.start)}</div>
+              <div className={`st ${cheer ? 'cheer' : live ? 'live' : ''}`} aria-live={live ? 'polite' : undefined} key={cheer ? 'goal' : 'status'}>
+                {cheer ? <>Mål! <b>{shortName(cheer.scorer?.name)}</b></> : done ? statusTxt(g) : live ? <><i className="live-dot" />{liveClock(d?.live ?? null)}</> : fmtDay(g.start)}
+              </div>
             </div>
             {team(g.away)}
           </div>
         </div>
-        <div className="mmeta" style={{ paddingTop: 14 }}>{meta.map((m) => <span key={m}>{m}</span>)}</div>
+        <div className="mmeta" style={{ paddingTop: 14 }}>{meta.map((m) => <span key={m}>{m}</span>)}<Tv g={g} link /></div>
         <RouteTabs base={base} tabs={tabs} active={tab} />
       </section>
       {body}

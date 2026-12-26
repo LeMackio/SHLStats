@@ -280,6 +280,61 @@ a.lu-p:hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); }
   .tf-opp small { grid-row: 2; grid-column: 2; }
 }
 
+/* ---------- Live: the feed, the rink and the reactions (Feed.tsx, Reactions.tsx) ---------- */
+.fd-live { display: grid; gap: 18px; }
+@media (min-width: 701px) { .fd-live { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 2.4vw, 32px); } }
+.feed-card .p-head h2 { display: flex; align-items: center; gap: 9px; }
+.fd-sides { font-family: var(--body); letter-spacing: 0; text-transform: none; }
+.fd { border-radius: 14px; }
+.fd-hit { position: absolute; inset: 0; z-index: 2; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+@media (hover: hover) { .fd:not(.on):has(.fd-hit:hover) { background: var(--tile); } }
+.fd.on { background: var(--solid); }
+.fd.on :is(.fd-txt b, .fd-t, .fd-sc, .fd-sc b.on) { color: var(--on-solid); }
+.fd.on .fd-txt small { color: color-mix(in srgb, var(--on-solid) 70%, transparent); }
+.fd-home .fd-txt { padding-left: 10px; } .fd-home .fd-t { padding-right: 10px; }
+.fd-away .fd-txt { padding-right: 10px; } .fd-away .fd-t { padding-left: 10px; }
+.fd-goal .fd-ic, .fd-ic, .fd-pill { box-shadow: none; }
+.mask { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mask .fill { fill: currentColor; stroke: none; }
+.fd-my { position: absolute; right: -7px; bottom: -5px; width: 22px; height: 22px; padding: 2px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); }
+
+.sg { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.sg-rink { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.sg-rink > svg { display: block; width: 100%; height: auto; }
+.sg-trail { stroke: var(--fc); stroke-width: 4; stroke-linecap: round; }
+.sg-from { fill: var(--panel-2); stroke: var(--fc); stroke-width: 4; }
+.sg-puck { fill: var(--text); }
+.sg-ring { fill: none; stroke: var(--fc); stroke-width: 4; }
+.sg-goal .sg-ring { opacity: 0; } .sg-goal .sg-ring:nth-of-type(3) { opacity: 1; }
+.sg-flood { fill: var(--fc); opacity: 0; }
+.sg-block .sg-ring { stroke-dasharray: 5 7; } .sg-miss .sg-ring { opacity: 0; }
+.sg-sign circle:first-child { fill: var(--panel); }
+.sg-penalty .sg-sign { color: var(--gold); }
+.sg-cap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; }
+.sg-cap .fd-txt b { font-size: 16px; }
+.sg-cap a { color: inherit; }
+.rea { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.rea button { position: relative; display: grid; place-items: center; height: 48px; padding: 0; border: 0; border-radius: 14px; background: var(--tile); color: var(--text); cursor: pointer; }
+.rea button > .mask { width: 28px; height: 28px; }
+.rea button[aria-pressed="true"] { background: var(--solid); color: var(--on-solid); }
+.rea-up { position: absolute; inset: 0; pointer-events: none; }
+.rea-up i { position: absolute; top: 10px; left: calc(50% - 12px); width: 24px; height: 24px; color: var(--text); opacity: 0; }
+.feed-dlg > .sg { padding: 0 18px 12px; }
+.feed-dlg .sg-rink { width: min(100%, 380px); margin: 0 auto; }
+@media (max-width: 700px) { .feed-dlg > .sg { padding: 0 12px 10px; gap: 8px; } .feed-dlg .sg-rink { width: 250px; } .feed-dlg .fd-stats { display: none; } }
+
+/* The status under the score: a dark see-through chip, so it reads on every club colour */
+.mpanel .mscore .st.live, .mpanel .mscore .st.cheer { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(0, 0, 0, .34); color: #fff; white-space: nowrap; }
+.mpanel .mscore .st.live .live-dot { margin: 0; background: #ff6b7d; }
+.mpanel .mscore .st.cheer { background: var(--brand); color: var(--brand-ink); }
+
+/* Where a game is shown */
+.tv { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font: 500 12.5px var(--body); white-space: nowrap; }
+.tv .ic { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+a.tv:hover { color: var(--text); text-decoration: none; }
+.mmeta .tv { color: inherit; font-size: inherit; }
+@media (max-width: 700px) { .grow .tv { margin-right: 7px; font-size: 0; gap: 0; } }
+
 /* ---------- News ---------- */
 .news-page { display: grid; align-items: start; gap: 18px; }
 .nitem { padding: 8px; border-radius: 14px; background: var(--tile); }

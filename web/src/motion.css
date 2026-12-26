@@ -81,6 +81,29 @@ button.gm:hover .gm-eyes { animation: blink .22s ease-in-out .1s; }
 button.gm:is(:active, :focus-visible) .gm-shell { fill: var(--brand); }
 button.gm:is(:active, :focus-visible) { color: var(--brand-ink); }
 
+/* ---------- Live: events played on the rink, goals in the header, reactions ---------- */
+@keyframes sg-go { from { transform: translate(var(--dx), var(--dy)); } }
+@keyframes sg-ring { from { opacity: 1; transform: scale(.2); } }
+@keyframes sg-wave { from { opacity: 1; transform: scale(.2); } to { opacity: 0; transform: scale(3.4); } }
+@keyframes sg-flood { from { opacity: .85; transform: scale(0); } 55% { opacity: .85; } to { opacity: 0; transform: scale(1); } }
+.sg-ring, .sg-flood, .sg-sign { transform-box: fill-box; transform-origin: center; }
+.sg-from { transform-box: fill-box; transform-origin: center; animation: i-pop .3s var(--ease-standard); }
+.sg-trail { animation: i-draw .45s cubic-bezier(.5, 0, .9, .6) .25s backwards; }
+.sg-puck { animation: sg-go .45s cubic-bezier(.5, 0, .9, .6) .25s backwards; }
+.sg-ring { animation: sg-ring .4s var(--ease-standard) .68s backwards; }
+.sg-goal .sg-ring { animation: sg-wave .9s ease-out calc(.68s + var(--n) * .16s); }
+.sg-flood { animation: sg-flood 1.3s cubic-bezier(.2, .7, .3, 1) .68s; }
+.sg-sign { animation: i-pop .5s var(--ease-standard); }
+.sg-sign svg { transform-box: fill-box; transform-origin: center; animation: i-tilt .6s var(--ease-standard) .35s; }
+@keyframes cheer { from { transform: scale(.6); } 55% { transform: scale(1.08); } }
+.mscore .st.cheer { animation: cheer .45s var(--ease-standard); }
+@keyframes rea-up { 0% { opacity: 1; transform: scale(.4); } 60% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1.1); } }
+.rea-up i { animation: rea-up .9s cubic-bezier(.2, .7, .4, 1) calc(var(--n) * 45ms); }
+.rea button:active .mask { transform: scale(.85); }
+.rea button > .mask { transition: transform .2s var(--ease-standard); }
+@media (hover: hover) { .rea button:hover > .mask { transform: translateY(-2px) rotate(-6deg); } }
+.rea button[aria-pressed="true"] > .mask, .fd-my { animation: i-pop .4s var(--ease-standard); }
+
 /* ---------- Between pages (lib/pageTransition.ts). The menus stay put; shared pictures fly ---------- */
 .page-move .rail { view-transition-name: rail; }
 .page-move header.top { view-transition-name: top; }
@@ -94,6 +117,6 @@ button.gm:is(:active, :focus-visible) { color: var(--brand-ink); }
 ::view-transition-old(shared-1), ::view-transition-old(shared-2), ::view-transition-new(shared-1), ::view-transition-new(shared-2) { height: 100%; object-fit: contain; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ic *, a.round:hover svg, .wt .wt-c, .ref-mark-svg.draw *, .ref-plan * , .gm-eyes { animation: none !important; }
+  .ic *, a.round:hover svg, .wt .wt-c, .ref-mark-svg.draw *, .ref-plan * , .gm-eyes, .sg-rink *, .mscore .st, .rea * { animation: none !important; }
   .roll-d > span, .wt-c, .theme-btn svg { transition: none !important; }
 }

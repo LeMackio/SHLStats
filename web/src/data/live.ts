@@ -1,5 +1,5 @@
 import { stockholmEpoch } from '@/lib/format'
-import { isFinal, type Game } from '@/lib/types'
+import { isFinal, type BoxRow, type Game, type GkRow } from '@/lib/types'
 
 // shl.se's API can't be read directly from another website, so live scores come through a small relay
 // (live-relay/worker.js, a free Cloudflare Worker). Without it the site shows the score from the latest
@@ -63,11 +63,28 @@ export async function loadLive(id: string, maxAge = 15000): Promise<LiveData | n
   return LIVE[id]?.data ?? null
 }
 
+// The official player numbers so far. Null when the relay has none (an older relay without /box, or before the first shift):
+// the numbers are then counted from the game's events (liveBox in games.ts).
+export type LiveBox = Record<'home' | 'away', { box: Omit<BoxRow, 'id'>[]; gk: Omit<GkRow, 'id'>[] }>
+const BOX: Record<string, { at: number; data: LiveBox | null }> = {}
+let noBox = false
+export async function loadBox(id: string): Promise<LiveBox | null> {
+  const c = BOX[id]
+  if (noBox || (c && Date.now() - c.at < 15000)) return c?.data ?? null
+  try {
+    const r = await fetch(`${LIVE_API}/box/${encodeURIComponent(id)}`)
+    if (r.status === 404) noBox = true
+    const data = r.ok ? await r.json() as LiveBox : null
+    BOX[id] = { at: Date.now(), data: data?.home.box.length ? data : c?.data ?? null }
+  } catch { /* keep the last answer if there is one */ }
+  return BOX[id]?.data ?? null
+}
+
 // Everything on screen that follows a game asks again at its own pace, and at once on refreshLive()
 const followers = new Set<() => void>()
 export const onRefresh = (f: () => void) => { followers.add(f); return () => { followers.delete(f) } }
 export function refreshLive() {
-  for (const c of Object.values(LIVE)) c.at = 0
+  for (const c of [...Object.values(LIVE), ...Object.values(BOX)]) c.at = 0
   for (const f of followers) f()
 }
 export function pollLive(f: () => void, ms: number) {
@@ -81,7 +98,8 @@ export const PERIOD_NAME = (p: number) => p === 4 ? 'Förlängning' : p >= 5 ? '
 export const liveClock = (L: LiveData | null) => {
   if (!L || !L.p) return 'Pågår'
   const st = String(L.state || '')
-  if (/end/i.test(st) && L.t === '20:00' && L.p < 3) return `Paus efter period ${L.p}`
-  if (/intermission|break|pause/i.test(st)) return `Paus efter period ${L.p}`
+  if (/game.?ended/i.test(st)) return 'Slut'
+  if (/intermission|break|pause/i.test(st) || (/end/i.test(st) && L.t === '20:00' && L.p < 3)) return `Paus efter ${L.p === 4 ? 'förlängningen' : `period ${L.p}`}`
+  if (L.p >= 5) return PERIOD_NAME(L.p)
   return `${PERIOD_NAME(L.p)} · ${L.t}`
 }

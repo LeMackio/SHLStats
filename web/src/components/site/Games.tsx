@@ -7,6 +7,7 @@ import { pairColors } from '@/lib/teams'
 import { go } from '@/lib/router'
 import { shortName, strengthTag, zoneBad } from '@/lib/stats'
 import { isFinal, isLive, type Game, type GameDetails, type GoalEvent } from '@/lib/types'
+import { Tv } from './Tv'
 import { Avatar, TeamBadge } from './TeamBadge'
 
 const rankOf = (standings: { code: string }[], code: string) => standings.findIndex((t) => t.code === code) + 1
@@ -34,7 +35,7 @@ export function GameRow({ g, dated = false }: { g: Game; dated?: boolean }) {
         {live ? <span className="tag bad">LIVE</span> : done ? <span className="gr-st">{statusTxt(g)}</span> : <span className="gr-time num">{fmtTime(g.start)}</span>}
       </div>
       <div className="gr-teams">{team(g.home, 'home')}{team(g.away, 'away')}</div>
-      <div className="gr-end">{done && g.hv ? <span className="vid-dot">Video</span> : null}<span className="chev">›</span></div>
+      <div className="gr-end"><Tv g={g} />{done && g.hv ? <span className="vid-dot">Video</span> : null}<span className="chev">›</span></div>
     </a>
   )
 }
@@ -115,6 +116,7 @@ export function GameCard({ g, d, bare = false }: { g: Game; d?: GameDetails | nu
         {done ? <span className="gc-chip">{statusTxt(g)}{bare && ` · ${fmtDay(g.start)}`}</span>
           : live ? <span className="gc-chip live"><i className="live-dot" />{liveClock((d?.live as LiveData) ?? null)}</span>
           : <span className="gc-chip">{bare && `${fmtDay(g.start)} `}{fmtTime(g.start)}</span>}
+        <Tv g={g} link />
       </div>
       {row(g.home, 'home')}{row(g.away, 'away')}{mid}{wpBar}
       {hl && <div className="gc-foot"><button className="gc-btn" data-embed={hl.embed} data-title={`${g.home}–${g.away} sammandrag`}>{PLAY}Sammandrag</button></div>}

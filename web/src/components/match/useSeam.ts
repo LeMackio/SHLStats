@@ -1,20 +1,23 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { enteredPage } from '@/lib/router'
 
 // The seam between the two club colours in the match header moves like liquid: it splashes when the page opens, calms down to
 // a soft curve, and a mouse passing over it stirs it up again. Nothing runs once it is still. Sets --seam (a clip-path for
-// the home side) on the element the returned ref is put on.
+// the home side) on the element the returned ref is put on. flood(side) lets one club's colour wash over the whole header
+// and run back again: a goal.
 const REST = 1.5, STEPS = 28 // the curve's height at rest (% of the width), and points down the seam
 export function useSeam(ready: boolean) {
-  const ref = useRef<HTMLDivElement>(null)
+  const ref = useRef<HTMLDivElement>(null), wave = useRef<(side: 'home' | 'away') => void>(() => {})
+  const flood = useCallback((side: 'home' | 'away') => wave.current(side), [])
   useEffect(() => {
     const el = ref.current
     if (!el) return
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
     let amp = !calm && enteredPage() ? 11 : REST, phase = 0, raf = 0, last = 0
+    let pushed = 0, target = 0, until = 0 // how far the seam is pushed to one side (% of the width), and until when
     const draw = () => {
       const pts = Array.from({ length: STEPS + 1 }, (_, i) => {
-        const y = i / STEPS, x = 56 - 12 * y + amp * (0.7 * Math.sin(y * 5.2 + phase) + 0.3 * Math.sin(y * 9.5 - phase * 1.4))
+        const y = i / STEPS, x = 56 + pushed - 12 * y + amp * (0.7 * Math.sin(y * 5.2 + phase) + 0.3 * Math.sin(y * 9.5 - phase * 1.4))
         return `${x.toFixed(2)}% ${(y * 100).toFixed(1)}%`
       })
       el.style.setProperty('--seam', `polygon(0 0, ${pts.join(', ')}, 0 100%)`)
@@ -24,8 +27,10 @@ export function useSeam(ready: boolean) {
       last = t
       amp = REST + extra * Math.exp(-dt * 1.5)
       phase += dt * Math.min(5, extra * 1.6)
+      if (target && t > until) { target = 0; amp = Math.max(amp, 9) }
+      pushed += (target - pushed) * (1 - Math.exp(-dt * (target ? 7 : 3.5)))
       draw()
-      raf = extra > 0.04 ? requestAnimationFrame(step) : 0
+      raf = extra > 0.04 || target || Math.abs(pushed) > 0.1 ? requestAnimationFrame(step) : 0
       if (!raf) last = 0
     }
     const stir = (e: PointerEvent) => {
@@ -35,10 +40,17 @@ export function useSeam(ready: boolean) {
       amp = Math.min(6, amp + Math.hypot(e.movementX, e.movementY) * 0.05)
       if (!raf) raf = requestAnimationFrame(step)
     }
+    wave.current = (side) => {
+      if (calm) return
+      target = side === 'home' ? 75 : -75
+      until = performance.now() + 2200
+      amp = 11
+      if (!raf) raf = requestAnimationFrame(step)
+    }
     draw()
     if (amp > REST) raf = requestAnimationFrame(step)
     el.addEventListener('pointermove', stir)
     return () => { cancelAnimationFrame(raf); el.removeEventListener('pointermove', stir) }
   }, [ready])
-  return ref
+  return [ref, flood] as const
 }

@@ -262,25 +262,28 @@ function BoxTable({ d, side }: { d: GameDetails; side: 'home' | 'away' }) {
   const narrow = useNarrow()
   const team = d[side]
   const rows: BoxR[] = (d.box[side] || []).map((r) => ({ ...r, pts: r.g + r.a, fo: r.fow + r.fol ? r.fow / (r.fow + r.fol) : null }))
-  const cols: Col<BoxR>[] = [
+  if (!rows.length) return <Empty>Inget har hänt ännu.</Empty>
+  const known = (k: string) => k === 'fo' ? rows.some((r) => r.fow != null) : rows.some((r) => r[k as keyof BoxR] != null) // during a game some numbers can be missing
+  const cols = ([
+  
     { k: 'name', label: 'Spelare', l: true, asc: true, h: (r) => <div className="pcell"><Avatar id={r.id} name={r.name} team={team} /><div><PlayerLink id={r.id} name={r.name} /><br /><small>#{r.num ?? '–'} · {POS_SHORT[r.pos] || ''}</small></div></div> },
     { k: 'g', label: 'M', title: 'Mål' }, { k: 'a', label: 'A', title: 'Assist' }, { k: 'pts', label: 'P', title: 'Poäng' },
     { k: 'pm', label: '+/-', f: signed }, { k: 'sog', label: 'Skott' }, { k: 'pim', label: 'Utv', title: 'Utvisningsminuter' },
     { k: 'toi', label: 'Istid', f: mmss }, { k: 'hits', label: 'Tackl.' }, { k: 'blk', label: 'Block' },
     { k: 'fo', label: 'Tekn%', f: (v: number) => dec(v * 100, 0) },
-  ]
+  ] as Col<BoxR>[]).filter((c) => known(c.k))
   const use = narrow
     ? [{ k: 'name', label: 'Spelare', l: true, asc: true, h: (r: BoxR) => <div className="pcell rankcell"><Avatar id={r.id} name={r.name} team={team} /><div className="rk-nm"><PlayerLink id={r.id} name={shortName(r.name)} /><small>#{r.num ?? '–'} · {POS_SHORT[r.pos] || ''}</small></div></div> } as Col<BoxR>,
       ...cols.filter((c) => ['g', 'a', 'pts', 'sog'].includes(c.k))]
     : cols
-  return <SortableTable cols={use} rows={rows.map((r) => ({ ...r, team: undefined }))} sortKey={narrow ? 'pts' : 'toi'} />
+  return <SortableTable cols={use} rows={rows.map((r) => ({ ...r, team: undefined }))} sortKey={narrow || !known('toi') ? 'pts' : 'toi'} />
 }
 
 // Uppställning for a played or live game: the lines each team used (from the game's player list)
 const ORDER: Record<string, number> = { LW: 0, C: 1, CE: 1, RW: 2, LD: 0, RD: 1 }
 function linesOf(d: GameDetails, side: 'home' | 'away'): Lineup | null {
   const box = d.box?.[side] || []
-  if (!box.length) return null
+  if (!box.some((p) => p.line != null)) return null
   const F: Record<string, LineupPlayer[]> = {}, D: Record<string, LineupPlayer[]> = {}
   for (const p of box) ((/D$/.test(p.pos) ? (D[p.line ?? ''] ??= []) : (F[p.line ?? ''] ??= []))).push(p)
   for (const grp of [F, D]) for (const k in grp) grp[k].sort((a, b) => (ORDER[a.pos || ''] ?? 1) - (ORDER[b.pos || ''] ?? 1))
@@ -294,7 +297,7 @@ export function MatchPlayers({ d, official }: { d: GameDetails; official?: { hom
   const gkRows = (['home', 'away'] as const).flatMap((s) => (d.gk[s] || []).filter((r) => r.soga > 0).map((r) => ({ ...r, team: d[s] })))
   return (
     <Board>
-      <Panel title="Målvakter" className="wide">
+      {gkRows.length > 0 && <Panel title="Målvakter" className="wide">
         <div className="tscroll">
           <table className="t" id="gk-table">
             <thead><tr><th className="l">Målvakt</th><th>Skott</th><th className="ph-x">Räddn.</th><th>Insl.</th><th>Rädd%</th></tr></thead>
@@ -308,7 +311,7 @@ export function MatchPlayers({ d, official }: { d: GameDetails; official?: { hom
             </tbody>
           </table>
         </div>
-      </Panel>
+      </Panel>}
       <Panel title="Spelare" className="wide">
         <TeamToggle home={d.home} away={d.away} side={side} setSide={setSide} panes={{ home: <BoxTable d={d} side="home" />, away: <BoxTable d={d} side="away" /> }} />
       </Panel>
@@ -370,13 +373,13 @@ export function MatchEvents({ d }: { d: GameDetails }) {
 }
 
 // Shot map: a 60 × 30 m rink in 0.1 m units; x in the data is the distance from the attacked goal line
-function Rink({ d }: { d: GameDetails }) {
+// The rink with its lines. Home attacks right, away left; rinkSpot turns an event's place into the drawing's units
+const W = 600, H = 300, GL = 40
+export const RINK = { W, H, GL }
+export const rinkSpot = (s: string, e: { x?: number; y?: number }) => s === 'home' ? [W - GL - e.x!, H / 2 - e.y!] : [GL + e.x!, H / 2 + e.y!]
+export function RinkSvg({ d, children }: { d: GameDetails; children: ReactNode }) {
   const { tName, teams } = useData()
-  const W = 600, H = 300, GL = 40
-  const [hc, ac] = pairColors(d.home, d.away), col = (s: string) => s === 'home' ? hc : ac
-  const pt = (s: string, e: { x?: number; y?: number }) => s === 'home' ? [W - GL - e.x!, H / 2 - e.y!] : [GL + e.x!, H / 2 + e.y!]
   return (
-    <>
       <svg viewBox={`-4 -4 ${W + 8} ${H + 8}`} role="img" aria-label={`Skottkarta: ${tName(d.home)} anfaller åt höger, ${tName(d.away)} åt vänster`}>
         <rect x="0" y="0" width={W} height={H} rx="84" style={{ fill: 'var(--panel-2)', stroke: 'var(--line)' }} strokeWidth="2" />
         <line x1={W / 2} x2={W / 2} y1="0" y2={H} style={{ stroke: 'color-mix(in srgb, var(--bad) 55%, transparent)' }} strokeWidth="4" />
@@ -391,12 +394,20 @@ function Rink({ d }: { d: GameDetails }) {
         {/* Each team's logo in the zone it attacks, so the map reads without a caption: away attacks left, home right */}
         {teams[d.away]?.logo && <image href={teams[d.away].logo} x={W / 2 - 71 - 150} y={H / 2 - 60} width="120" height="120" opacity="0.12" />}
         {teams[d.home]?.logo && <image href={teams[d.home].logo} x={W / 2 + 71 + 30} y={H / 2 - 60} width="120" height="120" opacity="0.12" />}
+        {children}
+      </svg>
+  )
+}
+
+function Rink({ d }: { d: GameDetails }) {
+  const [hc, ac] = pairColors(d.home, d.away), col = (s: string) => s === 'home' ? hc : ac, pt = rinkSpot
+  return (
+    <RinkSvg d={d}>
         {d.shots.filter((s) => s.x != null).map((s, i) => { const [x, y] = pt(s.team, s); return <circle key={`s${i}`} cx={x} cy={y} r="5" style={{ fill: col(s.team), opacity: 0.6, stroke: 'var(--panel)' }} strokeWidth="1" /> })}
         {d.goals.filter((g) => g.x != null).map((g, i) => {
           const [x, y] = pt(g.team, g)
           return <g key={`g${i}`} transform={`translate(${x} ${y})`}><circle r="9" style={{ fill: col(g.team), stroke: 'var(--text)' }} strokeWidth="2" /><title>{`Mål: ${g.scorer?.name || ''} (${g.t})`}</title></g>
         })}
-      </svg>
-    </>
+    </RinkSvg>
   )
 }

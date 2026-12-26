@@ -103,7 +103,7 @@ async function game(id) {
 // The clubs' line-ups: shl.se's player list for the game fills in once the line-ups are handed in
 async function lineup(id) {
   if (!ID.test(id)) return { status: 400, body: { error: 'bad id' } };
-  const ps = await upstream(`/gameday/player-stats/${id}`, 60);
+  const ps = await upstream(`/gameday/player-stats/${id}`, 15);
   const side = (key) => {
     const names = ps?.players?.[key] || {}, gnames = ps?.goalkeepers?.[key] || {};
     const skaters = (ps?.stats?.[key] || []).filter((r) => !r.info?.period).map((r) => ({ name: names[r.info.playerId]?.fullName || null, num: r.NR ?? null, pos: r.POS || '', line: r.LINE ?? null }));
@@ -112,6 +112,21 @@ async function lineup(id) {
   };
   const home = side('homeTeamValue'), away = side('awayTeamValue');
   return { status: 200, body: { ready: home.length > 10 && away.length > 10, home, away } };
+}
+
+// Every player's numbers so far (ice time, plus/minus, face-offs …), in the same shape as the site's own game files
+const seconds = (t) => { const [m, s] = String(t || '0:0').split(':').map(Number); return (m || 0) * 60 + (s || 0); };
+async function box(id) {
+  if (!ID.test(id)) return { status: 400, body: { error: 'bad id' } };
+  const ps = await upstream(`/gameday/player-stats/${id}`, 15);
+  const side = (key) => {
+    const rows = (list, names) => (list?.[key] || []).filter((r) => !r.info?.period).map((r) => ({ r, name: names?.[key]?.[r.info?.playerId]?.fullName, num: Number(r.NR) || null, line: r.LINE ?? null })).filter((x) => x.name);
+    return {
+      box: rows(ps?.stats, ps?.players).map(({ r, ...x }) => ({ ...x, pos: r.POS || '', g: r.G || 0, a: r.A || 0, pm: r['+/-'] || 0, toi: seconds(r.TOI), sog: r.SOG || 0, pim: r.PIM || 0, ppg: r.PPG || 0, hits: r.Hits || 0, blk: r.BkS || 0, fow: r.FOW || 0, fol: r.FOL || 0 })),
+      gk: rows(ps?.gkStats, ps?.goalkeepers).map(({ r, ...x }) => ({ ...x, ga: r.GA || 0, soga: r.SOGA || 0, svs: r.SVS || 0 })),
+    };
+  };
+  return { status: 200, body: { home: side('homeTeamValue'), away: side('awayTeamValue') } };
 }
 
 /* ---------- push notifications ---------- */
@@ -242,6 +257,7 @@ export default {
       if (url.pathname === '/today') res = await today(url.searchParams);
       else if (url.pathname.startsWith('/game/')) res = await game(url.pathname.slice(6));
       else if (url.pathname.startsWith('/lineup/')) res = await lineup(url.pathname.slice(8));
+      else if (url.pathname.startsWith('/box/')) res = await box(url.pathname.slice(5));
       else if (url.pathname === '/push/subscribe' && req.method === 'POST') res = await subscribe(req, env);
       else if (url.pathname === '/push/unsubscribe' && req.method === 'POST') res = await unsubscribe(req, env);
       else if (url.pathname === '/push/events') { res = await events(url.searchParams, env); headers['cache-control'] = 'no-store'; }

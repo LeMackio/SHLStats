@@ -1928,14 +1928,6 @@ footer#foot p { margin: 0; }
   .fd-txt b { font-size: 14.5px; } .fd-txt small { font-size: 12.5px; }
 }
 /* The card: always the same height, newest on top, fading out at the bottom; the whole card opens the full feed */
-.feed-card { padding: 0; overflow: hidden; }
-.feed-open { display: block; cursor: pointer; padding: 18px 20px 14px; border-radius: inherit; outline-offset: -3px; }
-.feed-open .p-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.feed-open h2 { display: flex; align-items: center; gap: 9px; margin: 0; }
-.feed-cta { font-size: 13px; color: var(--accent); font-weight: 600; }
-.feed-open:hover .feed-cta { text-decoration: underline; }
-.feed-peek { height: 330px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
-@media (max-width: 700px) { .feed-peek { height: 300px; } }
 
 /* Full-screen feed: a large window on computers, the whole screen on phones */
 .feed-dlg { width: min(760px, 94vw); height: 88vh; max-height: 88vh; padding: 0; border: 0; border-radius: var(--radius); background: var(--panel); color: var(--text);
@@ -2050,8 +2042,6 @@ footer#foot p { margin: 0; }
 @media (max-width: 700px) { .cmp-row { grid-template-columns: 50px 1fr 50px; gap: 8px; } }
 
 /* Live feed card: the heading lines up with the rest of the card */
-.feed-open .p-head { padding: 0; margin: 0 0 12px; }
-.feed-open { padding: 18px 18px 14px; }
 
 /* Goals without any video: no video column */
 .glist.novid .gl-row { grid-template-columns: 44px 40px minmax(0, 1fr) 58px; }
@@ -2420,7 +2410,7 @@ ol.lb.noav li:first-child .v { color: var(--text); }
 /* ---------- No blue text anywhere: blue stays for fills (bars, pills); text is white ---------- */
 a, .vid-dot, .strip-today, .s-date.today b, .s-date.today span, .rm-tag, details.explain summary, table.t th.sorted, .t td.best,
 .gc-mine, .gc-tops b, .gch-play, .mt-hot-v b, .sheet-close, .sheet-btn, body.search-open .search-cancel,
-.fd-pill svg, .feed-cta, .datetabs a.on b, .section-title .ic, .p-head h2 .ic { color: var(--text); }
+.fd-pill svg, .datetabs a.on b, .section-title .ic, .p-head h2 .ic { color: var(--text); }
 .vid-dot::before { border-left-color: var(--text); }
 .pcard .metric .pct { color: var(--text) !important; }
 .teamlink:hover, .pcell a:hover, ol.lb .n a:hover, .lfeat-name:hover, .mday-teamname:hover b, .mday-last:hover b { color: var(--text); text-decoration: underline; }

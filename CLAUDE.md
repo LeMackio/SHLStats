@@ -78,6 +78,15 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 
 ## Live scores
 
+- To see a live game without waiting for one: `http://localhost:5173/?testmatch#/match/testmatch`. Buttons at the side add
+  goals, shots, penalties and periods (`web/src/dev/testMatch.tsx`, never part of the build). `?testmatch=enkel` answers like a
+  relay without `/box` and line-ups.
+- The match page builds a live game from the relay's events (`liveDetails` / `liveBox` in `web/src/data/games.ts`), and uses the
+  same data after the final whistle until the site's own file for the game exists. `/box/<id>` adds ice time, plus/minus and
+  the like; without it those columns are hidden.
+- Goals flood the match header (`useSeam`'s `flood`), and every event plays once on the rink in the feed (`Stage` in `Feed.tsx`).
+  Reactions are kept in the visitor's browser only; there is no shared count.
+- Where games are shown (TV4 Play) is one constant in `web/src/components/site/Tv.tsx`.
 - shl.se sends no CORS headers, so live scores go through a Cloudflare Worker,
   https://shlstats-live.marcuskbroman.workers.dev. Its code is in `live-relay/worker.js`, and the owner pastes it into
   the Cloudflare dashboard themselves.

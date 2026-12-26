@@ -30,7 +30,7 @@ export function Panel({ title, more, extra, className = '', id, children }: {
 const GLYPH = { open: 'M7 17 17 7M9 7h8v8', left: 'M14.5 6 8.5 12l6 6', right: 'M9.5 6l6 6-6 6' }
 const Glyph = ({ icon }: { icon: keyof typeof GLYPH }) => <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d={GLYPH[icon]} /></svg>
 export const ArrowLink = ({ href, label }: { href: string; label: string }) => <a className="round" href={href} aria-label={label} title={label}><Glyph icon="open" /></a>
-export const RoundButton = ({ icon, label, onClick, disabled }: { icon: 'left' | 'right'; label: string; onClick: () => void; disabled?: boolean }) =>
+export const RoundButton = ({ icon, label, onClick, disabled }: { icon: keyof typeof GLYPH; label: string; onClick: () => void; disabled?: boolean }) =>
   <button className="round" type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick}><Glyph icon={icon} /></button>
 
 // While a page loads: the same shapes as what is coming (the header card, then cards with a title and rows), so
