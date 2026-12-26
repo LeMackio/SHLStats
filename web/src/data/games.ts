@@ -6,6 +6,7 @@ import { LIVE_API, loadLive, type LiveData } from './live'
 // Finished games' details (goals, box score, videos), fetched once each
 const cache: Record<string, GameDetails | null> = {}
 export const hasGame = (id: string) => id in cache
+export const peekGame = (id: string) => cache[id] ?? null
 
 export async function loadGame(id: string): Promise<GameDetails | null> {
   if (id in cache) return cache[id]

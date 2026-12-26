@@ -4,11 +4,13 @@ import { Cmp, CmpRow, GoalList, MatchEvents, MatchPlayers, MatchVideo, Momentum,
 import { Board, RouteTabs, type TabDef } from '@/components/site/Layout'
 import { Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
 import { FormChips, LineupGrid, OutlineLogo } from '@/components/site/Pieces'
+import { RollNumber } from '@/components/site/RollNumber'
+import { useSeam } from '@/components/match/useSeam'
 import { Avatar, PlayerLink, TeamBadge, TeamLink } from '@/components/site/TeamBadge'
 import { TeamToggle } from '@/components/site/TeamToggle'
 import { useTeamSide } from '@/lib/pageState'
 import { useData } from '@/data/context'
-import { liveDetails, loadGame } from '@/data/games'
+import { hasGame, liveDetails, loadGame, peekGame } from '@/data/games'
 import { useOfficialLineup } from '@/data/lineups'
 import { LIVE_API, liveClock, loadLive, type LiveData } from '@/data/live'
 import { dateParts, dec, fmtDate, fmtDay, fmtTime, oddsTxt, pctTxt, sum } from '@/lib/format'
@@ -33,7 +35,7 @@ export function MatchPage({ id, tab }: { id: string; tab: string }) {
 function useMatchData(g: Game) {
   const { core, cur } = useData()
   const done = isFinal(g), live = isLive(g)
-  const [base, setBase] = useState<{ ready: boolean; d: GameDetails | null }>({ ready: !(done || live), d: null })
+  const [base, setBase] = useState<{ ready: boolean; d: GameDetails | null }>({ ready: !(done || live) || hasGame(g.id), d: peekGame(g.id) })
   // tried: the relay has answered (or failed) at least once, so the first draw already shows the live state
   const [live$, setLive] = useState<{ tried: boolean; L: LiveData | null }>({ tried: false, L: null })
   useEffect(() => {
@@ -61,6 +63,8 @@ function Match({ g, want }: { g: Game; want: string }) {
   const done = isFinal(g), live = isLive(g)
   const { ready, d } = useMatchData(g)
   const official = useOfficialLineup(g, core.seasons[cur], (!done && !live && want === 'uppstallning') || (live && want === 'spelare' && narrow && !d?.box?.home?.length))
+
+  const band = useSeam(ready)
 
   if (!ready) return <Skeleton kind="match" />
   // During a game the score comes from the live data
@@ -93,8 +97,8 @@ function Match({ g, want }: { g: Game; want: string }) {
   return (
     <>
       <section className="panel mpanel" style={{ '--hc': hc, '--ac': ac, '--hb': vivid(teamHue(g.home)), '--ab': vivid(teamHue(g.away)) } as React.CSSProperties}>
-        <div className="band">
-          {/* Split down a diagonal: the home club's colour and logo outline on the left, the away club's on the right */}
+        <div className="band" ref={band}>
+          {/* The home club's colour and logo outline on the left, the away club's on the right, with a liquid seam between them */}
           <div className="mbg" aria-hidden="true">
             <div className="mbg-side mbg-home"><OutlineLogo code={g.home} /></div>
             <div className="mbg-side mbg-away"><OutlineLogo code={g.away} /></div>
@@ -102,7 +106,7 @@ function Match({ g, want }: { g: Game; want: string }) {
           <div className="mhead" style={{ '--n': Math.max(tName(g.home).length, tName(g.away).length) } as React.CSSProperties}>
             {team(g.home)}
             <div className="mscore">
-              {done || live ? <div className="sc">{hs}–{as}</div> : <div className="sc sm">{fmtTime(g.start)}</div>}
+              {done || live ? <div className="sc"><RollNumber id={`${g.id}h`} value={hs ?? 0} />–<RollNumber id={`${g.id}a`} value={as ?? 0} /></div> : <div className="sc sm">{fmtTime(g.start)}</div>}
               <div className={`st ${live ? 'live' : ''}`}>{done ? statusTxt(g) : live ? <><i className="live-dot" />{liveClock(d?.live ?? null)}</> : fmtDay(g.start)}</div>
             </div>
             {team(g.away)}

@@ -1,0 +1,44 @@
+import { useEffect, useRef } from 'react'
+import { enteredPage } from '@/lib/router'
+
+// The seam between the two club colours in the match header moves like liquid: it splashes when the page opens, calms down to
+// a soft curve, and a mouse passing over it stirs it up again. Nothing runs once it is still. Sets --seam (a clip-path for
+// the home side) on the element the returned ref is put on.
+const REST = 1.5, STEPS = 28 // the curve's height at rest (% of the width), and points down the seam
+export function useSeam(ready: boolean) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let amp = !calm && enteredPage() ? 11 : REST, phase = 0, raf = 0, last = 0
+    const draw = () => {
+      const pts = Array.from({ length: STEPS + 1 }, (_, i) => {
+        const y = i / STEPS, x = 56 - 12 * y + amp * (0.7 * Math.sin(y * 5.2 + phase) + 0.3 * Math.sin(y * 9.5 - phase * 1.4))
+        return `${x.toFixed(2)}% ${(y * 100).toFixed(1)}%`
+      })
+      el.style.setProperty('--seam', `polygon(0 0, ${pts.join(', ')}, 0 100%)`)
+    }
+    const step = (t: number) => {
+      const dt = Math.min(0.04, (t - (last || t)) / 1000), extra = amp - REST
+      last = t
+      amp = REST + extra * Math.exp(-dt * 1.5)
+      phase += dt * Math.min(5, extra * 1.6)
+      draw()
+      raf = extra > 0.04 ? requestAnimationFrame(step) : 0
+      if (!raf) last = 0
+    }
+    const stir = (e: PointerEvent) => {
+      if (calm || e.pointerType !== 'mouse') return
+      const r = el.getBoundingClientRect(), mid = r.left + r.width * (0.56 - 0.12 * (e.clientY - r.top) / r.height)
+      if (Math.abs(e.clientX - mid) > r.width * 0.12) return
+      amp = Math.min(6, amp + Math.hypot(e.movementX, e.movementY) * 0.05)
+      if (!raf) raf = requestAnimationFrame(step)
+    }
+    draw()
+    if (amp > REST) raf = requestAnimationFrame(step)
+    el.addEventListener('pointermove', stir)
+    return () => { cancelAnimationFrame(raf); el.removeEventListener('pointermove', stir) }
+  }, [ready])
+  return ref
+}

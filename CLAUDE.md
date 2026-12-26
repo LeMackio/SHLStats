@@ -47,6 +47,12 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   holds just the logo, the score strip and the theme. Phones have the bottom menu, and search in the header.
 - Page headers in club colour (`RefHero`, the match header) are one flat, slightly darkened colour with the crest's outline:
   no gradient, fade or text shadow. Tabs (`RouteTabs`) and toggles are pills in a tray.
+- Movement lives in `web/src/motion.css`. It plays once and stops (nothing loops), entrances play on a new page but not
+  between tabs (`enteredPage`), and "reduce motion" turns it off. Text that is split up to move (`WeightText`,
+  `RollNumber`) has a plain copy for screen readers.
+- Page changes go through `lib/pageTransition.ts`: the clicked crest, portrait or photo flies to the new page's header. A new
+  page with a big header picture gets an entry in `inHeader` / `inLink` there, and in `PAGES` in `App.tsx`.
+- Icons (`Icon.tsx`) each have a small movement of their own; a new icon gets one of the `i-` classes.
 - A chosen chip, row or option is solid (`--solid`), never outlined. Fields and chips are `--tile` slabs without borders.
 - One solid accent pill marks the main action (follow a team, a game's highlights).
 - Chips on a dark or club-colour header stay a dark see-through tint, not a slab.
@@ -62,8 +68,8 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   - `cache/` is gitignored locally. GitHub Actions keeps it between runs.
   - On a new machine, the first local run downloads every old season, game and shot once, so it takes a while.
 - `web/` is the site itself, built with React, Vite and Arc UI. `npm run dev` there starts the dev server.
-- CSS order: legacy `web/src/styles.css`, then `web/src/brand.css` (tokens) and `web/src/look.css` (the look, where
-  new shared styles go). Arc's CSS
+- CSS order: legacy `web/src/styles.css`, then `web/src/brand.css` (tokens), `web/src/look.css` (the look, where
+  new shared styles go) and `web/src/motion.css` (movement). Arc's CSS
   modules are unlayered.
 - affectUI (`npx shadcn add @affectui/<name>-clean` in `web/`) is registered next to Arc. Use the `-clean` names: plain
   `button` and `select` would overwrite the files in `web/src/components/ui/`.

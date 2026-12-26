@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { dataUrl, useData } from '@/data/context'
 import { ageOf, fmtDay, initials, normName, POS_SHORT } from '@/lib/format'
 import { resultFor, safeEmbed, safeUrl } from '@/lib/game'
@@ -7,11 +7,13 @@ import { shortName } from '@/lib/stats'
 import { readable, tColor, teamHue, vivid } from '@/lib/teams'
 import { useTheme } from '@/lib/theme'
 import { isFinal, type Clip, type Lineup, type LineupPlayer, type NewsItem, type TeamNews } from '@/lib/types'
+import { enteredPage } from '@/lib/router'
 import { useNarrow } from '@/lib/useNarrow'
 import { Empty } from './Panel'
 import { CleanImg } from './Portrait'
 import pcard from './PlayerCard.module.css'
 import { Avatar, PlayerLink, TeamBadge } from './TeamBadge'
+import { WeightText } from './WeightText'
 
 const durTxt = (s?: number) => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : ''
 
@@ -98,9 +100,8 @@ export function RefHero({ bg, mark, tc, photo, photoCls = '', first, last, badge
   const keysOf = (r: RefRow) => r.cells.map(([k]) => k).join('|')
   return (
     <section className={`ref ${tc ? 'ref-tinted' : ''}`} style={tc ? ({ '--tc': tc } as React.CSSProperties) : undefined}>
-      {/* The background, in the style of NHL.com: the team colour fading to black over a fine mesh, with the club logo
-          large behind everything, drawn only as outlines in a light tint of the team colour. The logos are pictures, so
-          the outlines come from an SVG filter: edge detection for the lines inside the logo, plus a ring around its shape. */}
+      {/* Behind everything: the club logo as a construction drawing (OutlineLogo). A logo without an SVG gets its outlines from
+          this filter instead: edge detection for the lines inside the logo, plus a ring around its shape. */}
       {bg && <>
         <svg className="ref-defs" aria-hidden="true" focusable="false">
           <filter id="ref-outline" x="-2%" y="-2%" width="104%" height="104%" colorInterpolationFilters="sRGB">
@@ -113,8 +114,7 @@ export function RefHero({ bg, mark, tc, photo, photoCls = '', first, last, badge
             <feComposite in2="all" operator="in" />
           </filter>
         </svg>
-        <div className="ref-bg" />
-        {mark ? <OutlineLogo code={mark} fallback={bg} /> : <img className="ref-mark" src={bg} alt="" />}
+        {mark ? <OutlineLogo code={mark} fallback={bg} plan /> : <img className="ref-mark" src={bg} alt="" />}
       </>}
       {/* Phones: a player's studio background is removed so the player stands on the card */}
       {photo && <RefPhoto src={photo} cls={photoCls} clean={narrow && !photoCls} />}
@@ -122,7 +122,7 @@ export function RefHero({ bg, mark, tc, photo, photoCls = '', first, last, badge
       <div className="ref-main"><div className="ref-left">
         {first && <div className="ref-first">{first}</div>}
         <div className="ref-namerow">
-          <h1 className="ref-last" style={{ '--w': Math.max(...String(last).split(/\s+/).map((x) => x.length)) } as React.CSSProperties}>{last}</h1>
+          <h1 className="ref-last" style={{ '--w': Math.max(...String(last).split(/\s+/).map((x) => x.length)) } as React.CSSProperties}>{typeof last === 'string' ? <WeightText text={last} /> : last}</h1>
           {badge && <span className="ref-badge">{badge}</span>}
         </div>
         {big.length > 0 && <>
@@ -184,14 +184,57 @@ async function outlineSvg(code: string) {
     return (OUTLINES[code] = null)
   }
 }
-export function OutlineLogo({ code, fallback }: { code: string; fallback?: string }) {
+// On a new page the lines draw themselves. plan: also the drawing's guides and nodes, at the outermost points of the logo's
+// biggest shapes.
+type Plan = { nodes: [number, number][]; xs: number[]; ys: number[] }
+export function OutlineLogo({ code, fallback, plan = false }: { code: string; fallback?: string; plan?: boolean }) {
+  const box = useRef<HTMLSpanElement>(null)
+  const [draw] = useState(enteredPage)
+  const [marks, setMarks] = useState<Plan | null>(null)
   const [svg, setSvg] = useState<string | null | undefined>(() => OUTLINES[code])
   useEffect(() => {
     let off = false
     outlineSvg(code).then((s) => { if (!off) setSvg(s) })
     return () => { off = true }
   }, [code])
-  if (svg) return <span className="ref-mark-svg" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!svg || !el) return
+    const shapes = [...el.querySelectorAll<SVGGeometryElement>(SHAPES)]
+    const r = el.getBoundingClientRect()
+    if (!r.width) return
+    // The lines keep their width at any size, so dashes are measured in screen pixels
+    if (draw) shapes.forEach((n, i) => {
+      const m = n.getScreenCTM()
+      n.style.setProperty('--len', String(Math.ceil(n.getTotalLength() * (m ? Math.hypot(m.a, m.b) : 1)) + 2))
+      n.style.setProperty('--n', String(Math.min(i, 24)))
+    })
+    if (!plan) return
+    const area = (n: SVGGeometryElement) => { const b = n.getBoundingClientRect(); return b.width * b.height }
+    const nodes: [number, number][] = []
+    for (const n of [...shapes].sort((a, b) => area(b) - area(a)).slice(0, 2)) {
+      const m = n.getScreenCTM(), len = n.getTotalLength()
+      if (!m || !len) continue
+      const pts = Array.from({ length: 120 }, (_, i) => { const p = n.getPointAtLength(len * i / 120).matrixTransform(m); return [(p.x - r.left) / r.width * 100, (p.y - r.top) / r.height * 100] as [number, number] })
+      const far = (f: (p: [number, number]) => number) => pts.reduce((a, b) => (f(b) > f(a) ? b : a))
+      nodes.push(far((p) => p[0]), far((p) => -p[0]), far((p) => p[1]), far((p) => -p[1]))
+    }
+    // Nodes on top of each other (a ring inside a ring) become one
+    const apart = nodes.filter((p, i) => !nodes.slice(0, i).some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 4))
+    // Guides that would lie on top of each other become one
+    const spread = (v: number[]) => v.sort((a, b) => a - b).filter((x, i, all) => !i || x - all[i - 1] > 3)
+    setMarks({ nodes: apart, xs: spread(nodes.map((p) => p[0])), ys: spread(nodes.map((p) => p[1])) })
+  }, [svg, plan, draw])
+  if (svg) return <>
+    {marks && (
+      <span className={`ref-plan ${draw ? 'draw' : ''}`} aria-hidden="true">
+        {marks.xs.map((x) => <i key={`x${x}`} className="gx" style={{ left: `${x}%` }} />)}
+        {marks.ys.map((y) => <i key={`y${y}`} className="gy" style={{ top: `${y}%` }} />)}
+        {marks.nodes.map(([x, y], i) => <b key={i} style={{ left: `${x}%`, top: `${y}%`, '--n': i } as React.CSSProperties} />)}
+      </span>
+    )}
+    <span ref={box} className={`ref-mark-svg ${draw ? 'draw' : ''}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
+  </>
   if (svg === null && fallback) return <img className="ref-mark" src={fallback} alt="" />
   return null
 }

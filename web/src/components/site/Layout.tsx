@@ -4,11 +4,12 @@ import { go } from '@/lib/router'
 import { Icon } from './Icon'
 import switchStyles from './Switch.module.css'
 import { SlideIndicator } from './SlideIndicator'
+import { WeightText } from './WeightText'
 
 // The top of a page: the title, with the page's controls or key figures beside it. No tagline. Phones show the title in
 // the site's header instead, so there only the controls are left.
 export function PageHead({ title, children }: { title: ReactNode; children?: ReactNode }) {
-  return <div className={`page-head ${children ? '' : 'bare'}`}><h1>{title}</h1>{children}</div>
+  return <div className={`page-head ${children ? '' : 'bare'}`}><h1>{typeof title === 'string' ? <WeightText text={title} /> : title}</h1>{children}</div>
 }
 
 // Masonry board: each item spans rows equal to its measured height, so shorter panels slot into the

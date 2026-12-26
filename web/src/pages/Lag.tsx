@@ -298,7 +298,7 @@ function GameByGame({ S }: { S: SeasonLog }) {
           return (
             <a key={r.id} className="tf-row" href={`#/match/${r.id}`}>
               <span className="tf-date">{fmtDay(r.g.start)}</span>
-              <span className="tf-opp"><small>{r.home ? 'Hemma mot' : 'Borta mot'}</small><TeamBadge code={r.opp} /><b>{tName(r.opp)}</b></span>
+              <span className="tf-opp"><small>{r.home ? 'Hemma' : 'Borta'}</small><TeamBadge code={r.opp} /><b>{tName(r.opp)}</b></span>
               <span className={`tf-res fm-${RES_CLS[r.res]}`}><b className="num">{r.gf}–{r.ga}</b><small>{RES_TXT[r.res]}</small></span>
               {hasXg && <span className="tf-xg">{share == null ? <small>–</small> : <><small className="num">xG {dec(r.xgf, 1)}–{dec(r.xga, 1)}</small><span className="tf-xgbar"><i style={{ width: `${share * 100}%` }} /></span></>}</span>}
             </a>

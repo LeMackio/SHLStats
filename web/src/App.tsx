@@ -8,9 +8,11 @@ import { SettingsSheet } from '@/components/site/SettingsSheet'
 import { Strip } from '@/components/site/Strip'
 import { VideoDialog } from '@/components/site/VideoDialog'
 import { useData } from '@/data/context'
+import { loadGame } from '@/data/games'
+import { playersFile, teamsFile } from '@/data/loaders'
 import { useAppMode, useBodyClass, useCompactNav, usePullToRefresh, useSideRail } from '@/lib/appHooks'
 import { usePageName } from '@/lib/pageTitle'
-import { segOf, SUB_PAGES, TITLES, usePath } from '@/lib/router'
+import { onPreload, segOf, SUB_PAGES, TITLES, usePath } from '@/lib/router'
 import { NotFound } from '@/pages/NotFound'
 
 // Each page is its own file, loaded the first time it is opened, so the first visit only downloads what it shows.
@@ -20,13 +22,20 @@ const reloaded = {
   get: () => { try { return !!sessionStorage.getItem('shlstats-reloaded') } catch { return true } }, // no storage: never loop
   set: (on: boolean) => { try { if (on) sessionStorage.setItem('shlstats-reloaded', '1'); else sessionStorage.removeItem('shlstats-reloaded') } catch { /* private mode */ } },
 }
-const page = <P extends object>(load: () => Promise<ComponentType<P>>) => lazy(() => load().then(
-  (C) => { reloaded.set(false); return { default: C } },
-  (e) => {
+// A page whose file is already here renders at once, without a skeleton in between, so page transitions show the real page
+const page = <P extends object>(load: () => Promise<ComponentType<P>>) => {
+  let ready: ComponentType<P> | undefined
+  const get = () => load().then((C) => { reloaded.set(false); ready = C; return { default: C } })
+  const Lazy = lazy(() => get().catch((e) => {
     if (!reloaded.get()) { reloaded.set(true); location.reload() }
     throw e
-  },
-))
+  })) as unknown as ComponentType<P>
+  function Page(props: P) {
+    const [C] = useState<ComponentType<P>>(() => ready ?? Lazy)
+    return <C {...props} />
+  }
+  return Object.assign(Page, { preload: get })
+}
 const HemPage = page(() => import('@/pages/Hem').then((m) => m.HemPage))
 const LagPage = page(() => import('@/pages/Lag').then((m) => m.LagPage))
 const MatchPage = page(() => import('@/pages/Match').then((m) => m.MatchPage))
@@ -52,6 +61,13 @@ const ROUTES: [RegExp, (m: string[]) => ReactNode][] = [
   [/^\/lag$/, () => <TabellPage tab="" />], // old link to the teams page, now the Tabell page
   [/^\/lag\/([^/]+)(?:\/([^/]+))?$/, ([code, tab]) => <LagPage code={code} tab={tab} />],
 ]
+
+const PAGES: Record<string, { preload: () => Promise<unknown> }> = {
+  '': HemPage, lag: LagPage, match: MatchPage, matcher: MatcherPage, media: MediaPage, nexus: NexusPage, avancerat: NexusPage,
+  nyheter: NyheterPage, spelare: SpelarePage, statistik: StatistikPage, tabell: TabellPage,
+}
+const DATA: Record<string, (id: string) => Promise<unknown>> = { lag: teamsFile.load, spelare: playersFile.load, match: loadGame }
+onPreload((path, data) => Promise.all([PAGES[segOf(path)]?.preload(), data && DATA[segOf(path)]?.(path.split('/')[2])]))
 
 function renderRoute(path: string) {
   for (const [re, page] of ROUTES) {
