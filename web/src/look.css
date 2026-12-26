@@ -464,3 +464,9 @@ a.tv:hover { color: var(--text); text-decoration: none; }
 @media (max-width: 700px) {
   :lang(en) .grow .gr-day { font-size: 12px; letter-spacing: -.02em; }
 }
+
+/* ---------- The logo (Logo.tsx) ---------- */
+.logo { display: block; flex: none; height: 26px; aspect-ratio: 962 / 432; fill: var(--logo-3); }
+.brand .logo { width: auto; height: 48px; }
+.foot-sig .logo { height: 40px; margin-top: 12px; }
+@media (max-width: 700px) { .brand .logo { height: 40px; } }

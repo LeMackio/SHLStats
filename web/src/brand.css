@@ -40,7 +40,7 @@
   --danger: var(--bad);
 
   /* The site's own font and corner tokens, used by its existing stylesheet: Inter for text, Space Grotesk
-     for headings, names and figures, and Arc's softer corners (the condensed italic "Archivo" is only the logo) */
+     for headings, names and figures, and Arc's softer corners (the condensed italic "Archivo" is only the number on player cards) */
   --body: var(--font-body);
   --display: "Space Grotesk", var(--font-body);
   --focus-outline: var(--text);
@@ -319,20 +319,20 @@ ol.lb .v { min-width: 2.6em; font-variant-numeric: tabular-nums; text-align: rig
   --bg: #0c0c0c; --bg-2: #0c0c0c; --panel: #1b1b1b; --panel-2: #272727; --line: #303030;
   --text: #f2f2f2; --muted: #a6a6a6; --faint: #8a8a8a; --good: #4fb37f; --bad: #e8606f; --gold: #e3b75a;
   --brand: #f2f2f2; --brand-ink: #0a0a0a; --mark: #f2f2f2; --mark-ink: #0a0a0a; --accent: var(--brand); --accent-ink: var(--brand-ink); --accent-line: var(--accent);
-  --solid: var(--text); --on-solid: var(--bg); --round-line: #3d3d3d; --rail: #1b1b1b; --brand-ink-mark: #fff; --ice-blue: #5b8fd6;
+  --solid: var(--text); --on-solid: var(--bg); --round-line: #3d3d3d; --rail: #1b1b1b; --brand-ink-mark: #fff; --logo-1: #5d5b56; --logo-2: #a5a29a; --logo-3: #f6f1e1; --ice-blue: #5b8fd6;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --bg: #d4d4d4; --bg-2: #d4d4d4; --panel: #f0f0f0; --panel-2: #e4e4e4; --line: #d2d2d2;
     --text: #0a0a0a; --muted: #595959; --faint: #6b6b6b; --good: #1f8a4c; --bad: #cf2f3f; --gold: #9a6f10;
-    --tile: #dedede; --float: #f0f0f0; --round-line: #cfcfcf; --brand: #0a0a0a; --brand-ink: #fff; --rail: #0a0a0a; --logo-filter: none; --brand-ink-mark: #000;
+    --tile: #dedede; --float: #f0f0f0; --round-line: #cfcfcf; --brand: #0a0a0a; --brand-ink: #fff; --rail: #0a0a0a; --logo-filter: none; --brand-ink-mark: #000; --logo-1: #a19e96; --logo-2: #66635d; --logo-3: #0c0c0c;
     --on-solid: #fff;
   }
 }
 :root[data-theme="light"] {
   --bg: #d4d4d4; --bg-2: #d4d4d4; --panel: #f0f0f0; --panel-2: #e4e4e4; --line: #d2d2d2;
   --text: #0a0a0a; --muted: #595959; --faint: #6b6b6b; --good: #1f8a4c; --bad: #cf2f3f; --gold: #9a6f10;
-  --tile: #dedede; --float: #f0f0f0; --round-line: #cfcfcf; --brand: #0a0a0a; --brand-ink: #fff; --rail: #0a0a0a; --logo-filter: none; --brand-ink-mark: #000;
+  --tile: #dedede; --float: #f0f0f0; --round-line: #cfcfcf; --brand: #0a0a0a; --brand-ink: #fff; --rail: #0a0a0a; --logo-filter: none; --brand-ink-mark: #000; --logo-1: #a19e96; --logo-2: #66635d; --logo-3: #0c0c0c;
   --on-solid: #fff;
 }
 

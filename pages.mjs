@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { logoArt } from './web/src/lib/logo.ts';
 import { teamHue, vivid } from './web/src/lib/teams.ts';
 
 const SITE = 'https://shlstats.net';
@@ -31,8 +32,7 @@ function picture(name, body) {
   cpSync(file, `site/og/${name}.png`);
   return `${SITE}/og/${name}.png?v=${key.slice(0, 8)}`; // a new score is a new address, so apps don't show the old picture
 }
-const mark = () => `<filter id="w"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter><image filter="url(#w)" href="data:image/png;base64,${readFileSync('web/public/icons/logo-mark.png').toString('base64')}" x="230" y="135" width="260" height="130"/>`;
-const homePicture = (codes) => picture('shlstats', `<rect width="${W}" height="${H}" fill="#0c0c0c"/>${mark()}${text('SHLstats', 735, 238, 112)}${codes.map((c, i) => crest(c, 150 + (i % 7) * 150, 390 + Math.floor(i / 7) * 125, 92)).join('')}`);
+const homePicture = (codes) => picture('shlstats', `<rect width="${W}" height="${H}" fill="#0c0c0c"/><g transform="translate(300 45) scale(.624) translate(-19 -19)">${logoArt()}</g>${codes.map((c, i) => crest(c, 150 + (i % 7) * 150, 390 + Math.floor(i / 7) * 125, 92)).join('')}`);
 const teamPicture = (t) => picture(`lag-${t.code}`, `<rect width="${W}" height="${H}" fill="${colour(t.code)}"/>${crest(t.code, 600, 255, 350)}${text(t.name, 600, 540, 76)}`);
 const matchPicture = (g, final) => picture(`match-${g.id}`, `<rect width="${W}" height="${H}" fill="${colour(g.home)}"/>
   <path d="M660 0H1200V630H540Z" fill="${colour(g.away)}"/>${crest(g.home, 260, 285, 290)}${crest(g.away, 940, 285, 290)}

@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "i18n": "node scripts/check-i18n.mjs",
+    "icons": "node scripts/icons.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

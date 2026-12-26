@@ -6,6 +6,7 @@ import { THEMES, useTheme, type ThemeName } from '@/lib/theme'
 import { Search as SearchIcon } from 'lucide-react'
 import searchStyles from './SearchPalette.module.css'
 import { SlideIndicator } from './SlideIndicator'
+import { Logo } from '@/components/site/Logo'
 
 const THEME_ICON: Record<ThemeName, ReactNode> = {
   dark: <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" /></svg>,
@@ -26,8 +27,7 @@ export function Header({ path, onSearch, onSettings, children }: {
     <header className="top">
       <div className="top-in">
         <a className="brand" href="/" aria-label="SHLstats startsida">
-          <img className="brand-mark" src="/icons/logo-mark.png?v=3" alt="" width="50" height="25" />
-          <span className="brand-word">SHL<em>stats</em></span>
+          <Logo />
         </a>
         {/* Phones: the page name (with a back arrow on sub pages) replaces the logo outside Hem */}
         <button className="m-back" aria-label="Tillbaka" onClick={() => { if (history.length > 1) history.back(); else go('/') }}>

@@ -7,7 +7,7 @@ import ts from 'typescript'
 
 const root = new URL('../src/', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')
 const files = readdirSync(root, { recursive: true }).map(String).map((f) => f.replaceAll('\\', '/'))
-  .filter((f) => /\.tsx?$/.test(f) && !/^((dev|i18n|components\/(arc|ui))\/|lib\/(push|appHooks|teams)|data\/context)/.test(f))
+  .filter((f) => /\.tsx?$/.test(f) && !/^((dev|i18n|components\/(arc|ui))\/|lib\/(logo|push|appHooks|teams)|data\/context)/.test(f))
 const SKIP_ATTR = /^(className|id|key|href|src|d|viewBox|transform|style|role|type|kind|size|target|rel|allow|name|points|sizes|k|icon|groupKey|base|mode|variant|fill|stroke|textAnchor|clipPath|preserveAspectRatio)$|^data-(?!title)/
 const SKIP_CALL = /^(t|pick|matchMedia|querySelector(All)?|closest|getItem|setItem|addEventListener|removeEventListener|startsWith|includes|split|replace|replaceAll|setProperty|getElementById|import|test|join|localeCompare|get|set|has|dataUrl|cachedJson|createElement|Error|go|padStart|toLocaleString|toLocaleDateString)$/
 const swedish = (s) => /[a-zåäö]{2}/i.test(s) && !/^[a-z0-9_-]+$/.test(s) && !/^(#|\/|\.|https?:|var\(|cubic-bezier\(|input, |M-?\d|<|rgba?\()|[;{}<>]|\bvar\(--|\bpx\b|^\([a-z-]+:|^[A-Z0-9_-]+$|^[a-z]+[A-Z]\w*$|^[a-z-]+ [a-z-]+(-[a-z-]+)+|^\[|^(transform|translate3d|span|min|lag\/|xMid|path,|image\/|about:|not an|tt\||Control|Source|Europe|sv-SE|\$)|^(Svenska|English|BkS|Saves)$/.test(s)

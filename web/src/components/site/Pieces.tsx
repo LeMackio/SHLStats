@@ -14,6 +14,7 @@ import { CleanImg } from './Portrait'
 import pcard from './PlayerCard.module.css'
 import { Avatar, PlayerLink, TeamBadge } from './TeamBadge'
 import { WeightText } from './WeightText'
+import { Logo } from '@/components/site/Logo'
 
 const durTxt = (s?: number) => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : ''
 
@@ -371,7 +372,7 @@ export function PlayerCard({ x, link = true }: { x: Card; link?: boolean }) {
       </div>
       <div className="pc-foot">
         {x.gp < minGp ? <span className="small-sample">Litet underlag, {Math.round(x.gp)} matcher</span> : <span />}
-        <span className="mark">SHLSTATS</span>
+        <Logo />
       </div>
     </article>
   )

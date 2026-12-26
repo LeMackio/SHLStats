@@ -44,7 +44,10 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   (black in the light theme, where white would vanish). `--brand` is always that colour, `--mark` is the same on surfaces that
   are dark in both themes, and `--accent` is the same fill but a team page points it at the club colour. The accent never carries text or thin lines on a light card: use
   `--accent-line` for strokes and `--solid` / `--on-solid` for the strongest slab (black on light, white on dark).
-- Headings, names and figures are Space Grotesk in sentence case; other text is Inter. Archivo is only the logo.
+- Headings, names and figures are Space Grotesk in sentence case; other text is Inter. Archivo is only the number on player cards.
+- The logo is the owner's artwork as paths in `web/src/lib/logo.ts`; never retype it as text. `Logo.tsx` shows it, `npm run icons` in
+  `web/` draws the icons from it (the striped S alone), and `pages.mjs` the site's link preview. The owner chose the
+  plain version over a retro one with scan lines.
 - "More" is a round arrow in the card's corner (`Panel`'s `more`, `ArrowLink`), never a text link. Its label is required.
 - `PageHead` holds the page's title with its controls or key figures beside it. On phones only the controls show.
 - From 701 px a black rail (`Rail`) on the left is the only menu: search, the pages and the followed team last. The top row

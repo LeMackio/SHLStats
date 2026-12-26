@@ -5,6 +5,7 @@ import { addressPath, go, navKey, segOf } from '@/lib/router'
 import { scroller } from '@/lib/scroller'
 import { Icon } from './Icon'
 import { TeamBadge } from './TeamBadge'
+import { Logo } from '@/components/site/Logo'
 
 const ITEMS: [string, string, string][] = [
   ['', 'Hem', 'home'],
@@ -80,7 +81,7 @@ export function Footer({ stamp }: { stamp: string }) {
   return (
     <footer id="foot">
       <p className="foot-upd">Uppdaterad {stamp}</p>
-      <p className="foot-sig"><span className="brand-word">SHL<em>stats</em></span></p>
+      <p className="foot-sig"><Logo /></p>
     </footer>
   )
 }
