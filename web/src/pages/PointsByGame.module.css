@@ -14,13 +14,13 @@
 .stack { display: flex; flex-direction: column; justify-content: flex-end; gap: 1px; width: min(100%, 26px); height: 100%; margin: 0 auto; }
 .stack i { display: block; width: 100%; border-radius: 3px; }
 .g { background: var(--accent); }
-.a { background: color-mix(in oklab, var(--accent) 45%, var(--surface-muted)); }
+.a { background: var(--solid); }
 .zero { height: 2px; background: color-mix(in oklab, var(--foreground) 14%, transparent); }
 .col small { position: relative; top: 4px; height: 14px; color: var(--text-muted); font-size: 10px; text-align: center; font-variant-numeric: tabular-nums; }
 @media (hover: hover) and (pointer: fine) { .col:hover .stack i { filter: brightness(1.15); } .col:hover small { color: var(--foreground); } }
 
 .dotG, .dotA { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
 .dotG { background: var(--accent); }
-.dotA { background: color-mix(in oklab, var(--accent) 45%, var(--surface-muted)); }
+.dotA { background: var(--solid); }
 
 @media (max-width: 700px) { .stats { grid-template-columns: 1fr 1fr; } }

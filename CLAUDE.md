@@ -36,14 +36,21 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 
 - One material: flat slabs. Cards have a large radius (`--soft-radius`) and no border, shadow or rim; surfaces are told
   apart by colour alone (page, card, and smaller slabs inside a card: chips, tiles, game rows, the table-place chip,
-  `--tile`). The rim and shadow tokens exist but are set to none, so depth comes back by changing one value. Round
-  buttons are flat discs (`--float`).
+  `--tile`). The rim and shadow tokens exist but are set to none, so depth comes back by changing one value.
+- The palette is a grey page, light slabs, black and one lime. `--brand` is always the lime; `--accent` is the same fill
+  but a team page points it at the club colour. Lime never carries text or thin lines on a light card: use
+  `--accent-line` for strokes and `--solid` / `--on-solid` for the strongest slab (black on light, white on dark).
+- Headings, names and figures are Space Grotesk in sentence case; other text is Inter. Archivo is only the logo.
+- "More" is a round arrow in the card's corner (`Panel`'s `more`, `ArrowLink`), never a text link. Its label is required.
+- `PageHead` holds the page's title with its controls or key figures beside it. On phones only the controls show.
+- On computers a black rail (`Rail`) holds search and the pages the top menu lacks; below 1101 px it's gone and search is
+  in the header.
 - One solid accent pill marks the main action (follow a team, a game's highlights).
 - Chips on a dark or club-colour header stay a dark see-through tint, not a slab.
 - The phone menu is a glass tray with the current page in a dark pill, in both themes.
 - Phone cards follow the match card (`GameCard`): status chip, team rows (logo, name, place chip, big number), chips.
-- The tokens and rules live at the end of `web/src/brand.css` ("Soft surfaces"); use them instead of new borders or
-  shadows.
+- The tokens live at the end of `web/src/brand.css` ("Soft surfaces") and what is built from them in `web/src/look.css`;
+  use them instead of new borders or shadows.
 
 ## Layout
 
@@ -52,7 +59,8 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   - `cache/` is gitignored locally. GitHub Actions keeps it between runs.
   - On a new machine, the first local run downloads every old season, game and shot once, so it takes a while.
 - `web/` is the site itself, built with React, Vite and Arc UI. `npm run dev` there starts the dev server.
-- CSS order: legacy `web/src/styles.css`, then `web/src/brand.css` (the brand layer, where new styles go). Arc's CSS
+- CSS order: legacy `web/src/styles.css`, then `web/src/brand.css` (tokens) and `web/src/look.css` (the look, where
+  new shared styles go). Arc's CSS
   modules are unlayered.
 - affectUI (`npx shadcn add @affectui/<name>-clean` in `web/`) is registered next to Arc. Use the `-clean` names: plain
   `button` and `select` would overwrite the files in `web/src/components/ui/`.

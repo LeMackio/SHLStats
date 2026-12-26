@@ -1,0 +1,15 @@
+/* Month calendar: day tiles with the number in the bottom corner, a team's opponent on the tile's top edge */
+.cal { display: grid; gap: 14px; }
+.head { display: flex; align-items: center; justify-content: space-between; }
+.head b { font: 600 17px var(--display); letter-spacing: -.01em; }
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px 5px; }
+.wd { color: var(--muted); font-size: 12px; text-align: center; }
+.day { position: relative; display: flex; align-items: flex-end; height: 46px; padding: 5px 7px; border-radius: 9px; color: var(--faint); font: 500 12px var(--body); text-decoration: none !important; }
+.has { background: var(--tile); color: var(--text); }
+.mine { background: var(--brand); color: var(--brand-ink); font-weight: 600; }
+.on { background: var(--solid); color: var(--on-solid); }
+.opp { position: absolute; top: -7px; left: 50%; display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: var(--panel); transform: translateX(-50%); }
+.opp :global(.tb) { width: 19px; height: 19px; }
+.dots { position: absolute; top: 8px; right: 6px; left: 7px; display: flex; flex-wrap: wrap; gap: 2.5px; }
+.dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .45; }
+@media (hover: hover) and (pointer: fine) { a.has:not(.mine):not(.on):hover { background: color-mix(in srgb, var(--text) 16%, var(--tile)); } }

@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useEffect, useRef, useState, type ComponentT
 import { BottomNav, Footer } from '@/components/site/BottomNav'
 import { Header } from '@/components/site/Header'
 import { Panel, Skeleton } from '@/components/site/Panel'
+import { Rail } from '@/components/site/Rail'
 import { SearchPalette } from '@/components/site/SearchPalette'
 import { SettingsSheet } from '@/components/site/SettingsSheet'
 import { Strip } from '@/components/site/Strip'
@@ -81,8 +82,9 @@ export default function App() {
 
   return (
     <>
-      <Strip />
       <Header path={path} onSearch={() => setSearchOpen(true)} onSettings={() => setSettingsOpen(true)} />
+      <Rail onSearch={() => setSearchOpen(true)} />
+      <Strip />
       <main id="app">
         <PageErrorBoundary key={path}><Suspense fallback={<Skeleton kind={/^\/(lag|spelare)\//.test(path) ? 'profile' : /^\/match\//.test(path) ? 'match' : 'page'} />}>{renderRoute(path)}</Suspense></PageErrorBoundary>
       </main>

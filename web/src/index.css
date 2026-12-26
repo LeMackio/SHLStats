@@ -20,6 +20,8 @@
 
 /* SHLstats on Arc: Arc's colour slots point at the site's theme tokens, Inter for text, softer corners */
 @import "./brand.css" layer(brand);
+/* What the brand is made of on the page: the rail, page heads, round buttons, card heads and the desktop shell */
+@import "./look.css" layer(brand);
 
 /* Dark mode for dark: utilities follows the site's themes: the dark theme, or no choice on a dark device */
 @custom-variant dark {

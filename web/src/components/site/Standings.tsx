@@ -7,7 +7,7 @@ import { rankZone } from '@/lib/stats'
 import { TeamBadge } from './TeamBadge'
 
 const shade = (p: number, color = 'var(--accent)') =>
-  p <= 0.005 ? undefined : { background: `color-mix(in srgb, ${color} ${Math.round(8 + p * 62)}%, transparent)` }
+  p <= 0.005 ? undefined : { background: `color-mix(in srgb, ${color} ${Math.round(10 + p * 90)}%, var(--panel))`, color: color === 'var(--accent)' ? (p > 0.4 ? 'var(--accent-ink)' : undefined) : p > 0.6 ? 'var(--brand-ink)' : undefined }
 
 function Odds({ p, color, className = '' }: { p: number; color?: string; className?: string }) {
   return <td className={`odds ${className}`}><span style={shade(p, color)}>{oddsTxt(p)}</span></td>

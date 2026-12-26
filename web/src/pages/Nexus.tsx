@@ -125,10 +125,10 @@ function Nexus({ E, tab }: { E: Edge; tab: '' | 'lag' }) {
 
   return (
     <>
-      <p className="beta-note"><span>Beta</span>Nexus är i beta: siffrorna, modellerna och vyerna kan ändras medan vi bygger vidare.</p>
-      <PageHead title="Nexus" />
-      {/* Two tabs: players (leaders, the shot map, player cards) and teams (the fair table, team xG and shot attempts) */}
-      <PageSwitch base="/nexus" tabs={[{ key: '', label: 'Spelare' }, { key: 'lag', label: 'Lag' }]} active={tab} />
+      <PageHead title={<>Nexus <em>Beta</em></>}>
+        {/* Two tabs: players (leaders, the shot map, player cards) and teams (the fair table, team xG and shot attempts) */}
+        <PageSwitch base="/nexus" tabs={[{ key: '', label: 'Spelare' }, { key: 'lag', label: 'Lag' }]} active={tab} />
+      </PageHead>
       {tab === '' && <>
         <div className="lsec-row">{sections.map((s) => <LeaderSection key={s.id} sec={s} />)}</div>
         <ShotMap E={E} skRows={skRows} gkRows={gkRows} gkAll={gkAll} lgSv={lgSv} />
@@ -430,7 +430,7 @@ function GoalRateMap({ shots }: { shots: { x: number; y: number; g: number; en: 
       })}
       <line x1={px(0)} x2={px(0)} y1="22" y2={H - 22} style={{ stroke: 'color-mix(in srgb, var(--bad) 55%, transparent)' }} strokeWidth="2" />
       <rect x={px(0) - 12} y={py(9)} width="12" height={18 * 1.05} rx="2" style={{ fill: 'none', stroke: 'var(--muted)' }} strokeWidth="2" />
-      <line x1={px(172)} x2={px(172)} y1="6" y2={H - 6} style={{ stroke: 'color-mix(in srgb, var(--accent) 55%, transparent)' }} strokeWidth="5" />
+      <line x1={px(172)} x2={px(172)} y1="6" y2={H - 6} style={{ stroke: 'color-mix(in srgb, var(--accent-line) 55%, transparent)' }} strokeWidth="5" />
     </svg>
   )
 }

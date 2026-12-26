@@ -19,8 +19,7 @@ export function TabellPage({ tab }: { tab: string }) {
   const active = tab === 'odds' ? 'odds' : '' // old addresses (#/tabell/lagstatistik …) open the table tab
   return (
     <>
-      <PageHead title="Tabell" />
-      <PageSwitch base="/tabell" tabs={TABS} active={active} />
+      <PageHead title="Tabell"><PageSwitch base="/tabell" tabs={TABS} active={active} /></PageHead>
       {active === 'odds' ? <OddsTab /> : <TableTab />}
     </>
   )
@@ -74,7 +73,7 @@ function TableTab() {
     <Board>
       {narrow
         // Phones: the compact table first, the wide stats table behind a toggle
-        ? <Panel title="Tabell" className="wide">
+        ? <Panel className="wide">
             <div className="tt">
               <SegmentedControl className={`tt-switch ${switchStyles.fill}`} label="Visa" value={pane} onValueChange={(v) => setPane(v as 'std' | 'adv')}
                 options={[{ value: 'std', label: 'Tabell' }, { value: 'adv', label: 'Avancerat' }]} />
@@ -84,7 +83,7 @@ function TableTab() {
               </div>
             </div>
           </Panel>
-        : <Panel title="Tabell" className="wide" foot={<span className="stamp">Uppdaterad {stamp}</span>}>
+        : <Panel className="wide" foot={<span className="stamp">Uppdaterad {stamp}</span>}>
             <SortableTable key="table" cols={cols} rows={rows} sortKey="rank" desc={false} fav={fav} minWidth={1040} />
             <Legend />
           </Panel>}
@@ -120,7 +119,7 @@ function OddsTab() {
   ]
   return (
     <Board>
-      <Panel title="Odds" className="wide" foot={<span className="stamp">Uppdaterad {stamp}</span>}>
+      <Panel className="wide" foot={<span className="stamp">Uppdaterad {stamp}</span>}>
         <SortableTable key="odds" cols={cols} rows={odds} sortKey={narrow ? 'pts' : 'rank'} desc={narrow} fav={fav} minWidth={narrow ? 640 : 960} caption="Odds" />
         <Legend />
         <details className="explain">

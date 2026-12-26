@@ -1,7 +1,7 @@
 /* SHLstats on Arc. Arc's foundation (components/arc/foundation.css) brings the spacing, radii, type scale, motion
    and keyboard focus ring; this layer, which comes after the site's own stylesheet, points Arc's semantic colours at
-   the site's theme tokens. Those already change with every theme (dark, light, or the device's own setting)
-   and screen size, so Arc components match the page in all of them, with the SHLstats blue as the accent. */
+   the site's theme tokens. Those change with every theme (dark, light, or the device's own setting), so Arc components
+   match the page in all of them. The palette itself is under "Soft surfaces" below; what is built with it is in look.css. */
 
 :root {
   /* Arc's type: Inter for body and labels, Geist for large figures in Arc components */
@@ -20,7 +20,7 @@
   --border-subtle: color-mix(in oklab, var(--line) 60%, transparent);
   --border-strong: color-mix(in oklab, var(--text) 28%, var(--line));
 
-  /* The accent: the site's blue, with Arc's stronger and tinted variants derived from it */
+  /* The accent: lime, with Arc's stronger and tinted variants derived from it */
   --accent-strong: color-mix(in oklab, var(--accent) 72%, var(--text));
   --accent-subtle: color-mix(in oklab, var(--accent) 16%, transparent);
   --accent-foreground: var(--accent-ink);
@@ -39,10 +39,11 @@
   --warning: var(--gold);
   --danger: var(--bad);
 
-  /* The site's own font and corner tokens, used by its existing stylesheet: Inter for text, and Arc's softer
-     corners (the condensed italic "Archivo" for the logo, names and scores is set where it's used, so it stays) */
+  /* The site's own font and corner tokens, used by its existing stylesheet: Inter for text, Space Grotesk
+     for headings, names and figures, and Arc's softer corners (the condensed italic "Archivo" is only the logo) */
   --body: var(--font-body);
-  --display: var(--font-body);
+  --display: "Space Grotesk", var(--font-body);
+  --focus-outline: var(--text);
   --radius: var(--radius-control);
   --r-in: .75rem;
   --r-sm: .5rem;
@@ -205,7 +206,7 @@ details.explain summary, .section-title, .mday-top .kicker, .mday-top .count, .b
 .ref-mark-svg svg { display: block; width: 100%; height: 100%; overflow: hidden; }
 .ref-mark-svg svg :is(path, polygon, polyline, rect, circle, ellipse, line) { fill: none; stroke: currentColor; stroke-width: 1.6px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 /* The header is always dark (team colour to near black), so it keeps the dark theme's colours in the light theme too; the line under the name takes the club colour */
-.ref { color-scheme: dark; --text: #eef2f6; --muted: #a4b0bd; --faint: #8a96a4; --line: #343f4c; --panel: #212934; --panel-2: #29323e; --good: #4fb37f; --bad: #e0607a; --gold: #e3b75a; --logo-filter: invert(1); --brand-ink: #fff;
+.ref { color-scheme: dark; --text: #f2f2f2; --muted: #b3b3b3; --faint: #999; --line: #3a3a3a; --panel: #1b1b1b; --panel-2: #2a2a2a; --tile: #2a2a2a; --good: #4fb37f; --bad: #e0607a; --gold: #e3b75a; --logo-filter: invert(1); 
   --foreground: var(--text); --text-secondary: var(--muted); --text-muted: var(--faint); --surface-muted: var(--panel-2); --border-subtle: color-mix(in oklab, var(--line) 60%, transparent); }
 .ref-tinted .ref-rule, .ref-tinted .sl-ind.sl-line { background: color-mix(in oklab, var(--tc) 75%, #fff); }
 /* Text in front stays easy to read: a soft darkening behind the left side, where the name and numbers sit */
@@ -351,19 +352,31 @@ ol.lb .v { min-width: 2.6em; font-variant-numeric: tabular-nums; text-align: rig
   --tile: var(--panel-2);
   --tile-edge: transparent;
   --tile-rim: inset 0 0 0 transparent;
-  --float: #26272b;
+  --float: #1b1b1b;
   --float-shadow: 0 0 0 transparent;
-  --pill-dark: #141517;
+  --pill-dark: #0a0a0a;
+  /* The palette: grey page, slightly lighter slabs, black and one lime. Dark first; light below.
+     --accent is a fill (dark text on it); a team page points it at the club colour, --brand always stays lime.
+     --accent-line is for thin strokes, where lime would vanish on a light card. --solid is the strongest slab: black on
+     light, white on dark. */
+  --bg: #0c0c0c; --bg-2: #0c0c0c; --panel: #1b1b1b; --panel-2: #272727; --line: #303030;
+  --text: #f2f2f2; --muted: #a6a6a6; --faint: #8a8a8a; --good: #4fb37f; --bad: #e8606f; --gold: #e3b75a;
+  --brand: #bfff68; --brand-ink: #0a0a0a; --accent: var(--brand); --accent-ink: var(--brand-ink); --accent-line: var(--accent);
+  --solid: var(--text); --on-solid: var(--bg); --round-line: #3d3d3d; --rail: #1b1b1b; --brand-ink-mark: #fff;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --bg: #e9ecef; --panel: #f6f7f8; --panel-2: #eceef1;
-    --tile: #ffffff; --float: #f8f9fa;
+    --bg: #d4d4d4; --bg-2: #d4d4d4; --panel: #f0f0f0; --panel-2: #e4e4e4; --line: #d2d2d2;
+    --text: #0a0a0a; --muted: #595959; --faint: #6b6b6b; --good: #1f8a4c; --bad: #cf2f3f; --gold: #9a6f10;
+    --tile: #dedede; --float: #f0f0f0; --round-line: #cfcfcf; --accent-line: #0a0a0a; --rail: #0a0a0a; --logo-filter: none; --brand-ink-mark: #000;
+    --on-solid: #fff;
   }
 }
 :root[data-theme="light"] {
-  --bg: #e9ecef; --panel: #f6f7f8; --panel-2: #eceef1;
-  --tile: #ffffff; --float: #f8f9fa;
+  --bg: #d4d4d4; --bg-2: #d4d4d4; --panel: #f0f0f0; --panel-2: #e4e4e4; --line: #d2d2d2;
+  --text: #0a0a0a; --muted: #595959; --faint: #6b6b6b; --good: #1f8a4c; --bad: #cf2f3f; --gold: #9a6f10;
+  --tile: #dedede; --float: #f0f0f0; --round-line: #cfcfcf; --accent-line: #0a0a0a; --rail: #0a0a0a; --logo-filter: none; --brand-ink-mark: #000;
+  --on-solid: #fff;
 }
 
 /* Cards */
@@ -383,10 +396,10 @@ ol.lb .v { min-width: 2.6em; font-variant-numeric: tabular-nums; text-align: rig
 header [class*="_trigger_"] { box-shadow: var(--tile-rim), var(--float-shadow) !important; }
 
 /* The main action is one solid accent pill: following a team, a game's highlights */
-.ref .ref-btn { border: 0; background: #2f7bff; color: #fff; box-shadow: none; }
-.ref .ref-btn[aria-pressed="true"] { background: rgba(255, 255, 255, .16); box-shadow: none; }
-.gc-btn { background: #2f7bff !important; color: #fff !important; box-shadow: none; }
-.gc-btn .ic { color: #fff; }
+.ref .ref-btn { border: 0; background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+.ref .ref-btn[aria-pressed="true"] { background: rgba(255, 255, 255, .16); color: #fff; box-shadow: none; }
+.gc-btn { background: var(--brand) !important; color: var(--brand-ink) !important; box-shadow: none; }
+.gc-btn .ic { color: inherit; }
 
 /* Phone menu: a clear glass tray; the current page in a flat dark pill, in both themes */
 @media (max-width: 700px) {

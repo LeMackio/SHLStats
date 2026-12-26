@@ -16,7 +16,7 @@
   --gold: #e3b75a;
   --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 10px 28px rgba(5,10,18,.28);
   --logo-filter: invert(1); /* a dark logo file turns light on the dark theme */
-  --brand-ink: #fff;        /* logo and wordmark: black on light, white on dark */
+  --brand-ink-mark: #fff;        /* logo and wordmark: black on light, white on dark */
   --display: "Archivo Narrow", "Arial Narrow", "Roboto Condensed", sans-serif;
   --radius: 18px;
   --body: "Barlow", "Segoe UI", system-ui, sans-serif;
@@ -27,7 +27,7 @@
     --bg: #e6ebf0; --bg-2: #dbe2e9; --panel: #ffffff; --panel-2: #f1f4f7; --line: #d0d8e1;
     --text: #17202b; --muted: #56657a; --faint: #6b7889; --accent: #3f6c9c; --accent-ink: #ffffff;
     --good: #1e9a60; --bad: #c83a55; --gold: #a87a12;
-    --shadow: 0 1px 2px rgba(23,32,43,.06), 0 8px 22px rgba(23,32,43,.07); --logo-filter: none; --brand-ink: #000;
+    --shadow: 0 1px 2px rgba(23,32,43,.06), 0 8px 22px rgba(23,32,43,.07); --logo-filter: none; --brand-ink-mark: #000;
   }
 }
 :root[data-theme="light"] {
@@ -35,7 +35,7 @@
   --bg: #e6ebf0; --bg-2: #dbe2e9; --panel: #ffffff; --panel-2: #f1f4f7; --line: #d0d8e1;
   --text: #17202b; --muted: #56657a; --faint: #6b7889; --accent: #3f6c9c; --accent-ink: #ffffff;
   --good: #1e9a60; --bad: #c83a55; --gold: #a87a12;
-  --shadow: 0 1px 2px rgba(23,32,43,.06), 0 8px 22px rgba(23,32,43,.07); --logo-filter: none; --brand-ink: #000;
+  --shadow: 0 1px 2px rgba(23,32,43,.06), 0 8px 22px rgba(23,32,43,.07); --logo-filter: none; --brand-ink-mark: #000;
 }
 
 * { box-sizing: border-box; }
@@ -933,7 +933,7 @@ a.mini-game:hover { box-shadow: inset 0 0 0 1px var(--accent); }
 @media (prefers-reduced-motion: reduce) { .nslide, .ndot { transition: none; } }
 
 /* Wordmark in the brand ink: black on the light theme, white on the dark */
-.brand-word, .brand-word em { color: var(--brand-ink); }
+.brand-word, .brand-word em { color: var(--brand-ink-mark); }
 
 /* Overview top-10 cards: no headshots, four aligned columns (rank, team, name, value) */
 ol.lb.noav li { grid-template-columns: 26px 32px minmax(0, 1fr) minmax(44px, auto); gap: 12px; padding: 6px 8px; }
@@ -1274,7 +1274,7 @@ dialog.sheet { display: none; }
 @media (max-width: 700px) {
   /* Header: logo on Hem, the page name everywhere else, in the wordmark's typeface */
   body:not(.is-home) .brand { display: none; }
-  body:not(.is-home) .m-title { display: block; font-size: 27px; line-height: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--brand-ink); }
+  body:not(.is-home) .m-title { display: block; font-size: 27px; line-height: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--brand-ink-mark); }
   body.is-sub .m-back { display: grid; place-items: center; width: 38px; height: 38px; margin-left: -6px; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; flex: none; }
   .m-back svg { width: 24px; height: 24px; }
   .top-in { gap: 6px; min-height: 58px; }

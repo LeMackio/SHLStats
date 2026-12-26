@@ -9,7 +9,7 @@
 .main { display: grid; min-width: 0; line-height: 1.25; }
 .main b { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .main small { color: var(--text-muted); font-size: var(--text-xs); }
-@media (hover: hover) and (pointer: fine) { a.row:hover .main b { color: var(--accent); } }
+@media (hover: hover) and (pointer: fine) { a.row:hover .main b { text-decoration: underline; text-underline-offset: 3px; } }
 
 .big { font-size: 20px; font-weight: 500; line-height: 1; }
 .result { display: flex; align-items: center; gap: 8px; }
@@ -20,3 +20,9 @@
 .l { background: var(--bad); }
 
 
+
+/* The top three, in the size of the rows above */
+.top { gap: 8px; padding-top: var(--space-3); }
+.top :global(.tc-p) :global(.av) { width: 32px; height: 32px; }
+.top :global(.tc-nm) b { font-size: 15px; }
+.top :global(.tc-pts) { font-size: 20px; }

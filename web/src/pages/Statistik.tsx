@@ -141,7 +141,7 @@ function AllPlayers() {
   return (
     <Collapsible open={open} onOpenChange={setOpen} render={<section className={`panel alla-card ${open ? 'open' : ''}`} id="alla" />}>
       <CollapsibleTrigger className="alla-toggle" id="alla-toggle">
-        <span className="alla-title"><b>Alla spelare</b><small>Hela tabellen med filter för lag, position, säsong och juniorer</small></span>
+        <span className="alla-title"><b>Alla spelare</b></span>
         <svg className="alla-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
       </CollapsibleTrigger>
       <CollapsibleContent className="p-body" id="alla-body">

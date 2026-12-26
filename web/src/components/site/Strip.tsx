@@ -4,9 +4,10 @@ import { loadLive, type LiveData } from '@/data/live'
 import { dateParts, DAYS, MONTHS, todayStr } from '@/lib/format'
 import { statusTxt } from '@/lib/game'
 import { isFinal, isLive, type Game } from '@/lib/types'
+import { useNarrow } from '@/lib/useNarrow'
 import { TeamBadge } from './TeamBadge'
 
-// The score strip above the header: every game of the season in one row, opened at today's games
+// The score strip under the header: every game of the season in one row, opened at today's games
 export function Strip() {
   const { core, games, fav, tName } = useData()
   const track = useRef<HTMLDivElement>(null)
@@ -24,11 +25,12 @@ export function Strip() {
     const t = track.current, a = anchor.current
     if (!t || !a) return
     t.style.scrollBehavior = smooth ? 'smooth' : 'auto'
-    t.scrollLeft = Math.max(0, a.offsetLeft - t.offsetLeft - 20)
+    t.scrollLeft = Math.max(0, a.offsetLeft - t.offsetLeft - 4)
     t.style.scrollBehavior = ''
   }
-  // Opens at today; live score updates later keep the scroll position
-  useLayoutEffect(() => toToday(false), [])
+  // Opens at today, also when a foldable unfolds and the strip appears; live score updates keep the scroll position
+  const narrow = useNarrow()
+  useLayoutEffect(() => { if (!narrow) toToday(false) }, [narrow])
   useStripScrolling(track)
 
   const row = (c: string, right: React.ReactNode, loser = false) => (

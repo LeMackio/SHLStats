@@ -296,7 +296,7 @@ function Career({ rows, gk }: { rows: Row[]; gk: boolean }) {
           <div className="chart">
             {gk
               ? <LineChart label="Räddningsprocent per säsong" category="Säsong" fromZero={false} yFmt={(v) => dec(v, 1)} xLabels={chrono.map((r) => r[0] as string)}
-                  series={[{ pts: chrono.map((r) => Math.max(80, n(r[5]))), color: 'var(--accent)', label: 'Rädd%' }]} />
+                  series={[{ pts: chrono.map((r) => Math.max(80, n(r[5]))), color: 'var(--accent-line)', label: 'Rädd%' }]} />
               : <HBars items={chrono.map((r) => ({ label: `${r[0]} ${r[1]}`, v: n(r[5]) }))} fmt={(v) => v} labelW={110} />}
           </div>
         </Panel>

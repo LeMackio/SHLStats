@@ -1,39 +1,39 @@
 import { Clock, CloudOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
-import { useNarrow } from '@/lib/useNarrow'
 
-// A card on a page: title row (with an optional "see more" link), body and optional footer. No subtitle: a card
-// whose title and content need explaining gets a clearer title or layout instead.
-// On phones the "see more" link sits in the card's bottom corner (like the other cards there); on desktop in the header.
+// A card on a page: title row (with an optional round arrow to the page with more), body and optional footer. No
+// subtitle: a card whose title and content need explaining gets a clearer title or layout instead.
 export function Panel({ title, more, extra, foot, className = '', id, children }: {
   title?: ReactNode
-  more?: { href: string; label: ReactNode }
+  more?: { href: string; label: string } // the label is the arrow's accessible name and tooltip
   extra?: ReactNode // other controls in the title row (a toggle), which stay there on phones
   foot?: ReactNode
   className?: string
   id?: string
   children: ReactNode
 }) {
-  const narrow = useNarrow()
-  const low = !!more && narrow
   return (
-    <section className={`panel ${className} ${low ? 'm-card' : ''}`} id={id}>
+    <section className={`panel ${className}`} id={id}>
       {title && (
         <div className="p-head">
           <h2>{title}</h2>
           {extra}
-          {more && !low && <MoreLink href={more.href}>{more.label}</MoreLink>}
+          {more && <ArrowLink {...more} />}
         </div>
       )}
       <div className="p-body">{children}</div>
       {foot && <div className="p-foot">{foot}</div>}
-      {more && low && <a className="card-foot" href={more.href}>{more.label} ›</a>}
     </section>
   )
 }
 
-export const MoreLink = ({ href, children }: { href: string; children: ReactNode }) => <a className="more-link" href={href}>{children} ›</a>
+// The site's round buttons: a thin ring with an icon. The label is required, as the icon is all that shows.
+const GLYPH = { open: 'M7 17 17 7M9 7h8v8', left: 'M14.5 6 8.5 12l6 6', right: 'M9.5 6l6 6-6 6' }
+const Glyph = ({ icon }: { icon: keyof typeof GLYPH }) => <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d={GLYPH[icon]} /></svg>
+export const ArrowLink = ({ href, label }: { href: string; label: string }) => <a className="round" href={href} aria-label={label} title={label}><Glyph icon="open" /></a>
+export const RoundButton = ({ icon, label, onClick, disabled }: { icon: 'left' | 'right'; label: string; onClick: () => void; disabled?: boolean }) =>
+  <button className="round" type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick}><Glyph icon={icon} /></button>
 
 // While a page loads: the same shapes as what is coming (the header card, then cards with a title and rows), so
 // nothing jumps when the content arrives. kind: "profile" for team and player pages, "match" for a game, else a page.

@@ -5,7 +5,7 @@ import { fmtDay, fmtTime, todayStr } from '@/lib/format'
 import { liveTable } from '@/lib/liveTable'
 import { lum, tColor } from '@/lib/teams'
 import { isFinal, isLive, type Game } from '@/lib/types'
-import { TeamBadge } from './TeamBadge'
+import { Avatar, TeamBadge } from './TeamBadge'
 import styles from './TeamNow.module.css'
 
 const whenTxt = (g: Game) => {
@@ -15,11 +15,11 @@ const whenTxt = (g: Game) => {
 }
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
-// The followed team's card at the top of Hem: three things, drawn the same way. The next game (or the game being
-// played), the latest result, and the form over the last five games. No labels: each row's date, score and chips say
+// The followed team's card at the top of Hem (computers): the club-colour bar with the form over the last five games,
+// then the next game (or the game being played), the latest result and the team's top three in points. No labels: each row's date, score and chips say
 // what it is. The team header links to the team page, where the team can also be unfollowed.
 export function TeamNow({ f }: { f: string }) {
-  const { core, games, tName, teams } = useData()
+  const { core, cur, games, tName, teams } = useData()
   const table = useMemo(() => liveTable(core, games), [core, games])
   const me = table.find((r) => r.code === f)!
   const mine = (g: Game) => g.home === f || g.away === f
@@ -43,6 +43,7 @@ export function TeamNow({ f }: { f: string }) {
     return { home, opp: home ? g.away : g.home, us: (home ? g.hs : g.as) ?? 0, them: (home ? g.as : g.hs) ?? 0 }
   }
   const game = live || next
+  const top = core.seasons[cur].skaters.filter((p) => p.team === f).sort((a, b) => b.pts - a.pts || b.g - a.g).slice(0, 3)
   const G = game && side(game)
   const R = last && side(last)
   // Form: the last five results, in the club-colour bar
@@ -87,6 +88,19 @@ export function TeamNow({ f }: { f: string }) {
               </span>
             </span>
           </a>
+        )}
+        {top.length > 0 && (
+          <ol className={`tc-top ${styles.top}`}>
+            {top.map((p) => (
+              <li key={p.id}>
+                <a className="tc-p" href={`#/spelare/${encodeURIComponent(p.id)}`}>
+                  <Avatar id={p.id} name={p.name} team={f} eager />
+                  <span className="tc-who"><span className="tc-nm"><b>{p.name}</b></span></span>
+                  <span className="tc-pts num">{p.pts}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
         )}
       </div>
     </div>

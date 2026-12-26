@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Select } from '@/components/arc/select/select'
-import filters from '@/components/site/Filters.module.css'
+import { Calendar } from '@/components/site/Calendar'
 import { GameCard, GameRow } from '@/components/site/Games'
 import { PageHead, PageSwitch } from '@/components/site/Layout'
 import { Empty, Panel, Skeleton } from '@/components/site/Panel'
@@ -14,10 +14,12 @@ import { useNarrow } from '@/lib/useNarrow'
 
 export function MatcherPage({ view }: { view: string }) {
   const narrow = useNarrow()
-  return narrow ? <DayPage want={view} /> : <GamesList view={['kommande', 'spelade', 'alla'].includes(view) ? view : 'kommande'} />
+  return narrow ? <DayPage want={view} /> : <GamesList view={['kommande', 'spelade', 'alla'].includes(view) || isDay(view) ? view : 'kommande'} />
 }
 
-// Computers: the whole regular season's schedule, grouped by day, filtered by team
+const isDay = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s)
+
+// Computers: the regular season's schedule grouped by day and filtered by team, beside a calendar that picks a single day
 function GamesList({ view }: { view: string }) {
   const { games, codes, tName, fav } = useData()
   const [team, setTeamState] = useKeptState('games-team', () => (fav && store.get('shlstats-gfilter') === 'fav' ? fav : 'ALL'))
@@ -25,6 +27,7 @@ function GamesList({ view }: { view: string }) {
 
   const byDate = useMemo(() => {
     let list = games.filter((g) => team === 'ALL' || g.home === team || g.away === team)
+    if (isDay(view)) list = list.filter((g) => g.start.startsWith(view))
     if (view === 'kommande') list = list.filter((g) => !isFinal(g))
     if (view === 'spelade') list = list.filter(isFinal).reverse()
     const m = new Map<string, Game[]>()
@@ -35,19 +38,25 @@ function GamesList({ view }: { view: string }) {
   const teamOptions = [{ value: 'ALL', label: 'Alla lag' }, ...[...codes].sort((a, b) => tName(a).localeCompare(tName(b), 'sv')).map((c) => ({ value: c, label: tName(c) }))]
   return (
     <>
-      <PageHead title="Matcher & resultat" />
-      <PageSwitch base="/matcher" active={view === 'kommande' ? '' : view}
-        tabs={[{ key: '', label: 'Kommande' }, { key: 'spelade', label: 'Spelade' }, { key: 'alla', label: 'Alla' }]} />
-      <section className="panel">
-        <div className="p-body" style={{ paddingTop: 20 }}>
-          <div className={filters.filters}><Select label="Lag" value={team} onValueChange={setTeam} options={teamOptions} /></div>
-          <div id="glist" style={{ display: 'grid', gap: 16 }}>
+      <PageHead title="Matcher">
+        <PageSwitch base="/matcher" active={view === 'kommande' ? '' : view}
+          tabs={[{ key: '', label: 'Kommande' }, { key: 'spelade', label: 'Spelade' }, { key: 'alla', label: 'Alla' }]} />
+      </PageHead>
+      <div className="with-side">
+        <aside className="panel side-card">
+          <div className="p-body">
+            <Calendar team={team === 'ALL' ? fav : team} day={isDay(view) ? view : undefined} />
+            <Select label="Lag" value={team} onValueChange={setTeam} options={teamOptions} />
+          </div>
+        </aside>
+        <section className="panel">
+          <div className="p-body daygroups" id="glist">
             {byDate.length ? byDate.map(([d, gs]) => (
               <div className="day" key={d}><h3>{fmtDay(d)} {dateParts(d).y}</h3>{gs.map((g) => <GameRow key={g.id} g={g} />)}</div>
             )) : <Empty>Inga matcher att visa.</Empty>}
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </>
   )
 }
@@ -65,7 +74,7 @@ function DayPage({ want }: { want: string }) {
   const days = useMemo(() => [...new Set(games.map((g) => g.start.slice(0, 10)))].sort(), [games])
   // The day Matcher opens on: today if there are games, otherwise the next game day (or the last one after the season)
   const home = useMemo(() => { const t = todayStr(); return days.includes(t) ? t : days.find((d) => d > t) || days[days.length - 1] }, [days])
-  let day = /^\d{4}-\d{2}-\d{2}$/.test(want) ? want : home
+  let day = isDay(want) ? want : home
   if (!days.includes(day)) day = days.find((d) => d >= day) || days[days.length - 1]
   const i = days.indexOf(day), prev = days[i - 1], next = days[i + 1]
 

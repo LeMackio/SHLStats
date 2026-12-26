@@ -380,8 +380,8 @@ function Rink({ d }: { d: GameDetails }) {
       <svg viewBox={`-4 -4 ${W + 8} ${H + 8}`} role="img" aria-label={`Skottkarta: ${tName(d.home)} anfaller åt höger, ${tName(d.away)} åt vänster`}>
         <rect x="0" y="0" width={W} height={H} rx="84" style={{ fill: 'var(--panel-2)', stroke: 'var(--line)' }} strokeWidth="2" />
         <line x1={W / 2} x2={W / 2} y1="0" y2={H} style={{ stroke: 'color-mix(in srgb, var(--bad) 55%, transparent)' }} strokeWidth="4" />
-        <line x1={W / 2 - 71} x2={W / 2 - 71} y1="0" y2={H} style={{ stroke: 'color-mix(in srgb, var(--accent) 60%, transparent)' }} strokeWidth="4" />
-        <line x1={W / 2 + 71} x2={W / 2 + 71} y1="0" y2={H} style={{ stroke: 'color-mix(in srgb, var(--accent) 60%, transparent)' }} strokeWidth="4" />
+        <line x1={W / 2 - 71} x2={W / 2 - 71} y1="0" y2={H} style={{ stroke: 'color-mix(in srgb, var(--accent-line) 60%, transparent)' }} strokeWidth="4" />
+        <line x1={W / 2 + 71} x2={W / 2 + 71} y1="0" y2={H} style={{ stroke: 'color-mix(in srgb, var(--accent-line) 60%, transparent)' }} strokeWidth="4" />
         <circle cx={W / 2} cy={H / 2} r="45" style={{ fill: 'none', stroke: 'var(--line)' }} strokeWidth="2" />
         <line x1={GL} x2={GL} y1="12" y2={H - 12} style={{ stroke: 'color-mix(in srgb, var(--bad) 45%, transparent)' }} strokeWidth="2" />
         <line x1={W - GL} x2={W - GL} y1="12" y2={H - 12} style={{ stroke: 'color-mix(in srgb, var(--bad) 45%, transparent)' }} strokeWidth="2" />

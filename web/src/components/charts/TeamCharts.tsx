@@ -43,7 +43,7 @@ export function PointsRange({ rows }: { rows: Standing[] }) {
         return (
           <g key={r.code}>
             <RowLabel code={r.code} left={left} y={y} />
-            <line x1={x(s.lo)} x2={x(s.hi)} y1={y} y2={y} style={{ stroke: `color-mix(in srgb, ${tColor(r.code)} 70%, var(--accent))` }} strokeWidth="8" strokeLinecap="round" opacity=".55" />
+            <line x1={x(s.lo)} x2={x(s.hi)} y1={y} y2={y} style={{ stroke: `color-mix(in srgb, ${tColor(r.code)} 75%, var(--faint))` }} strokeWidth="8" strokeLinecap="round" opacity=".55" />
             <circle cx={x(s.proj)} cy={y} r="6" style={{ fill: 'var(--text)' }}><title>{`${tName(r.code)}: ${dec(s.proj, 0)} poäng (${s.lo}–${s.hi})`}</title></circle>
           </g>
         )
@@ -111,7 +111,7 @@ export function TeamScatter({ rows, xLabel = 'Gjorda mål per match', what = ['g
         const cx = X(r.x), cy = Y(r.y), logo = teams[r.code]?.logo
         return (
           <a key={r.code} href={`#/lag/${r.code}`}>
-            <circle cx={cx} cy={cy} r="18" style={{ fill: 'var(--panel-2)', stroke: r.code === fav ? 'var(--accent)' : 'var(--line)' }} strokeWidth={r.code === fav ? 2.5 : 1} />
+            <circle cx={cx} cy={cy} r="18" style={{ fill: 'var(--panel-2)', stroke: r.code === fav ? 'var(--accent-line)' : 'var(--line)' }} strokeWidth={r.code === fav ? 2.5 : 1} />
             {logo
               ? <image href={logo} x={cx - 13} y={cy - 13} width="26" height="26"><title>{`${r.name}: ${dec(r.x, 2)} ${what[0]}, ${dec(r.y, 2)} ${what[1]}`}</title></image>
               : <text x={cx} y={cy + 4} textAnchor="middle" fontSize="10" fontWeight="700" style={{ fill: 'var(--text)' }}>{r.code}</text>}

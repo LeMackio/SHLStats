@@ -1,4 +1,4 @@
-import { Seg } from '@/components/site/Layout'
+import { PageHead, Seg } from '@/components/site/Layout'
 import { Empty, PageState, Skeleton } from '@/components/site/Panel'
 import { ClipCard } from '@/components/site/Pieces'
 import { TeamBadge } from '@/components/site/TeamBadge'
@@ -8,7 +8,7 @@ import { dec, fmtDay, todayStr } from '@/lib/format'
 import { go } from '@/lib/router'
 import type { GoalClip, MediaData } from '@/lib/types'
 
-// Media (phones' menu): only video. The best goals, the goals from the hardest chances, highlights packages and every goal
+// Media: only video. The best goals, the goals from the hardest chances, highlights packages and every goal
 export function MediaPage({ range }: { range: string }) {
   const M = useFile(mediaFile)
   if (M.state === 'loading') return <Skeleton />
@@ -46,14 +46,14 @@ function Media({ M, want }: { M: MediaData; want: string }) {
 
   return (
     <>
-      <Seg className="media-tabs" id="media-range" fill label="Visa" value={range} onChange={(r) => go(r === 'vecka' ? '#/media' : `#/media/${r}`)}
-        options={[['dag', 'Matchdagen'], ['vecka', 'Veckan'], ...(fav ? [['lag', <><TeamBadge code={fav} />{fav}</>] as ['lag', React.ReactNode]] : [])]} />
+      <PageHead title="Media"><Seg className="media-tabs" id="media-range" fill label="Visa" value={range} onChange={(r) => go(r === 'vecka' ? '#/media' : `#/media/${r}`)}
+        options={[['dag', 'Matchdagen'], ['vecka', 'Veckan'], ...(fav ? [['lag', <><TeamBadge code={fav} />{fav}</>] as ['lag', React.ReactNode]] : [])]} /></PageHead>
       {best.length > 0 && <>
-        <div className="m-sec"><h2>{bestTitle}</h2><p>Svåra lägen och stora ögonblick, högst två mål per match.</p></div>
+        <div className="m-sec"><h2>{bestTitle}</h2></div>
         <div className="clips mclips hrow ranked">{best.map((c) => <ClipCard key={c.id} c={c} title={who(c)} sub={[`${c.team} mot ${c.opp}`, tag(c)].filter(Boolean).join(' · ')} />)}</div>
       </>}
       {dream.length > 0 && <>
-        <div className="m-sec"><h2>Drömmål</h2><p>Målen från de svåraste lägena, enligt xG.</p></div>
+        <div className="m-sec"><h2>Drömmål</h2></div>
         <div className="clips mclips hrow">{dream.map((c) => <ClipCard key={c.id} c={c} title={who(c)} sub={`${c.team} mot ${c.opp} · ${dec(c.xg * 100, c.xg < 0.1 ? 1 : 0)} % chans`} />)}</div>
       </>}
       {hls.length > 0 && <>
