@@ -6,7 +6,8 @@ import { MIN_GP, METRICS, type Card } from '@/lib/cards'
 import { shortName } from '@/lib/stats'
 import { readable, tColor, teamHue, vivid } from '@/lib/teams'
 import { useTheme } from '@/lib/theme'
-import { type Clip, type Lineup, type LineupPlayer, type NewsItem, type TeamNews } from '@/lib/types'
+import { type Clip, type Lineup, type LineupPlayer, type TeamNews } from '@/lib/types'
+import { newsText } from '@/lib/news'
 import { enteredPage } from '@/lib/router'
 import { useNarrow } from '@/lib/useNarrow'
 import { Empty } from './Panel'
@@ -380,13 +381,13 @@ export function PlayerCard({ x, link = true }: { x: Card; link?: boolean }) {
 
 // News about a team: the club's own site plus SHL articles that name the team; each opens at the source
 export function TeamNewsCards({ code, news }: { code: string; news: TeamNews[] }) {
-  return <>{news.map((n, i) => {
+  return <>{news.map(newsText).map((n, i) => {
     const u = safeUrl(n.url)
     if (!u) return null
     return (
       <a key={i} className="tnews" href={u} target="_blank" rel="noopener">
         <span className="tn-img">{n.img ? <HideOnError src={n.img} /> : <TeamBadge code={code} size="xl" />}</span>
-        <span className="tn-body"><span className="tn-meta">{n.src} · {fmtDay(n.date)}</span><b translate="no">{n.title}</b><span className="tn-intro" translate="no">{n.intro}</span></span>
+        <span className="tn-body"><span className="tn-meta">{n.src} · {fmtDay(n.date)}</span><b translate="no" lang={n.lang}>{n.title}</b><span className="tn-intro" translate="no" lang={n.lang}>{n.intro}</span></span>
       </a>
     )
   })}</>
@@ -400,7 +401,7 @@ function HideOnError({ src }: { src: string }) {
 // lie side by side in a row the finger scrolls (look.css), and the dots follow the row.
 export function NewsBox() {
   const { core } = useData()
-  const news: NewsItem[] = core.news || []
+  const news = (core.news || []).map(newsText)
   const [i, setI] = useState(0)
   const paused = useRef(false)
   const n = news.length
@@ -427,7 +428,7 @@ export function NewsBox() {
           <a key={item.id} className={`nslide ${k === i ? 'on' : ''}`} href={`/nyheter/${encodeURIComponent(item.id)}`} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1}>
             {item.img && <img src={item.img} alt="" loading={k ? 'lazy' : undefined} />}
             <span className="nslide-shade" />
-            <span className="nslide-text"><span className="nslide-meta">{item.label ? `${item.label} · ` : ''}{fmtDay(item.date)}</span><b translate="no">{item.title}</b><span translate="no" className="nslide-intro">{item.intro}</span></span>
+            <span className="nslide-text"><span className="nslide-meta">{item.label ? `${item.label} · ` : ''}{fmtDay(item.date)}</span><b translate="no" lang={item.lang}>{item.title}</b><span translate="no" lang={item.lang} className="nslide-intro">{item.intro}</span></span>
           </a>
         ))}
       </div>

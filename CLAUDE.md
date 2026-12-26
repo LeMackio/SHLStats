@@ -87,7 +87,8 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   with values in them, and `SAME`.
 - After changing any text, run `npm run i18n` in `web/`. It lists Swedish text without English and must pass.
 - Outside JSX use `t()`, or `pick(sv, en)` when the two are built differently. `translate="no"` on an element leaves its text
-  alone (news from shl.se stays Swedish). Numbers go through `lib/format.ts`, which knows the decimal sign.
+  alone (news titles). The SHL's news is in English from
+  english.shl.se (`newsText` in `lib/news.ts`); the clubs' own news is only in Swedish. Numbers go through `lib/format.ts`, which knows the decimal sign.
 
 ## Addresses
 

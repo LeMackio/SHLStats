@@ -510,7 +510,8 @@ for (const [id, ms] of Object.entries(mediaOf)) if (!headshots[id] && hsCache[ms
 
 // ---------- SHL news ----------
 // The 5 latest items from shl.se's news list: headline, the SHL's own short intro, image and date.
-// The site links to the full article on shl.se instead of copying it.
+// The site links to the full article on shl.se instead of copying it. english.shl.se has the same articles with the same ids:
+// `en` is what the site shows in English.
 const NEWS_IMG_CACHE = 'cache/news-images.json';
 const newsImgCache = readJson(NEWS_IMG_CACHE, {});
 let news = [], shlArticles = [];
@@ -525,6 +526,12 @@ const articleOf = (a, host) => {
 try {
   const list = await get('/articles/site-news/list?page=0');
   shlArticles = (list?.data?.articleItems || []).filter((a) => a.header && !a.metadata?.isLocked).map((a) => articleOf(a, 'www.shl.se'));
+  try {
+    const r = await fetch('https://english.shl.se/api/articles/site-news/list?page=0', { headers: { 'user-agent': 'SHLstats (fan site data refresh)' } });
+    if (!r.ok) throw new Error(r.status);
+    const en = new Map(((await r.json())?.data?.articleItems || []).filter((a) => a.header && a.lang === 'en').map((a) => [a.id, articleOf(a, 'english.shl.se')]));
+    for (const a of shlArticles) if (en.has(a.id)) { const { title, intro, url, label } = en.get(a.id); a.en = { title, intro, url, label: /\bJVM\b/.test(a.label) ? 'World Juniors' : label || a.label }; } // (they translate JVM as "Java Virtual Machine")
+  } catch (e) { console.warn('English news failed', e.message); }
   news = shlArticles.slice(0, 5);
   await inBatches(news.filter((n) => n.ms && !(n.ms in newsImgCache)), 3, async (n) => {
     try {
@@ -571,7 +578,7 @@ await inBatches(Object.values(teamNews).flat().filter((n) => n.ms && !(cardKey(n
   } catch { newsImgCache[cardKey(n.ms)] = null; }
 });
 writeJson(NEWS_IMG_CACHE, newsImgCache);
-for (const code in teamNews) teamNews[code] = teamNews[code].map(({ ms, id, label, ...n }) => ({ ...n, intro: n.intro.slice(0, 220), img: (ms && newsImgCache[cardKey(ms)]) || null }));
+for (const code in teamNews) teamNews[code] = teamNews[code].map(({ ms, id, label, ...n }) => ({ ...n, intro: n.intro.slice(0, 220), ...(n.en && { en: { title: n.en.title, intro: n.en.intro.slice(0, 220), url: n.en.url } }), img: (ms && newsImgCache[cardKey(ms)]) || null }));
 
 // ---------- aggregates from game details ----------
 const teamStats = Object.fromEntries(codes.map((c) => [c, { gp: 0, gf: 0, ga: 0, sog: 0, sa: 0, ppg: 0, ppo: 0, ppga: 0, pko: 0, shg: 0, fow: 0, fol: 0, hits: 0, blk: 0, pim: 0 }]));

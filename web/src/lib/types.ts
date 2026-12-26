@@ -143,7 +143,8 @@ export interface Core {
   [k: string]: unknown
 }
 
-export interface NewsItem { id: string; title: string; intro: string; date: string; label?: string; url: string; img?: string }
+export interface NewsItem { id: string; title: string; intro: string; date: string; label?: string; url: string; img?: string; en?: InEnglish }
+export interface InEnglish { title: string; intro: string; url: string; label?: string } // from english.shl.se (lib/news.ts)
 
 // A video clip (goal or highlights) on SHL's video host
 export interface Clip {
@@ -175,7 +176,7 @@ export interface PlayersData {
 }
 
 // teams.json
-export interface TeamNews { src: string; date: string; title: string; intro: string; url: string; img?: string }
+export interface TeamNews { src: string; date: string; title: string; intro: string; url: string; img?: string; en?: InEnglish }
 export interface TeamsData {
   logs: Record<string, (string | number | null)[][]> // [gameId, home, gf, ga, xgf, xga, ppg, ppo, ppga, pko]
   news: Record<string, TeamNews[]>
