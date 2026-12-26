@@ -1,0 +1,27 @@
+/* The test game's buttons (dev server only, see testMatch.tsx) */
+.tm { position: fixed; z-index: 60; top: 50%; right: 12px; transform: translateY(-50%); font: 500 13px var(--body); color: var(--text); }
+.tm-box { display: grid; gap: 10px; width: 216px; max-height: calc(100dvh - 24px); padding: 14px; overflow-y: auto; border-radius: var(--soft-radius); background: var(--panel); }
+.tm a { font: 600 15px var(--display); color: inherit; }
+.tm-teams, .tm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tm fieldset { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.tm legend { padding: 0 0 6px; font-weight: 600; }
+.tm button { min-height: 34px; padding: 0 6px; border: 0; border-radius: 10px; background: var(--tile); color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+.tm button:active { opacity: .7; }
+.tm button:disabled { opacity: .4; cursor: default; }
+.tm fieldset:disabled button { opacity: .4; }
+.tm .tm-goal { background: var(--brand); color: #0a0a0a; font-weight: 600; }
+.tm .tm-main, .tm button[aria-pressed="true"], .tm .tm-tab { background: var(--solid); color: var(--on-solid); }
+.tm .tm-tab { display: none; }
+
+/* Room for the buttons beside the page; the rail keeps its place next to the content */
+@media (min-width: 1100px) {
+  body { padding-right: 228px; }
+  .rail { left: max(20px, calc((100vw - 228px - 1440px) / 2 + 20px)) !important; }
+}
+/* Small screens: a tab at the edge opens them over the page */
+@media (max-width: 1099px) {
+  .tm { right: 0; display: flex; align-items: center; }
+  .tm .tm-tab { display: block; min-height: 56px; padding: 0 8px; border-radius: 12px 0 0 12px; }
+  .tm-box { max-height: calc(100dvh - 120px); border-radius: 0; }
+  .tm:not(.open) .tm-box { display: none; }
+}

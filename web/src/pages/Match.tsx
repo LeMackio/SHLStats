@@ -12,7 +12,7 @@ import { useTeamSide } from '@/lib/pageState'
 import { useData } from '@/data/context'
 import { hasGame, liveDetails, loadGame, peekGame } from '@/data/games'
 import { useOfficialLineup } from '@/data/lineups'
-import { LIVE_API, liveClock, loadLive, type LiveData } from '@/data/live'
+import { LIVE_API, liveClock, loadLive, pollLive, type LiveData } from '@/data/live'
 import { dateParts, dec, fmtDate, fmtDay, fmtTime, oddsTxt, pctTxt, sum } from '@/lib/format'
 import { statusTxt } from '@/lib/game'
 import { expectedGoals } from '@/lib/match'
@@ -48,9 +48,8 @@ function useMatchData(g: Game) {
     if (!live || !LIVE_API) return
     let off = false
     const tick = () => loadLive(g.id, 0).then((x) => { if (!off) setLive((p) => ({ tried: true, L: x ? { ...x } : p.L })) })
-    tick()
-    const t = setInterval(() => { if (!document.hidden) tick() }, 6000)
-    return () => { off = true; clearInterval(t) }
+    const stop = pollLive(tick, 6000)
+    return () => { off = true; stop() }
   }, [g.id, live])
   const L = live$.L
   const d = live && L ? liveDetails(g, L, base.d, core.seasons[cur]) : base.d

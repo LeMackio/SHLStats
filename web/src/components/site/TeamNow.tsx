@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useData } from '@/data/context'
-import { liveClock, loadLive, type LiveData } from '@/data/live'
+import { liveClock, loadLive, pollLive, type LiveData } from '@/data/live'
 import { fmtDay, fmtTime, todayStr } from '@/lib/format'
 import { liveTable } from '@/lib/liveTable'
 import { lum, tColor } from '@/lib/teams'
@@ -34,9 +34,9 @@ export function TeamNow({ f }: { f: string }) {
   useEffect(() => {
     if (!live) return
     let off = false
-    loadLive(live.id).then((x) => { if (!off) setL(x) })
-    return () => { off = true }
-  }, [live?.id, live?.hs, live?.as]) // eslint-disable-line react-hooks/exhaustive-deps
+    const stop = pollLive(() => loadLive(live.id).then((x) => { if (!off) setL(x) }), 15000)
+    return () => { off = true; stop() }
+  }, [live?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const side = (g: Game) => {
     const home = g.home === f

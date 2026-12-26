@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useData } from '@/data/context'
-import { loadLive, type LiveData } from '@/data/live'
+import { loadLive, pollLive, type LiveData } from '@/data/live'
 import { dateParts, DAYS, MONTHS, todayStr } from '@/lib/format'
 import { statusTxt } from '@/lib/game'
 import { isFinal, isLive, type Game } from '@/lib/types'
@@ -80,9 +80,8 @@ function LiveStatus({ g }: { g: Game }) {
   useEffect(() => {
     let off = false
     const tick = () => loadLive(g.id).then((x) => { if (!off) setL(x) })
-    tick()
-    const t = setInterval(tick, 15000)
-    return () => { off = true; clearInterval(t) }
+    const stop = pollLive(tick, 15000)
+    return () => { off = true; stop() }
   }, [g.id])
   const st = String(L?.state || '')
   const pause = !!L?.p && (/intermission|break|pause/i.test(st) || (/end/i.test(st) && L.t === '20:00' && L.p < 3))

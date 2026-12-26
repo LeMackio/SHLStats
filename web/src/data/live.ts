@@ -63,6 +63,19 @@ export async function loadLive(id: string, maxAge = 15000): Promise<LiveData | n
   return LIVE[id]?.data ?? null
 }
 
+// Everything on screen that follows a game asks again at its own pace, and at once on refreshLive()
+const followers = new Set<() => void>()
+export const onRefresh = (f: () => void) => { followers.add(f); return () => { followers.delete(f) } }
+export function refreshLive() {
+  for (const c of Object.values(LIVE)) c.at = 0
+  for (const f of followers) f()
+}
+export function pollLive(f: () => void, ms: number) {
+  f()
+  const t = setInterval(() => { if (!document.hidden) f() }, ms), stop = onRefresh(f)
+  return () => { clearInterval(t); stop() }
+}
+
 export const PERIOD_NAME = (p: number) => p === 4 ? 'Förlängning' : p >= 5 ? 'Straffar' : `Period ${p}`
 // "Period 2 · 12:34", or a pause between periods
 export const liveClock = (L: LiveData | null) => {

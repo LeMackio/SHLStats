@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { stockholmEpoch, store } from '@/lib/format'
 import { isFinal, isLive, type Core, type Game } from '@/lib/types'
 import { DataContext, dataUrl, type Data } from './context'
-import { LIVE_API, LIVE_TEST, liveDue, loadLive } from './live'
+import { LIVE_API, LIVE_TEST, liveDue, loadLive, onRefresh } from './live'
 
 type Status = { state: 'loading' } | { state: 'error' } | { state: 'ready'; core: Core }
 
@@ -119,8 +119,9 @@ function useLiveScores(core: Core | null, games: Game[], setGames: (f: (g: Game[
     }
     const onVisible = () => { if (!document.hidden) tick() }
     document.addEventListener('visibilitychange', onVisible)
+    const stop = onRefresh(tick)
     tick()
-    return () => { stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', onVisible) }
+    return () => { stopped = true; stop(); clearTimeout(timer); document.removeEventListener('visibilitychange', onVisible) }
   }, [core, setGames])
 }
 

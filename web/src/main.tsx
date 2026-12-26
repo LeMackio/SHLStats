@@ -12,7 +12,7 @@ const failed = (
   </main>
 )
 
-createRoot(document.getElementById('root')!).render(
+const start = () => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>
       <DataProvider loading={<main id="app" aria-busy="true"><Skeleton /></main>} failed={failed}>
@@ -21,3 +21,7 @@ createRoot(document.getElementById('root')!).render(
     </ThemeProvider>
   </StrictMode>,
 )
+
+// While developing, ?testmatch adds a pretend live game with buttons (src/dev/testMatch.tsx)
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('testmatch')) import('./dev/testMatch').then(start)
+else start()

@@ -159,7 +159,7 @@ function PhoneHome() {
   const { core, games, cur, fav } = useData()
   const f = fav && core.sim[fav] ? fav : null
   const isFav = (g: Game) => !!f && (g.home === f || g.away === f)
-  const next = f ? games.find((x) => !isFinal(x) && isFav(x)) : undefined
+  const next = f ? games.find((x) => isLive(x) && isFav(x)) ?? games.find((x) => !isFinal(x) && isFav(x)) : undefined
   const last = f ? [...games].reverse().find((x) => isFinal(x) && isFav(x)) : undefined
   const recent = f ? games.filter((x) => isFinal(x) && isFav(x)).slice(-3) : []
   // No team: the day Matcher opens on (today, or the next game day)
