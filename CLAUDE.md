@@ -54,6 +54,8 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - `web/` is the site itself, built with React, Vite and Arc UI. `npm run dev` there starts the dev server.
 - CSS order: legacy `web/src/styles.css`, then `web/src/brand.css` (the brand layer, where new styles go). Arc's CSS
   modules are unlayered.
+- affectUI (`npx shadcn add @affectui/<name>-clean` in `web/`) is registered next to Arc. Use the `-clean` names: plain
+  `button` and `select` would overwrite the files in `web/src/components/ui/`.
 - Every push to `main` deploys through GitHub Actions to GitHub Pages. The same workflow also refreshes the data on a
   schedule.
 
