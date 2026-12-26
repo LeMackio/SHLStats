@@ -62,7 +62,10 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - One solid accent pill marks the main action (follow a team, a game's highlights).
 - Chips on a dark or club-colour header stay a dark see-through tint, not a slab.
 - The phone menu is a glass tray with the current page in a dark pill, in both themes. The pill is placed by CSS from `--at`
-  (the item's number), never measured.
+  (the item's number), never measured. It is at the bottom on every phone, the iPhone Duo's outer screen too: the owner turned
+  down a rail at the side.
+- Opened from a phone's home screen the page scrolls in `#root`, not in the document. Use `scroller()` (`lib/scroller.ts`) for the
+  scroll position, never `window.scrollY`.
 - Tables that are too wide for a phone get the class `codes` (team codes instead of names, through `TeamName`) and `ph-x` on the
   columns to leave out.
 - Phone cards follow the match card (`GameCard`): status chip, team rows (logo, name, place chip, big number), chips.

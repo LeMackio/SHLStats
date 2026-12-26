@@ -88,7 +88,7 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
   main, .top-in, #foot { max-width: var(--page); margin-right: auto; margin-left: auto; padding-right: 24px; padding-left: var(--edge); }
   main { gap: 18px; padding-top: 18px; }
 
-  header.top { position: relative; border: 0; background: none; backdrop-filter: none; }
+  header.top { position: relative; top: 0; border: 0; background: none; backdrop-filter: none; }
   .top-in { display: flex; min-height: 0; align-items: center; gap: 24px; padding-top: 18px; }
   header [class*="_trigger_"] { display: none !important; }
   .theme-btn { width: 42px; height: 42px; border: 1px solid var(--round-line) !important; background: none !important; }
@@ -378,6 +378,7 @@ a.tv:hover { color: var(--text); text-decoration: none; }
 /* ---------- Phone menu (BottomNav.tsx) ----------
    A glass tray with the current page in a dark pill. The pill is never measured: it is a fifth of the tray, moved by --at
    (0 is the first item), so it fits whatever size the tray has, also while it shrinks. */
+.bottom-nav { display: none; }
 @media (max-width: 700px) {
   .bottom-nav { --pad: 6px; --bn-ink: #f4f5f7; --bn-glass: rgba(27, 27, 27, .74); --bn-edge: rgba(255, 255, 255, .12);
     position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -411,10 +412,14 @@ a.tv:hover { color: var(--text); text-decoration: none; }
   .bottom-nav { left: calc(50% - 240px); right: calc(50% - 240px); }
   body.nav-compact .bottom-nav { left: calc(50% - 190px); right: calc(50% - 190px); }
 }
-/* A rail in the strip some screens give the page down their right side (useSideRail): the same tray on end, labels always on */
+/* ---------- Opened from the home screen (:root.app, set in index.html; lib/scroller.ts) ----------
+   On phones only #root scrolls. The document stays still, so nothing that is fixed to the screen can slide along with it. */
 @media (max-width: 700px) {
-  body.side-rail .bottom-nav { top: 50%; right: calc(var(--rail-w) / 2 - 36px); bottom: auto; left: auto; width: 72px; grid-template-columns: 1fr; border-radius: 36px; transform: translateY(-50%); }
-  body.side-rail .bn-pill { inset: var(--pad) var(--pad) auto; width: auto; height: calc((100% - 2 * var(--pad)) / 5); border-radius: 30px; translate: 0 calc(var(--at) * 100%); }
+  .app, .app body { height: 100dvh; overflow: hidden; }
+  .app body { padding: 0; }
+  .app #root { height: 100%; overflow: hidden auto; overscroll-behavior-y: none; scrollbar-width: none; }
+  .app #root::before { content: ""; display: block; height: env(safe-area-inset-top, 0px); }
+  .app #root::after { content: ""; display: block; height: calc(96px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* The language button beside the theme (computers) */

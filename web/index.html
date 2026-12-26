@@ -19,6 +19,8 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png?v=3">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=2">
 <script>
+  // Opened from the home screen: look.css and lib/scroller.ts
+  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('app');
   // Apply the saved theme before first paint
   try { var t = localStorage.getItem('shlstats-theme'); if (t === 'paper') t = 'light'; if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}
 </script>

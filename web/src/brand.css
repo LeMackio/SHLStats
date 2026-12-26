@@ -370,5 +370,3 @@ header [class*="_trigger_"] { box-shadow: var(--tile-rim), var(--float-shadow) !
   .daylist { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .daylist .gc-nm b { font-size: 16px; }
 }
-/* The menu as a side rail (look.css): the page leaves the strip to it */
-@media (max-width: 700px) { body.side-rail { padding-right: var(--rail-w); } }

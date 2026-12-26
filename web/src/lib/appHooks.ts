@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { dataUrl } from '@/data/context'
 import { isNarrow } from './format'
+import { scroller } from './scroller'
 
 // Toggles a class on <body> (the stylesheet keys page-wide layout off a few of these)
 export function useBodyClass(cls: string, on: boolean) {
@@ -10,44 +11,23 @@ export function useBodyClass(cls: string, on: boolean) {
   }, [cls, on])
 }
 
-// Phones whose screen gives the page a strip down the right side (the iPhone Duo's outer screen, opened from the home
-// screen): the menu becomes a rail in that strip. The strip is the right safe-area inset, read from a probe; when it is
-// too narrow for the menu, or there is none, the page keeps the bottom bar. Re-checked on every resize (rotating,
-// folding and unfolding).
-export function useSideRail() {
-  useEffect(() => {
-    const probe = document.createElement('div')
-    probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding-right:env(safe-area-inset-right)'
-    document.body.appendChild(probe)
-    const check = () => {
-      const w = parseFloat(getComputedStyle(probe).paddingRight) || 0
-      const on = isNarrow() && w >= 48
-      document.body.classList.toggle('side-rail', on)
-      document.documentElement.style.setProperty('--rail-w', `${w}px`)
-    }
-    check()
-    addEventListener('resize', check)
-    return () => { removeEventListener('resize', check); probe.remove(); document.body.classList.remove('side-rail') }
-  }, [])
-}
-
 // Phone menu: shrinks to a compact bar (icons only) while the page scrolls, either way, and shows its labels again
-// once scrolling has stopped for a moment. A side rail keeps its labels: it covers no content.
+// once scrolling has stopped for a moment.
 export function useCompactNav() {
   useEffect(() => {
     // Scroll events already come at most once a frame, and the work is one class, so no frame throttling is needed
-    let lastY = scrollY, idle = 0
+    let lastY = scroller().scrollTop, idle = 0
     const body = document.body
     const expand = () => body.classList.remove('nav-compact')
     const onScroll = () => {
       clearTimeout(idle)
       idle = window.setTimeout(expand, 260)
-      const y = scrollY
-      if (!isNarrow() || body.classList.contains('side-rail')) { expand(); lastY = y; return }
+      const y = scroller().scrollTop
+      if (!isNarrow()) { expand(); lastY = y; return }
       if (Math.abs(y - lastY) > 6) { body.classList.add('nav-compact'); lastY = y }
     }
-    addEventListener('scroll', onScroll, { passive: true })
-    return () => { removeEventListener('scroll', onScroll); clearTimeout(idle) }
+    document.addEventListener('scroll', onScroll, { passive: true, capture: true }) // capture: the page may scroll in #root
+    return () => { document.removeEventListener('scroll', onScroll, { capture: true }); clearTimeout(idle) }
   }, [])
 }
 
@@ -66,7 +46,7 @@ export function usePullToRefresh() {
     let y0: number | null = null, x0 = 0, pull = 0, active = false
     const reset = () => { y0 = null; active = false; pull = 0; ind.classList.remove('armed'); ind.style.transform = ''; ind.style.opacity = ''; ind.style.removeProperty('--p') }
     const start = (e: TouchEvent) => {
-      if (!isNarrow() || scrollY > 0 || e.touches.length !== 1 || document.querySelector('dialog[open], [role="dialog"]')) return // no pull with a sheet, dialog or the search open
+      if (!isNarrow() || scroller().scrollTop > 0 || e.touches.length !== 1 || document.querySelector('dialog[open], [role="dialog"]')) return // no pull with a sheet, dialog or the search open
       if ((e.target as Element).closest('.gc-goals, .datetabs, .strip, .tscroll, .chips, input, textarea, select, .smap-stage')) return
       y0 = e.touches[0].clientY; x0 = e.touches[0].clientX
     }
@@ -75,7 +55,7 @@ export function usePullToRefresh() {
       const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0
       if (!active) {
         if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { reset(); return } // a sideways swipe
-        if (dy < 8 || scrollY > 0) return
+        if (dy < 8 || scroller().scrollTop > 0) return
         active = true
       }
       pull = Math.max(0, Math.min(120, dy * 0.5))

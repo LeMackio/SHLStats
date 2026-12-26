@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useData } from '@/data/context'
 import { go, navKey, segOf } from '@/lib/router'
 import { Icon } from './Icon'
@@ -12,8 +13,8 @@ const ITEMS: [string, string, string][] = [
   ['media', 'Media', 'play'],
 ]
 
-// Phones: the main menu as a flat glass bar (or, where the screen gives the page a strip down the right side, a rail in
-// that strip: useSideRail). The current page sits in a pill that can be dragged along the bar: it follows the finger,
+// Phones: the main menu as a flat glass bar, always at the bottom. It sits in <body>, outside
+// what scrolls. The current page sits in a pill that can be dragged along the bar: it follows the finger,
 // the item under it lights up, and letting go opens that page (a tap works as usual). The stylesheet places the pill from
 // --at, the item's number (a fraction while dragging), so nothing is measured or kept in step. Following a team puts its
 // logo on the Hem button in place of the house icon.
@@ -23,27 +24,24 @@ export function BottomNav({ path }: { path: string }) {
   const [last, setLast] = useState(0) // a page outside the menu hides the pill where it was, instead of sending it to the first item
   if (at >= 0 && at !== last) setLast(at)
   const nav = useRef<HTMLElement>(null)
-  const drag = useRef<{ x0: number; y0: number; moved: boolean; id: number } | null>(null)
+  const drag = useRef<{ x0: number; moved: boolean; id: number } | null>(null)
   const dragged = useRef(false) // a drag just ended: swallow the click some browsers still send
   const [held, setHeld] = useState<number | null>(null) // where the finger holds the pill
 
-  // Along the bar: sideways for the bottom bar, up and down for the side rail
-  const vertical = () => document.body.classList.contains('side-rail')
   const under = (e: React.PointerEvent) => {
     const r = nav.current!.getBoundingClientRect()
-    const v = vertical() ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width
-    return Math.max(0, Math.min(ITEMS.length - 1, v * ITEMS.length - .5))
+    return Math.max(0, Math.min(ITEMS.length - 1, (e.clientX - r.left) / r.width * ITEMS.length - .5))
   }
 
   const down = (e: React.PointerEvent) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
-    drag.current = { x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId }
+    drag.current = { x0: e.clientX, moved: false, id: e.pointerId }
   }
   const move = (e: React.PointerEvent) => {
     const d = drag.current
     if (!d || d.id !== e.pointerId) return
     if (!d.moved) {
-      if ((vertical() ? Math.abs(e.clientY - d.y0) : Math.abs(e.clientX - d.x0)) < 8) return
+      if (Math.abs(e.clientX - d.x0) < 8) return
       d.moved = true
       try { nav.current?.setPointerCapture(e.pointerId) } catch { /* the pointer already ended */ }
     }
@@ -62,7 +60,7 @@ export function BottomNav({ path }: { path: string }) {
   }
   const cancel = () => { drag.current = null; setHeld(null) }
 
-  return (
+  return createPortal(
     <nav ref={nav} className={`bottom-nav${held != null ? ' bn-dragging' : ''}`} aria-label="Meny" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
       onClickCapture={(e) => { if (dragged.current) { e.preventDefault(); e.stopPropagation() } }}>
       <span className="bn-pill" aria-hidden="true" hidden={at < 0 && held == null} style={{ '--at': held ?? last } as React.CSSProperties} />
@@ -73,8 +71,7 @@ export function BottomNav({ path }: { path: string }) {
           <span className="nl">{label}</span>
         </a>
       ))}
-    </nav>
-  )
+    </nav>, document.body)
 }
 
 export function Footer({ stamp }: { stamp: string }) {

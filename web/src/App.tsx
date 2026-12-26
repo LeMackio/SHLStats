@@ -11,7 +11,8 @@ import { VideoDialog } from '@/components/site/VideoDialog'
 import { useData } from '@/data/context'
 import { loadGame } from '@/data/games'
 import { playersFile, teamsFile } from '@/data/loaders'
-import { useAppMode, useBodyClass, useCompactNav, usePullToRefresh, useSideRail } from '@/lib/appHooks'
+import { useAppMode, useBodyClass, useCompactNav, usePullToRefresh } from '@/lib/appHooks'
+import { scroller } from '@/lib/scroller'
 import { usePageName } from '@/lib/pageTitle'
 import { onPreload, segOf, SUB_PAGES, TITLES, usePath } from '@/lib/router'
 import { NotFound } from '@/pages/NotFound'
@@ -93,7 +94,6 @@ function Site() {
   useBodyClass('is-home', path === '/') // the settings button shows on Hem (phones)
   useBodyClass('is-sub', SUB_PAGES.includes(seg))
   useCompactNav()
-  useSideRail()
   usePullToRefresh()
   useAppMode(core.updated)
   useScrollOnNavigate(path)
@@ -123,7 +123,7 @@ function useScrollOnNavigate(path: string) {
   const last = useRef(path)
   useEffect(() => {
     const page = (p: string) => p.split('/').slice(0, 3).join('/')
-    if (page(path) !== page(last.current)) window.scrollTo(0, 0)
+    if (page(path) !== page(last.current)) scroller().scrollTo(0, 0)
     last.current = path
   }, [path])
 }
