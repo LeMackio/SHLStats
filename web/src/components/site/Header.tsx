@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { setLang, useLang } from '@/i18n'
 import { usePageName } from '@/lib/pageTitle'
 import { segOf, TITLES } from '@/lib/router'
 import { THEMES, useTheme, type ThemeName } from '@/lib/theme'
@@ -42,11 +43,19 @@ export function Header({ path, onSearch, onSettings, children }: {
           <button className={searchStyles.trigger} onClick={onSearch} aria-label="Sök spelare, lag eller sida" aria-keyshortcuts="Control+K Meta+K /">
             <SearchIcon size={16} strokeWidth={1.75} aria-hidden="true" />
           </button>
+          <LangButton />
           <ThemeMenu />
         </div>
       </div>
     </header>
   )
+}
+
+// Language: the button names the one it switches to, in that language
+function LangButton() {
+  const next = useLang() === 'sv' ? 'en' : 'sv'
+  const name = { sv: 'Svenska', en: 'English' }[next]
+  return <button className="theme-btn lang-btn" lang={next} translate="no" aria-label={name} title={name} onClick={() => setLang(next)}>{next.toUpperCase()}</button>
 }
 
 // Theme: one button showing the current theme; it opens a small menu with the two themes

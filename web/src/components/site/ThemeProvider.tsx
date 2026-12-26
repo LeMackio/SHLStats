@@ -4,6 +4,12 @@ import { THEMES, ThemeContext, type Theme, type ThemeChoice, type ThemeName } fr
 
 const prefersLight = () => matchMedia('(prefers-color-scheme: light)').matches
 
+const apply = (t: ThemeChoice) => {
+  const root = document.documentElement
+  if (t === 'auto') delete root.dataset.theme // e.g. a removed theme still saved in the browser
+  else root.dataset.theme = t
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [choice, setChoice] = useState<ThemeChoice>(() => {
     const t = document.documentElement.dataset.theme as ThemeName | undefined
@@ -11,11 +17,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   })
   const [systemLight, setSystemLight] = useState(prefersLight)
 
-  useEffect(() => {
-    const root = document.documentElement
-    if (choice === 'auto') delete root.dataset.theme // e.g. a removed theme still saved in the browser
-    else root.dataset.theme = choice
-  }, [choice])
+  // On the page before anything redraws, since team colours are picked against the theme's cards
+  useEffect(() => apply(choice), [choice])
 
   useEffect(() => {
     const mq = matchMedia('(prefers-color-scheme: light)')
@@ -25,6 +28,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const setTheme = useCallback((t: ThemeChoice) => {
+    apply(t)
     setChoice(t)
     store.set('shlstats-theme', t)
   }, [])

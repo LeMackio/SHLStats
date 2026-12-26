@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { stockholmEpoch, store } from '@/lib/format'
 import { isFinal, isLive, type Core, type Game } from '@/lib/types'
+import { isEn, locale } from '@/i18n'
+import { teamAccent } from '@/lib/teams'
+import { useTheme } from '@/lib/theme'
 import { DataContext, dataUrl, type Data } from './context'
 import { LIVE_API, LIVE_TEST, liveDue, loadLive, onRefresh } from './live'
 
@@ -30,6 +33,14 @@ export function DataProvider({ loading, failed, children }: { loading: ReactNode
     store.set('shlstats-fav', code || null)
   }, [])
 
+  // The accent is the followed team's colour; without a team the stylesheet's neutral one (white, black on the light theme) stays
+  const { current } = useTheme()
+  useLayoutEffect(() => {
+    const style = document.documentElement.style, a = fav ? teamAccent(fav) : null, dark = fav ? teamAccent(fav, '#1b1b1b') : null
+    const set = (k: string, v?: string) => { if (v) style.setProperty(k, v); else style.removeProperty(k) }
+    set('--brand', a?.accent); set('--brand-ink', a?.ink); set('--mark', dark?.accent); set('--mark-ink', dark?.ink)
+  }, [fav, current])
+
   const core = status.state === 'ready' ? status.core : null
   useLiveScores(core, games, setGames)
 
@@ -46,7 +57,7 @@ export function DataProvider({ loading, failed, children }: { loading: ReactNode
       gamesById: Object.fromEntries(games.map((g) => [g.id, g])),
       headshots: core.headshots || {},
       tName: (c) => teams[c]?.name || c,
-      stamp: new Date(core.updated).toLocaleString('sv-SE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Stockholm' }),
+      stamp: new Date(core.updated).toLocaleString(isEn() ? locale() : 'sv-SE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Stockholm' }),
       fav,
       setFav,
     }

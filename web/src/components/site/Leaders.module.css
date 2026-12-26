@@ -1,0 +1,28 @@
+/* A top list: the chosen player as a banner in the club's colour, the ten of them as slabs below in one or two columns */
+.wrap { display: grid; gap: 10px; container-type: inline-size; }
+.feat { position: relative; z-index: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(130px, 34cqi, 230px); height: clamp(176px, 33cqi, 232px); overflow: hidden; border-radius: 16px; background: color-mix(in oklab, var(--tc) 84%, #000); color: #fff; }
+.info { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; gap: 10px; padding: 18px 0 18px 20px; }
+.who { display: grid; gap: 7px; min-width: 0; }
+.name { overflow: hidden; color: #fff; font: 600 clamp(19px, 4.6cqi, 27px)/1.08 var(--display); letter-spacing: -.03em; text-decoration: none !important; text-wrap: balance; }
+.meta { display: flex; align-items: center; gap: 7px; color: rgba(255, 255, 255, .8); font-size: 13.5px; }
+.meta :global(.tb) { width: 20px; height: 20px; }
+.value { font: 600 clamp(54px, 13cqi, 88px)/.82 var(--display); letter-spacing: -.06em; white-space: nowrap; }
+/* The photo stands on the banner's bottom edge and is cut off by it, never floating */
+.photo { position: relative; }
+.photo > :global(.portrait) { position: absolute; right: 14px; bottom: 0; width: 100%; height: 94%; aspect-ratio: auto; border-radius: 0; background: none; box-shadow: none; animation: step .32s var(--ease-standard); }
+.photo :global(.portrait) img { left: auto; right: 0; bottom: 0; height: 100%; max-width: none; translate: 0; filter: none; -webkit-mask-image: none; mask-image: none; }
+.photo :global(.portrait .ini) { color: rgba(255, 255, 255, .35); font-size: 64px; }
+@keyframes step { from { opacity: 0; transform: translateX(14px); } }
+
+.list { position: relative; display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-auto-columns: minmax(0, 1fr); gap: 5px 8px; margin: 0; padding: 0; list-style: none; }
+.list li { position: relative; z-index: 1; display: grid; grid-template-columns: 26px 24px minmax(0, 1fr) auto; align-items: center; gap: 9px; min-height: 42px; padding: 0 14px 0 8px; border-radius: 12px; background: var(--tile); cursor: pointer; }
+.list li a { overflow: hidden; color: inherit; font: 600 15px/1.25 var(--display); letter-spacing: -.01em; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.list li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.list li b { font: 600 16.5px/1 var(--display); letter-spacing: -.02em; }
+.r { color: var(--muted); font: 600 13px/1 var(--display); text-align: center; }
+.list li.on { background: none; color: var(--on-solid); }
+.on .r { color: inherit; opacity: .7; }
+.list > :global(.sl-pill) { z-index: 0; border-radius: 12px; background: var(--solid); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .list li:not(.on):hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); } }
+@container (max-width: 559px) { .list { grid-auto-flow: row; grid-template-rows: none; } }
+@media (prefers-reduced-motion: reduce) { .photo > :global(.portrait) { animation: none; } }

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { TeamScatter } from '@/components/charts/TeamCharts'
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
+import { TeamScatter } from '@/components/charts/TeamScatter'
 import { PageHead, PageSwitch, Seg } from '@/components/site/Layout'
 import { LeaderSection, type LeaderSectionDef } from '@/components/site/Leaders'
 import { ArrowLink, Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
@@ -8,56 +8,38 @@ import { PlayerCard } from '@/components/site/Pieces'
 import { Portrait } from '@/components/site/Portrait'
 import { SortableTable, type Col } from '@/components/site/SortableTable'
 import { Avatar, TeamBadge } from '@/components/site/TeamBadge'
-import { dataUrl, useData } from '@/data/context'
+import { Duel } from '@/components/nexus/Duel'
+import { ModelTab } from '@/components/nexus/Model'
+import { Finishers, GoalieZones, SkaterLab, type GkE, type SkE } from '@/components/nexus/Players'
+import { GoalRateMap, ShotMix, UnderTheHood, XgByGame } from '@/components/nexus/Teams'
+import { useData } from '@/data/context'
+import { edgeFile, shotsOf, type Edge, type Shot } from '@/data/edge'
+import { useFile } from '@/data/loaders'
 import type { Hit } from '@/data/searchIndex'
 import { dec, fmtDay, POS_SHORT, sum } from '@/lib/format'
 import { safeEmbed } from '@/lib/game'
 import { GK_MIN_GP, METRICS, MIN_GP, playerCards, type Card } from '@/lib/cards'
-import { isFinal, type Goalie, type Skater } from '@/lib/types'
+import { gameScore } from '@/lib/stats'
+import { isFinal } from '@/lib/types'
 import { useNarrow } from '@/lib/useNarrow'
 import sm from './ShotMap.module.css'
 
-// edge.json: shot-level data for the season with every shot's expected goals
-interface Edge {
-  season: string
-  model: { shots: number; goals: number; xg: number; trainedOn: string[]; zones: { hd: number; md: number }; coef: { name: string; weight: number }[] }
-  league: { sa: number; ga: number; xga: number; hd: [number, number]; md: [number, number]; ld: [number, number] }
-  ids: string[]
-  skaters: Record<string, number[]> // sog, g, xg, dangerous shots, dangerous goals, average distance, longest goal, missed+blocked attempts
-  goalies: Record<string, number[]> // sa, ga, xga, dangerous [shots, goals], medium [..], easy [..]
-  teams: Record<string, number[]> // gp, sf, gf, xgf, sa, ga, xga, hdf, hda, missed for, blocked for, missed against, blocked against
-  shots: (number | string | null)[][] // shooter idx, goalie idx, x, y, goal, xg × 1000, team, empty net, strength, game idx, clip idx
-  games: [string, string, string, string][] // id, home, away, date
-  clips: [string, string][] // embed, thumbnail
-}
-
-let EDGE: Edge | null = null
-function useEdge() {
-  const [e, setE] = useState<Edge | null>(EDGE)
-  const [failed, setFailed] = useState(false)
-  useEffect(() => {
-    if (EDGE) return
-    fetch(dataUrl('edge.json')).then((r) => r.json()).then((x: Edge) => { EDGE = x; setE(x) }, () => setFailed(true))
-  }, [])
-  return { e, failed }
-}
-
 const pp = (x: number) => (x > 0 ? '+' : '') + dec(x, 1)
 
+type Tab = '' | 'lag' | 'duell' | 'modellen'
 export function NexusPage({ tab = '' }: { tab?: string }) {
-  const { e, failed } = useEdge()
-  if (failed) return <PageState title="Nexus kunde inte laddas" description="Försök igen om en stund." />
-  if (!e) return <Skeleton />
-  return <Nexus E={e} tab={tab === 'lag' ? 'lag' : ''} />
+  const E = useFile(edgeFile)
+  if (E.state === 'error') return <PageState title="Nexus kunde inte laddas" description="Försök igen om en stund." />
+  if (E.state === 'loading') return <Skeleton />
+  return <Nexus E={E.data} tab={tab === 'lag' || tab === 'duell' || tab === 'modellen' ? tab : ''} />
 }
 
-type SkE = Skater & { e: { sog: number; g: number; xg: number; hd: number; hdg: number; dist: number; long: number; att: number } }
-type GkE = Goalie & { e: { sa: number; ga: number; xga: number; hd: [number, number]; md: [number, number]; ld: [number, number] } }
-
-function Nexus({ E, tab }: { E: Edge; tab: '' | 'lag' }) {
-  const { core, cur, tName } = useData()
+function Nexus({ E, tab }: { E: Edge; tab: Tab }) {
+  const { core, cur, tName, fav } = useData()
   const standings = core.standings
   const season = core.seasons[cur]
+  const shots = useMemo(() => shotsOf(E), [E])
+  const [mix, setMix] = useState<'for' | 'mot'>('for')
   const lg = E.league, lgSv = lg.sa ? 1 - lg.ga / lg.sa : 0
 
   const { skRows, gkAll, gkRows, hdQual, maxSa } = useMemo(() => {
@@ -77,6 +59,7 @@ function Nexus({ E, tab }: { E: Edge; tab: '' | 'lag' }) {
         { k: 'gax', label: 'Mål över xG', v: (p: SkE) => p.e.g - p.e.xg, f: pp, tie: (p: SkE) => p.e.g },
         { k: 'hd', label: 'Farliga skott', v: (p: SkE) => p.e.hd, tie: (p: SkE) => p.e.hdg },
         { k: 'long', label: 'Längsta mål (m)', v: (p: SkE) => p.e.long, f: (x) => dec(x, 1) },
+        { k: 'gs', label: 'Game Score', v: gameScore as (p: SkE) => number, f: (x) => dec(x, 2), tie: (p: SkE) => p.pts },
         { k: 'icf', label: 'Skottförsök', v: (p: SkE) => p.e.sog + p.e.att, tie: (p: SkE) => p.e.sog },
       ],
     },
@@ -121,82 +104,50 @@ function Nexus({ E, tab }: { E: Edge; tab: '' | 'lag' }) {
     { k: 'cfpg', label: 'Försök/M', f: d1 }, { k: 'capg', label: 'Mot/M', asc: true, f: d1 },
     { k: 'ffp', label: 'FF%', f: pc }, { k: 'sogShare', label: 'På mål%', f: pc }, { k: 'blkd', label: 'Blockerar/M', f: d1 },
   ]
-  const zoneRow = (label: string, [n, g]: [number, number]) => <tr key={label}><td className="l">{label}</td><td>{n}</td><td>{g}</td><td className="hl">{n ? dec((1 - g / n) * 100, 1) : '–'}</td></tr>
 
   return (
     <>
       <PageHead title={<>Nexus <em>Beta</em></>}>
-        {/* Two tabs: players (leaders, the shot map, player cards) and teams (the fair table, team xG and shot attempts) */}
-        <PageSwitch base="/nexus" tabs={[{ key: '', label: 'Spelare' }, { key: 'lag', label: 'Lag' }]} active={tab} />
+        <PageSwitch base="/nexus" tabs={[{ key: '', label: 'Spelare' }, { key: 'lag', label: 'Lagen' }, { key: 'duell', label: 'Duell' }, { key: 'modellen', label: 'Modellen' }]} active={tab} />
       </PageHead>
       {tab === '' && <>
         <div className="lsec-row">{sections.map((s) => <LeaderSection key={s.id} sec={s} />)}</div>
-        <ShotMap E={E} skRows={skRows} gkRows={gkRows} gkAll={gkAll} lgSv={lgSv} />
+        <ShotMap E={E} shotsAll={shots} skRows={skRows} gkRows={gkRows} gkAll={gkAll} lgSv={lgSv} />
+        <Panel title="Avslutarna"><Finishers rows={skRows} /></Panel>
+        <Panel title="Spelarlabbet"><SkaterLab rows={skRows} /></Panel>
+        <Panel title="Målvakterna mot svåra skott"><GoalieZones rows={gkRows} E={E} /></Panel>
         <div className="ov-row r-two">
           <CardPanel />
           <SimilarCard />
         </div>
       </>}
       {tab === 'lag' && <>
-      <div className="ov-row r-two">
-        <Panel title="Rättvis tabell"><FairTable E={E} /></Panel>
-        <Panel title="Lag: xG för och mot">
-          <div className="chart"><TeamScatter rows={teamRows.map((r) => ({ code: r.code, name: r.name, x: r.xgfpg, y: r.xgapg }))} xLabel="xG för per match" what={['xG för', 'xG mot']} ratio={1.2} /></div>
-        </Panel>
-      </div>
-      {teamRows.some((r) => r.hasAtt) && (
-        <div className="ov-row r-one">
-          <Panel title="Lag: skottförsök (Corsi)">
-            <SortableTable cols={corsiCols} rows={teamRows.filter((r) => r.hasAtt)} sortKey="cfp" minWidth={640} />
-          </Panel>
+        <div className="ov-row r-two">
+          <Panel title="Rättvis tabell"><FairTable E={E} /></Panel>
+          <Panel title="xG för och mot" className="fillbody"><TeamScatter rows={teamRows.map((r) => ({ code: r.code, name: r.name, x: r.xgfpg, y: r.xgapg }))} what={['xG för per match', 'xG mot per match']} corners={['Stänger ner', 'Äger matcherna', 'Jagar', 'Öppna spjäll']} /></Panel>
         </div>
-      )}
-      <div className="ov-row r-one">
-        <Panel title="Lag: xG-statistik">
-          <SortableTable cols={xgCols} rows={teamRows} sortKey="xgp" minWidth={640} />
-        </Panel>
-      </div>
-      <div className="ov-row r-two">
-        <Panel title="Var målen görs">
-          <div className="chart"><GoalRateMap shots={E.shots.map((s) => ({ x: s[2] as number, y: s[3] as number, g: s[4] as number, en: s[7] as number }))} /></div>
-        </Panel>
-        <Panel title="Så räknas xG">
-          <div className="method" style={{ gridTemplateColumns: '1fr' }}>
-            <div><p>Modellen är tränad på {E.model.shots.toLocaleString('sv-SE')} skott på mål från {E.model.trainedOn.join(' och ')}. Den räknar ut sannolikheten att ett skott blir mål utifrån avstånd, vinkel, om det är en retur, spelläge, om det är övertid (3 mot 3) och om kassen är tom. Summerat över alla skott förväntar den sig {E.model.xg.toLocaleString('sv-SE')} mål, och det blev {E.model.goals.toLocaleString('sv-SE')}.</p></div>
-            <div><p>Farliga skott är skott med minst {Math.round(E.model.zones.hd * 100)} % chans att bli mål. Ligans räddningsprocent är {dec(lgSv * 100, 1)} totalt.</p></div>
-            <div><p>SHL publicerar ingen spårningsdata, så skottfart, skridskofart och missade eller blockerade skott finns inte med. Modellen ser bara skott som går på mål.</p></div>
-          </div>
-          <div className="xg-tables">
-            <table className="t"><thead><tr><th className="l">Faktor</th><th>Chans</th></tr></thead>
-              <tbody>{E.model.coef.map((c) => <tr key={c.name}><td className="l">{c.name}</td><td className={c.weight > 0 ? undefined : 'faint'}>{c.weight > 0 ? 'Ökar' : 'Minskar'}</td></tr>)}</tbody></table>
-            <table className="t"><thead><tr><th className="l">Läge</th><th>Skott</th><th>Mål</th><th>Rädd%</th></tr></thead>
-              <tbody>{zoneRow('Farliga', lg.hd)}{zoneRow('Medel', lg.md)}{zoneRow('Enkla', lg.ld)}</tbody></table>
-          </div>
-        </Panel>
-      </div>
+        <Panel title="xG match för match"><XgByGame shots={shots} /></Panel>
+        <div className="ov-row r-two">
+          <Panel title="Skotten de tar" extra={<Seg id="nx-mix" label="Skott" value={mix} onChange={setMix} options={[['for', 'För'], ['mot', 'Mot']]} />}><ShotMix shots={shots} E={E} against={mix === 'mot'} /></Panel>
+          <Panel title="Var målen görs"><GoalRateMap shots={shots} /></Panel>
+        </div>
+        <Panel title="Spellägen och tur"><UnderTheHood shots={shots} /></Panel>
+        {teamRows.some((r) => r.hasAtt) && <Panel title="Skottförsök (Corsi)"><SortableTable cols={corsiCols} rows={teamRows.filter((r) => r.hasAtt)} sortKey="cfp" fav={fav} minWidth={640} /></Panel>}
+        <Panel title="xG-tabell"><SortableTable cols={xgCols} rows={teamRows} sortKey="xgp" fav={fav} minWidth={640} /></Panel>
       </>}
+      {tab === 'duell' && <Duel E={E} />}
+      {tab === 'modellen' && <ModelTab E={E} shots={shots} />}
     </>
   )
 }
 
-
-
-interface Shot { k: number; sh: string | null; gk: string | null; x: number; y: number; g: number; xg: number; team: string; en: number; str: number; game: Edge['games'][number] | null; opp: string | null; clip: number }
-
 // Shot map explorer, built in three fixed rows so nothing moves while exploring: a toolbar (who: player, goalie or
 // team, and the search), a single scrolling row of quick picks, then the rink with its filters beside a side column
 // (who it is, six key numbers, the distance split, and the picked goal with its video).
-function ShotMap({ E, skRows, gkRows, gkAll, lgSv }: { E: Edge; skRows: SkE[]; gkRows: GkE[]; gkAll: GkE[]; lgSv: number }) {
+function ShotMap({ E, shotsAll, skRows, gkRows, gkAll, lgSv }: { E: Edge; shotsAll: Shot[]; skRows: SkE[]; gkRows: GkE[]; gkAll: GkE[]; lgSv: number }) {
   const { core, cur, tName, fav } = useData()
   const narrow = useNarrow()
   const HD = E.model.zones.hd
-  const shotsAll: Shot[] = useMemo(() => E.shots.map((s, k) => {
-    const game = E.games?.[s[9] as number] || null, team = s[6] as string
-    return {
-      k, sh: (s[0] as number) >= 0 ? E.ids[s[0] as number] : null, gk: (s[1] as number) >= 0 ? E.ids[s[1] as number] : null, x: s[2] as number, y: s[3] as number,
-      g: s[4] as number, xg: (s[5] as number) / 1000, team, en: s[7] as number, str: (s[8] as number) ?? 0, game, opp: game ? (game[1] === team ? game[2] : game[1]) : null, clip: (s[10] as number) ?? -1,
-    }
-  }), [E])
   const [kind, setKind] = useState<'sk' | 'gk' | 't'>('sk')
   const [side, setSide] = useState<'for' | 'mot'>('for')
   const [show, setShow] = useState<'all' | 'g' | 'hd'>('all')
@@ -269,16 +220,12 @@ function ShotMap({ E, skRows, gkRows, gkAll, lgSv }: { E: Edge; skRows: SkE[]; g
             <div className={sm.filters}>
               <Seg id="sm-show" label="Vilka skott" value={show} onChange={setShow} options={[['all', 'Alla'], ['g', 'Mål'], ['hd', 'Farliga']]} />
               <Seg id="sm-str" label="Spelläge" value={str} onChange={(v) => { setStr(v); setSel(-1) }} options={[['all', 'Alla lägen'], ['0', '5 mot 5'], ['1', 'PP'], ['2', 'BP']]} />
-              <Seg id="sm-view" label="Visning" value={view} onChange={setView} options={[['dots', 'Prickar'], ['heat', 'Värme']]} />
+              <Seg id="sm-view" label="Visning" value={view} onChange={setView} options={[['dots', 'Prickar'], ['heat', 'Rutor']]} />
               {/* Last in the row, so the space it keeps for players and goalies sits at the end */}
               <div className={kind === 't' ? undefined : 'sm-hide'} aria-hidden={kind !== 't'}><Seg id="sm-side" label="Skott för eller mot" value={side} onChange={(v) => { setSide(v); setSel(-1) }} options={[['for', 'För'], ['mot', 'Mot']]} /></div>
             </div>
             <div className={sm.stage} id="sm-rink"><ShotRink shots={shown} color={color} mode={view} sel={open} onGoal={selectGoal} /></div>
-            <div className="legend">
-              {view === 'heat'
-                ? <span><i style={{ background: color, borderRadius: '50%' }} />{defensive ? 'Insläppt mål' : 'Mål'}</span>
-                : <><span><i style={{ background: color, borderRadius: '50%' }} />{defensive ? 'Insläppt mål' : 'Mål'}</span><span><i style={{ background: 'var(--muted)', opacity: 0.55, borderRadius: '50%' }} />Räddat</span></>}
-            </div>
+            {view === 'dots' && <div className="legend"><span><i style={{ background: color, borderRadius: '50%' }} />{defensive ? 'Insläppt mål' : 'Mål'}</span><span><i style={{ background: 'var(--muted)', opacity: 0.55, borderRadius: '50%' }} />Räddat</span></div>}
           </div>
           <aside className={sm.side}>
             {who}
@@ -328,8 +275,8 @@ function GoalDetail({ E, s, nameOf }: { E: Edge; s: Shot | null; nameOf: (id: st
 }
 
 // Half rink seen from above with the net at the top, drawn to scale (1 unit = 1 dm; x = distance out from
-// the goal line, y = sideways). Saves are small dots, goals glow and can be clicked. 'heat' shows where the
-// shots come from as a soft density map instead of dots.
+// the goal line, y = sideways). Saves are small dots, goals can be clicked. 'heat' shows where the
+// shots come from as squares instead of dots.
 const RINK = { S: 1.9, pad: 12, xMin: -40, xMax: 230 }
 function ShotRink({ shots, color, mode, sel, onGoal }: { shots: Shot[]; color: string; mode: 'dots' | 'heat'; sel: number; onGoal: (k: number) => void }) {
   const { S, pad, xMin, xMax } = RINK
@@ -342,13 +289,13 @@ function ShotRink({ shots, color, mode, sel, onGoal }: { shots: Shot[]; color: s
   const far = shots.length - inside.length
   let heat: ReactNode = null
   if (mode === 'heat') {
-    // Density: shots counted in 12 dm cells, drawn as blurred blobs
-    const cell = 12, grid = new Map<string, number>()
-    for (const s of inside) { const k = `${Math.round(s.x / cell)}|${Math.round(s.y / cell)}`; grid.set(k, (grid.get(k) || 0) + 1 + s.xg * 4) }
+    // Density: shots counted in squares of 1.5 x 1.5 m
+    const cell = 15, grid = new Map<string, number>()
+    for (const s of inside) { const k = `${Math.floor(s.x / cell)}|${Math.floor(s.y / cell)}`; grid.set(k, (grid.get(k) || 0) + 1) }
     const mx = Math.max(1, ...grid.values())
     heat = (
-      <g filter="url(#heat-blur)" clipPath="url(#rink-clip)" className="rk-heat">
-        {[...grid].map(([k, v]) => { const [gx, gy] = k.split('|').map(Number); return <circle key={k} cx={X(gy * cell)} cy={Y(gx * cell)} r={cell * S * 1.15} style={{ fill: color, fillOpacity: Math.min(0.95, 0.12 + (v / mx) * 0.85) }} /> })}
+      <g clipPath="url(#rink-clip)" className="rk-heat">
+        {[...grid].map(([k, v]) => { const [gx, gy] = k.split('|').map(Number); return <rect key={k} x={X(gy * cell) + 1.5} y={Y(gx * cell) + 1.5} width={cell * S - 3} height={cell * S - 3} rx="6" style={{ fill: 'var(--text)', fillOpacity: 0.08 + v / mx * 0.72 }}><title>{`${v} skott`}</title></rect> })}
       </g>
     )
   }
@@ -358,8 +305,6 @@ function ShotRink({ shots, color, mode, sel, onGoal }: { shots: Shot[]; color: s
       onKeyDown={(e) => { const el = (e.target as Element).closest<SVGGElement>('.sm-goal'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onGoal(+el.dataset.k!) } }}>
       <defs>
         <clipPath id="rink-clip"><path d={`${boards} Z`} /></clipPath>
-        <filter id="heat-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation={7 * S} /></filter>
-        <radialGradient id="goal-glow"><stop offset="0" style={{ stopColor: color, stopOpacity: 0.55 }} /><stop offset="1" style={{ stopColor: color, stopOpacity: 0 }} /></radialGradient>
       </defs>
       <path d={`${boards} Z`} className="rk-ice" />
       <g clipPath="url(#rink-clip)">
@@ -385,52 +330,18 @@ function ShotRink({ shots, color, mode, sel, onGoal }: { shots: Shot[]; color: s
           <title>{`Räddat · xG ${dec(s.xg, 2)} · ${meters(s)} m`}</title>
         </circle>
       ))}
-      {inside.map((s, i) => {
+      {mode !== 'heat' && inside.map((s, i) => {
         if (!s.g) return null
         const r = 5 + s.xg * 16, x = X(s.y), y = Y(s.x)
         return (
           <g key={`g${s.k}`} className={`sm-goal ${s.k === sel ? 'sel' : ''}`} data-k={s.k} tabIndex={0} role="button" aria-label={`Mål, xG ${dec(s.xg, 2)}`}
             style={{ '--d': `${300 + Math.min(i, 400) * 2}ms`, '--c': color } as React.CSSProperties} onClick={() => onGoal(s.k)}>
-            <circle cx={x} cy={y} r={r * 2.6} fill="url(#goal-glow)" className="sm-glow" />
-            <circle cx={x} cy={y} r={r} className="sm-pulse" />
             <circle cx={x} cy={y} r={r} className="sm-core" />
-            <title>{`Mål · xG ${dec(s.xg, 2)} · ${meters(s)} m${s.clip >= 0 ? ' · tryck för video' : ''}`}</title>
+            <title>{`Mål · xG ${dec(s.xg, 2)} · ${meters(s)} m${s.clip >= 0 ? ' · video' : ''}`}</title>
           </g>
         )
       })}
       {far > 0 && <text x={cx} y={bot - 8} textAnchor="middle" className="rk-lbl">{far} skott från längre bort än blå linjen visas inte</text>}
-    </svg>
-  )
-}
-
-// Scoring rate by area of the attacking zone, league-wide
-function GoalRateMap({ shots }: { shots: { x: number; y: number; g: number; en: number }[] }) {
-  const W = 560, H = 330, GX = 36, Y0 = H / 2, cell = 30
-  const px = (x: number) => GX + x * 1.8, py = (y: number) => Y0 - y * 1.05
-  const grid = new Map<string, [number, number]>()
-  for (const s of shots) {
-    if (s.en || s.x < 0 || s.x >= 240 || Math.abs(s.y) >= 150) continue
-    const k = `${Math.floor(s.x / cell)}|${Math.floor((s.y + 150) / cell)}`
-    const c = grid.get(k) || [0, 0]; c[0]++; c[1] += s.g; grid.set(k, c)
-  }
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Målprocent per område">
-      <rect x="4" y="6" width={W - 8} height={H - 12} rx="70" style={{ fill: 'var(--panel-2)', stroke: 'var(--line)' }} strokeWidth="2" />
-      <rect x={W / 2} y="4" width={W / 2} height={H - 8} style={{ fill: 'var(--panel-2)' }} />
-      {[...grid].map(([k, [n, g]]) => {
-        if (n < 8) return null // too few shots to say anything
-        const [cx, cy] = k.split('|').map(Number)
-        const rate = g / n, x = px(cx * cell), y = py(cy * cell - 150 + cell), w = cell * 1.8, h = cell * 1.05
-        return (
-          <g key={k}>
-            <rect x={x + 1} y={y + 1} width={w - 2} height={h - 2} rx="4" style={{ fill: 'var(--accent)', fillOpacity: Math.min(0.95, 0.08 + rate * 3.2) }}><title>{`${Math.round(rate * 100)} % av ${n} skott`}</title></rect>
-            {n >= 15 && <text x={x + w / 2} y={y + h / 2 + 4} textAnchor="middle" fontSize="12" fontWeight="600" style={{ fill: 'var(--text)' }}>{Math.round(rate * 100)}%</text>}
-          </g>
-        )
-      })}
-      <line x1={px(0)} x2={px(0)} y1="22" y2={H - 22} style={{ stroke: 'color-mix(in srgb, var(--bad) 55%, transparent)' }} strokeWidth="2" />
-      <rect x={px(0) - 12} y={py(9)} width="12" height={18 * 1.05} rx="2" style={{ fill: 'none', stroke: 'var(--muted)' }} strokeWidth="2" />
-      <line x1={px(172)} x2={px(172)} y1="6" y2={H - 6} style={{ stroke: 'color-mix(in srgb, var(--accent-line) 55%, transparent)' }} strokeWidth="5" />
     </svg>
   )
 }

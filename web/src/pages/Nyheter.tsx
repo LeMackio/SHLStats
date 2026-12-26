@@ -19,8 +19,8 @@ export function NyheterPage({ id }: { id: string }) {
         {n.img && <img className="narticle-img" src={n.img} alt="" />}
         <div className="narticle-body">
           <span className="mini-lbl">{n.label ? `${n.label} · ` : ''}{fmtDay(n.date)} {dateParts(n.date).y}</span>
-          <h1>{n.title}</h1>
-          <p className="narticle-intro">{n.intro}</p>
+          <h1 translate="no">{n.title}</h1>
+          <p className="narticle-intro" translate="no">{n.intro}</p>
           {url && <a className="btn" href={url} target="_blank" rel="noopener">Läs på shl.se</a>}
         </div>
       </article>
@@ -30,7 +30,7 @@ export function NyheterPage({ id }: { id: string }) {
             {others.map((o) => (
               <a key={o.id} className="nitem" href={`#/nyheter/${encodeURIComponent(o.id)}`}>
                 {o.img ? <img src={o.img} alt="" loading="lazy" /> : <span />}
-                <span><span className="mini-lbl">{fmtDay(o.date)}</span><b>{o.title}</b></span>
+                <span><span className="mini-lbl">{fmtDay(o.date)}</span><b translate="no">{o.title}</b></span>
               </a>
             ))}
           </div>

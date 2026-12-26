@@ -3,7 +3,7 @@ import type { MediaData, PlayersData, TeamsData } from '@/lib/types'
 import { dataUrl } from './context'
 
 // The bigger data files load the first time a page needs them, then stay in memory
-function cachedJson<T>(path: string) {
+export function cachedJson<T>(path: string) {
   let value: T | undefined, pending: Promise<T> | undefined
   const load = () => (pending ??= fetch(dataUrl(path)).then((r) => {
     if (!r.ok) throw new Error(String(r.status))

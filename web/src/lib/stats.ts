@@ -1,4 +1,4 @@
-import type { GoalEvent, Goalie, Season } from './types'
+import type { GoalEvent, Goalie, Season, Skater } from './types'
 import { sum } from './format'
 
 // Goalies need this many games to count in the leader lists: 30 % of the most games anyone has played
@@ -23,3 +23,7 @@ export const rankZone = (r: number) =>
 export const zoneBad = (n: number) => n >= 13 ? rankZone(n) : 'inherit'
 
 export const strengthTag = (g: GoalEvent) => g.ps ? 'STRAFF' : g.en ? 'TOM KASSE' : /^PP/.test(g.str || '') ? 'PP' : /^(SH|BP)/.test(g.str || '') ? 'BP' : ''
+
+// Game Score per game: everything a skater does weighed into one number (Dom Luszczyszyn's weights, with one value for all
+// assists because SHL doesn't say which were first, and plus/minus for the goals on the ice)
+export const gameScore = (p: Skater) => (0.75 * p.g + 0.62 * p.a + 0.075 * p.sog + 0.05 * p.blk + 0.15 * p.pm - 0.075 * p.pim) / Math.max(1, p.gp)

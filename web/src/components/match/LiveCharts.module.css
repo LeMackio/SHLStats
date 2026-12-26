@@ -1,0 +1,31 @@
+/* Matchbild and Vinstchans: flat charts in the two clubs' colours. Text and logos are ordinary elements around the drawing */
+.wrap { display: grid; gap: 16px; }
+.head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; }
+.side { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.side:last-child { flex-direction: row-reverse; text-align: right; }
+.side :global(.tb) { width: 44px; height: 44px; flex: none; }
+.side b { font: 600 clamp(38px, 6cqi, 60px)/.86 var(--display); letter-spacing: -.055em; white-space: nowrap; }
+.side b small { font-size: .5em; letter-spacing: -.02em; }
+.side > span:last-child { color: var(--muted); font-size: 14px; }
+.mid { color: var(--muted); font: 500 14px var(--body); text-align: center; }
+.stage { position: relative; }
+.svg { display: block; width: 100%; overflow: visible; }
+.slot { fill: var(--tile); }
+.axis { fill: var(--muted); font: 500 13px var(--body); }
+.bar { transform-box: fill-box; animation: rise .45s var(--ease-standard) backwards; animation-delay: calc(var(--n) * 9ms); }
+.up { transform-origin: bottom; } .down { transform-origin: top; }
+.ring { fill: var(--panel); }
+.goal { outline: none; }
+.goal > g { transition: transform var(--duration-fast) var(--ease-standard); transform-box: fill-box; transform-origin: center; animation: pop .4s var(--ease-spring) backwards; }
+.goal:hover > g, .goal:focus-visible > g { transform: scale(1.18); }
+.gscore { fill: var(--text); font: 600 13px var(--display); }
+.now { fill: var(--text); }
+.land { transition: d .6s; }
+.wipe { transform-origin: left; animation: wipe .9s var(--ease-standard); }
+.fifty { stroke: var(--panel); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
+.wrap { container-type: inline-size; }
+@container (max-width: 520px) { .side { gap: 10px; } .side :global(.tb) { width: 34px; height: 34px; } .side > span:last-child { display: none; } .head { gap: 8px; } }
+@keyframes rise { from { transform: scaleY(0); } }
+@keyframes pop { from { transform: scale(0); } }
+@keyframes wipe { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .bar, .goal > g, .wipe { animation: none; } }

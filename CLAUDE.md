@@ -9,7 +9,7 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   through GitHub Desktop.
 - Before committing:
   - Run the type check and the build in `web/` (`npx tsc -p tsconfig.app.json --noEmit`, `npm run build`).
-    `tsc -p .` checks nothing: the root tsconfig only holds references.
+    `tsc -p .` checks nothing: the root tsconfig only holds references. Also `npm run i18n`.
   - Check the change in the browser, at desktop width and at phone width (375 px), in both the dark and the light theme.
     Layout changes also at the iPhone Duo's sizes: folded about 466 x 678, unfolded about 626 x 890 upright and
     890 x 626 sideways (estimates; Apple hasn't published CSS sizes). The foldable rules are at the end of brand.css.
@@ -37,8 +37,9 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - One material: flat slabs. Cards have a large radius (`--soft-radius`) and no border, shadow or rim; surfaces are told
   apart by colour alone (page, card, and smaller slabs inside a card: chips, tiles, game rows, the table-place chip,
   `--tile`). The rim and shadow tokens exist but are set to none, so depth comes back by changing one value.
-- The palette is a grey page, light slabs, black and one accent (ice blue). `--brand` is always that colour; `--accent` is the same fill
-  but a team page points it at the club colour. The accent never carries text or thin lines on a light card: use
+- The palette is a grey page, light slabs, black and one accent: the followed team's colour, or white when no team is followed
+  (black in the light theme, where white would vanish). `--brand` is always that colour, `--mark` is the same on surfaces that
+  are dark in both themes, and `--accent` is the same fill but a team page points it at the club colour. The accent never carries text or thin lines on a light card: use
   `--accent-line` for strokes and `--solid` / `--on-solid` for the strongest slab (black on light, white on dark).
 - Headings, names and figures are Space Grotesk in sentence case; other text is Inter. Archivo is only the logo.
 - "More" is a round arrow in the card's corner (`Panel`'s `more`, `ArrowLink`), never a text link. Its label is required.
@@ -61,6 +62,20 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - The tokens live at the end of `web/src/brand.css` ("Soft surfaces") and what is built from them in `web/src/look.css`;
   use them instead of new borders or shadows.
 
+## Languages
+
+- The code is written in Swedish. `web/src/i18n/` has a JSX runtime that translates the text on its way to the page (children,
+  `title`, `aria-label`, `label` …), so components need nothing special. English is in `en.ts`: `WORDS`, `PATTERNS` for sentences
+  with values in them, and `SAME`.
+- After changing any text, run `npm run i18n` in `web/`. It lists Swedish text without English and must pass.
+- Outside JSX use `t()`, or `pick(sv, en)` when the two are built differently. `translate="no"` on an element leaves its text
+  alone (news from shl.se stays Swedish). Numbers go through `lib/format.ts`, which knows the decimal sign.
+
+## Screen sizes
+
+- `--page` (width) and `--z` (zoom) at the top of `look.css` let the page grow with the screen. Charts are drawn at the width
+  they get with `<Fit>`, never at a fixed one. Cards that change with their own width use container queries.
+
 ## Layout
 
 - `fetch-data.mjs` downloads everything from shl.se's API and Wikipedia and writes `site/data/*.json`, including the
@@ -75,6 +90,13 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   `button` and `select` would overwrite the files in `web/src/components/ui/`.
 - Every push to `main` deploys through GitHub Actions to GitHub Pages. The same workflow also refreshes the data on a
   schedule.
+
+## Media and Nexus
+
+- `web/src/data/edge.ts` reads the shot file: every shot with its place and chance (xG), and `videosOf` for Media.
+  `HalfRink` draws the ice for both pages.
+- shl.se publishes no clips of saves, only goals and game highlights. Media's goalie list plays the game's highlights.
+- Nexus is the deep end: players, teams, a duel between two teams, and the xG model itself (`components/nexus/`).
 
 ## Live scores
 

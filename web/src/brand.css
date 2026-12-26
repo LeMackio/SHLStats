@@ -74,7 +74,7 @@ body {
 .panel { border: 1px solid var(--border); box-shadow: none; }
 
 /* Numbers that change or line up in columns */
-table.t, .num, .score, .tile .v, .lfeat-val { font-variant-numeric: tabular-nums; }
+table.t, .num, .score, .tile .v { font-variant-numeric: tabular-nums; }
 
 /* A page's views (Arc's segmented control; its phone width is in Switch.module.css) */
 .page-switch { display: flex; }
@@ -112,11 +112,10 @@ table.t .odds span, .odds-pill { display: inline-block; text-align: center; min-
    scores and the big headings keep the condensed uppercase identity. */
 .up, .s-date b, .s-status, .crumbs, .field, .chip, .tile .k, .leader .lbl, .more, .ltile h3, .pc-war .lbl, .day h3,
 .gr-day, .gr-st, .mscore .st, .timeline h4, .cmp-row .lbl, .line .lab, .playbtn, .favlink, .mini-lbl, .strip-today,
-details.explain summary, .section-title, .mday-top .kicker, .mday-top .count, .btn, .mday-stats span, .lfeat-lbl,
-.nslide-meta, .live-badge, .live-nums .k, .recap h3, .rx-win, .rm-tag, .tn-meta, .rk-lbl, .sm-zones h3, .smd-k, .gc-top,
+details.explain summary, .section-title, .mday-top .kicker, .mday-top .count, .btn, .mday-stats span, .nslide-meta, .live-badge, .live-nums .k, .recap h3, .rx-win, .rm-tag, .tn-meta, .rk-lbl, .sm-zones h3, .smd-k, .gc-top,
 .gc-foot span:last-child, .sheet-in h3, .card-foot, .list-foot, .gc-mine, .mt-lbl, .mt-g-d,
-.phero-team, .phero-season, .ol-k, .wc-mid span, .lu-lab, .pc-team, .mts-lbl, .mts-k, .mts-odds span, .mts-d, .gl-per,
-.fd-sides, .fd-stats span, .wp-team small, .pk-k, .tf-date, .beta-note span, .ps-tiles span,
+.phero-team, .phero-season, .ol-k, .wc-mid span, .lu-lab, .pc-team, .gl-per,
+.fd-sides, .fd-stats span, .pk-k, .tf-date, .beta-note span, .ps-tiles span,
 .ps-rh, .pg-d, .p-head .more-link, .tabs a, nav.main a, .datetabs a b, .stamp.up {
   text-transform: none; letter-spacing: var(--tracking-body); font-weight: 500;
 }
@@ -321,22 +320,6 @@ ol.lb .v { min-width: 2.6em; font-variant-numeric: tabular-nums; text-align: rig
 /* A match card drawn inside another card (GameCard bare): the same content, no surface of its own */
 .gcard.gc-bare { padding: 0; border-radius: 0; background: none; box-shadow: none; }
 .gcard.gc-bare:active { transform: none; }
-/* The followed team's card on phones (Hem): the club-colour bar, then the next game, the latest result, the form and the
-   top five, each part in the match card's style with a line between them */
-.team-card { overflow: hidden; }
-.team-card .tc-body { display: grid; padding: 0 16px; }
-.team-card .tc-body > * { padding: 14px 0; }
-.team-card .tc-body > * + * { border-top: 1px solid var(--line); }
-/* ...and the top five: rows built like a match card's team rows (40 px picture, the name in its type with the place in the
-   same small chip, points in its big figures) */
-.tc-top { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.tc-p { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; color: var(--text); text-decoration: none !important; }
-.tc-p .av { width: 40px; height: 40px; }
-.tc-who { display: grid; gap: 2px; min-width: 0; }
-.tc-nm { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.tc-nm b { min-width: 0; overflow: hidden; font: 700 18px/1.1 var(--display); letter-spacing: .01em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-.tc-who small { color: var(--muted); font-size: 13px; }
-.tc-pts { min-width: 2ch; font: 700 26px/1 var(--display); text-align: right; }
 
 /* ---------- Soft surfaces: the site's material ----------
    Flat slabs: a large radius, no border, no shadow, no rim. Surfaces are told apart by colour alone: the page, the
@@ -355,27 +338,29 @@ ol.lb .v { min-width: 2.6em; font-variant-numeric: tabular-nums; text-align: rig
   --float: #1b1b1b;
   --float-shadow: 0 0 0 transparent;
   --pill-dark: #0a0a0a;
-  /* The palette: grey page, slightly lighter slabs, black and one accent, an ice blue. Dark first; light below.
-     --accent is a fill (dark text on it); a team page points it at the club colour, --brand never changes.
-     --accent-line is for thin strokes, where the accent would vanish on a light card. --solid is the strongest slab: black on
+  /* The palette: grey page, slightly lighter slabs, black and one accent. Dark first; light below.
+     --brand is the followed team's colour (set in DataProvider), or white when no team is followed: black on light, where white
+     would vanish. --mark is the same on surfaces that are dark in both themes (the rail, the phone menu). --accent is the
+     same fill, but a team page points it at that club. Text on them is --brand-ink, --mark-ink and --accent-ink.
+     --accent-line is for thin strokes. --solid is the strongest slab: black on
      light, white on dark. */
   --bg: #0c0c0c; --bg-2: #0c0c0c; --panel: #1b1b1b; --panel-2: #272727; --line: #303030;
   --text: #f2f2f2; --muted: #a6a6a6; --faint: #8a8a8a; --good: #4fb37f; --bad: #e8606f; --gold: #e3b75a;
-  --brand: #9bd4ff; --brand-ink: #0a0a0a; --accent: var(--brand); --accent-ink: var(--brand-ink); --accent-line: var(--accent);
+  --brand: #f2f2f2; --brand-ink: #0a0a0a; --mark: #f2f2f2; --mark-ink: #0a0a0a; --accent: var(--brand); --accent-ink: var(--brand-ink); --accent-line: var(--accent);
   --solid: var(--text); --on-solid: var(--bg); --round-line: #3d3d3d; --rail: #1b1b1b; --brand-ink-mark: #fff; --ice-blue: #5b8fd6;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --bg: #d4d4d4; --bg-2: #d4d4d4; --panel: #f0f0f0; --panel-2: #e4e4e4; --line: #d2d2d2;
     --text: #0a0a0a; --muted: #595959; --faint: #6b6b6b; --good: #1f8a4c; --bad: #cf2f3f; --gold: #9a6f10;
-    --tile: #dedede; --float: #f0f0f0; --round-line: #cfcfcf; --accent-line: #0a0a0a; --rail: #0a0a0a; --logo-filter: none; --brand-ink-mark: #000;
+    --tile: #dedede; --float: #f0f0f0; --round-line: #cfcfcf; --brand: #0a0a0a; --brand-ink: #fff; --rail: #0a0a0a; --logo-filter: none; --brand-ink-mark: #000;
     --on-solid: #fff;
   }
 }
 :root[data-theme="light"] {
   --bg: #d4d4d4; --bg-2: #d4d4d4; --panel: #f0f0f0; --panel-2: #e4e4e4; --line: #d2d2d2;
   --text: #0a0a0a; --muted: #595959; --faint: #6b6b6b; --good: #1f8a4c; --bad: #cf2f3f; --gold: #9a6f10;
-  --tile: #dedede; --float: #f0f0f0; --round-line: #cfcfcf; --accent-line: #0a0a0a; --rail: #0a0a0a; --logo-filter: none; --brand-ink-mark: #000;
+  --tile: #dedede; --float: #f0f0f0; --round-line: #cfcfcf; --brand: #0a0a0a; --brand-ink: #fff; --rail: #0a0a0a; --logo-filter: none; --brand-ink-mark: #000;
   --on-solid: #fff;
 }
 
@@ -396,7 +381,7 @@ ol.lb .v { min-width: 2.6em; font-variant-numeric: tabular-nums; text-align: rig
 header [class*="_trigger_"] { box-shadow: var(--tile-rim), var(--float-shadow) !important; }
 
 /* The main action is one solid accent pill: following a team, a game's highlights */
-.ref .ref-btn { border: 0; background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+.ref .ref-btn { border: 0; background: #fff; color: #0a0a0a; box-shadow: none; }
 .ref .ref-btn[aria-pressed="true"] { background: rgba(255, 255, 255, .16); color: #fff; box-shadow: none; }
 .gc-btn { background: var(--brand) !important; color: var(--brand-ink) !important; box-shadow: none; }
 .gc-btn .ic { color: inherit; }
@@ -415,14 +400,6 @@ header [class*="_trigger_"] { box-shadow: var(--tile-rim), var(--float-shadow) !
   :root[data-theme="light"] .bottom-nav { --nav-on: #fff; border-color: rgba(255, 255, 255, .7); }
 }
 
-/* Team card on Hem: the form in the club-colour bar, five flat squares under the points */
-.mts-hero { position: relative; }
-.tc-cover { color: inherit; text-decoration: none !important; }
-.tc-cover::after { position: absolute; inset: 0; z-index: 1; content: ""; }
-.mts-hero .tc-sqs { position: relative; z-index: 2; display: flex; gap: 6px; margin-top: 6px; }
-.tc-sq { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 8px; color: #fff; font: 700 12.5px var(--display); text-decoration: none !important; }
-.tc-sq.w { background: var(--good); }
-.tc-sq.l { background: var(--bad); }
 /* ...except chips on a dark or club-colour header, which stay a dark see-through tint so their white figures read */
 .band .mh-rec .gc-rank, .thero .phero-team .gc-rank, .ref .gc-rank { border: 0; background: rgba(0, 0, 0, .28); box-shadow: none; }
 

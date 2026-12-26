@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { dataUrl, useData } from '@/data/context'
 import { ageOf, fmtDay, initials, normName, POS_SHORT } from '@/lib/format'
-import { resultFor, safeEmbed, safeUrl } from '@/lib/game'
+import { safeEmbed, safeUrl } from '@/lib/game'
 import { MIN_GP, METRICS, type Card } from '@/lib/cards'
 import { shortName } from '@/lib/stats'
 import { readable, tColor, teamHue, vivid } from '@/lib/teams'
 import { useTheme } from '@/lib/theme'
-import { isFinal, type Clip, type Lineup, type LineupPlayer, type NewsItem, type TeamNews } from '@/lib/types'
+import { type Clip, type Lineup, type LineupPlayer, type NewsItem, type TeamNews } from '@/lib/types'
 import { enteredPage } from '@/lib/router'
 import { useNarrow } from '@/lib/useNarrow'
 import { Empty } from './Panel'
@@ -25,27 +25,6 @@ export function ClipCard({ c, title, sub, big = false }: { c: Clip | null | unde
       <span className="thumb">{c.thumb && <img src={c.thumb} alt="" loading="lazy" />}<span className="play-ic" />{c.dur ? <span className="dur">{durTxt(c.dur)}</span> : null}</span>
       <span className="ct">{title}</span>{sub && <span className="cs">{sub}</span>}
     </button>
-  )
-}
-
-// The last games as small result tiles: the opponent's logo and the score seen from this team (4–2), tinted green
-// for a win and red for a loss (lighter after overtime or a shootout). Oldest first.
-export function FormChips({ code, n = 5 }: { code: string; n?: number }) {
-  const { games, tName } = useData()
-  const last = games.filter((g) => isFinal(g) && (g.home === code || g.away === code)).slice(-n)
-  if (!last.length) return <span className="faint">Inga matcher än</span>
-  const map = { v: ['w', 'Vinst'], ov: ['o', 'Vinst efter övertid/straffar'], of: ['ol', 'Förlust efter övertid/straffar'], f: ['l', 'Förlust'] }
-  return (
-    <div className="fm-row">
-      {last.map((g) => {
-        const [c, tt] = map[resultFor(g, code)], home = g.home === code, opp = home ? g.away : g.home, mine = home ? g.hs : g.as, theirs = home ? g.as : g.hs
-        return (
-          <a key={g.id} className={`fm fm-${c}`} href={`#/match/${g.id}`} title={`${tt} ${home ? 'hemma' : 'borta'} mot ${tName(opp)}, ${mine}–${theirs}${g.so ? ' efter straffar' : g.ot ? ' efter övertid' : ''}`}>
-            <TeamBadge code={opp} /><b className="num">{mine}–{theirs}</b>
-          </a>
-        )
-      })}
-    </div>
   )
 }
 
@@ -401,7 +380,7 @@ export function TeamNewsCards({ code, news }: { code: string; news: TeamNews[] }
     return (
       <a key={i} className="tnews" href={u} target="_blank" rel="noopener">
         <span className="tn-img">{n.img ? <HideOnError src={n.img} /> : <TeamBadge code={code} size="xl" />}</span>
-        <span className="tn-body"><span className="tn-meta">{n.src} · {fmtDay(n.date)}</span><b>{n.title}</b><span className="tn-intro">{n.intro}</span></span>
+        <span className="tn-body"><span className="tn-meta">{n.src} · {fmtDay(n.date)}</span><b translate="no">{n.title}</b><span className="tn-intro" translate="no">{n.intro}</span></span>
       </a>
     )
   })}</>
@@ -442,7 +421,7 @@ export function NewsBox() {
           <a key={item.id} className={`nslide ${k === i ? 'on' : ''}`} href={`#/nyheter/${encodeURIComponent(item.id)}`} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1}>
             {item.img && <img src={item.img} alt="" loading={k ? 'lazy' : undefined} />}
             <span className="nslide-shade" />
-            <span className="nslide-text"><span className="nslide-meta">{item.label ? `${item.label} · ` : ''}{fmtDay(item.date)}</span><b>{item.title}</b><span className="nslide-intro">{item.intro}</span></span>
+            <span className="nslide-text"><span className="nslide-meta">{item.label ? `${item.label} · ` : ''}{fmtDay(item.date)}</span><b translate="no">{item.title}</b><span translate="no" className="nslide-intro">{item.intro}</span></span>
           </a>
         ))}
       </div>

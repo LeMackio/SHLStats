@@ -1,3 +1,4 @@
+import { isEn } from '@/i18n'
 import { fmtTime } from './format'
 import { isFinal, isLive, type Game } from './types'
 
@@ -10,8 +11,8 @@ export const resultFor = (g: Game, code: string) => {
   return mine > theirs ? (extra ? 'ov' : 'v') : (extra ? 'of' : 'f')
 }
 
-// Swedish ordinals: 1:a, 2:a, 3:e … 21:a, 22:a
-export const ordinal = (n: number) => `${n}:${[1, 2].includes(n % 10) && ![11, 12].includes(n % 100) ? 'a' : 'e'}`
+// 1:a, 2:a, 3:e … 21:a, 22:a, or 1st, 2nd, 3rd … 21st, 22nd
+export const ordinal = (n: number) => isEn() ? n + ([11, 12, 13].includes(n % 100) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th') : `${n}:${[1, 2].includes(n % 10) && ![11, 12].includes(n % 100) ? 'a' : 'e'}`
 
 export const safeUrl = (u?: string | null) => { try { const x = new URL(u || ''); return x.protocol === 'https:' ? x.href : null } catch { return null } }
 

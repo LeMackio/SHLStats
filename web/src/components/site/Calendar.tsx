@@ -1,3 +1,4 @@
+import { pick, t } from '@/i18n'
 import { useMemo, useState } from 'react'
 import { useData } from '@/data/context'
 import { dateParts, todayStr } from '@/lib/format'
@@ -7,7 +8,7 @@ import { TeamBadge } from './TeamBadge'
 import styles from './Calendar.module.css'
 
 const MONTH = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December']
-const WEEK = ['M', 'T', 'O', 'T', 'F', 'L', 'S']
+const WEEK = { sv: ['M', 'T', 'O', 'T', 'F', 'L', 'S'], en: ['M', 'T', 'W', 'T', 'F', 'S', 'S'] }
 const pad = (n: number) => String(n).padStart(2, '0')
 
 // The season month by month. A game day is a tile that opens that day in Matcher, with a dot per game; a day the given
@@ -39,7 +40,7 @@ export function Calendar({ team, day }: { team?: string | null; day?: string }) 
         <RoundButton icon="right" label="Nästa månad" disabled={i >= months.length - 1} onClick={() => step(months[i + 1])} />
       </div>
       <div className={styles.grid}>
-        {WEEK.map((w, k) => <span key={k} className={styles.wd} aria-hidden="true">{w}</span>)}
+        {pick(WEEK.sv, WEEK.en).map((w, k) => <span key={k} translate="no" className={styles.wd} aria-hidden="true">{w}</span>)}
         {Array.from({ length: days }, (_, k) => {
           const d = `${month}-${pad(k + 1)}`, list = byDay.get(d) || [], mine = team ? list.find((g) => g.home === team || g.away === team) : undefined
           const opp = mine && (mine.home === team ? mine.away : mine.home)
@@ -52,7 +53,7 @@ export function Calendar({ team, day }: { team?: string | null; day?: string }) 
           const at = k === 0 ? { gridColumnStart: blanks + 1 } : undefined
           const title = opp ? `${tName(mine!.home)} – ${tName(mine!.away)}` : `${list.length} ${list.length === 1 ? 'match' : 'matcher'}`
           return list.length
-            ? <a key={d} className={cls} style={at} href={`#/matcher/${d}`} title={title} aria-label={`${k + 1} ${MONTH[m - 1].toLowerCase()}, ${title}`} aria-current={d === day ? 'date' : undefined}>{inner}</a>
+            ? <a key={d} className={cls} style={at} href={`#/matcher/${d}`} title={title} aria-label={`${k + 1} ${t(MONTH[m - 1].toLowerCase())}, ${title}`} aria-current={d === day ? 'date' : undefined}>{inner}</a>
             : <span key={d} className={cls} style={at}>{inner}</span>
         })}
       </div>

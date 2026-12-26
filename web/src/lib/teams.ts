@@ -53,8 +53,8 @@ export const colorDist = (a: string, b: string) => {
   return Math.sqrt((2 + rm / 256) * (r1 - r2) ** 2 + 4 * (g1 - g2) ** 2 + (2 + (255 - rm) / 256) * (b1 - b2) ** 2)
 }
 // A club colour that reads on the current cards: coloured clubs keep their hue and only the lightness moves
-export const readable = (c: string) => {
-  const panel = getComputedStyle(document.documentElement).getPropertyValue('--panel').trim() || '#212934'
+export const readable = (c: string, on?: string) => {
+  const panel = on || getComputedStyle(document.documentElement).getPropertyValue('--panel').trim() || '#212934'
   const dark = lum(panel) < 0.2, base = toHsl(c)
   if (!hasHue(base)) {
     let x = c
@@ -76,9 +76,10 @@ export function pairColors(h: string, a: string): [string, string] {
   }
   return [hc, ac]
 }
-export function teamAccent(code: string) {
+// The club colour as an accent, with the colour of text on it. on: the surface it must read on (default: the theme's cards)
+export function teamAccent(code: string, on?: string) {
   if (!TC[code]) return null
-  const pick = readable(teamHue(code))
+  const pick = readable(teamHue(code), on)
   return { accent: pick, ink: lum(pick) > 0.35 ? '#10151c' : '#ffffff' }
 }
 

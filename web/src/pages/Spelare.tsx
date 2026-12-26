@@ -1,5 +1,7 @@
+import { pick } from '@/i18n'
 import { useState, type ReactNode } from 'react'
-import { HBars, LineChart } from '@/components/charts/Basic'
+import { Bars } from '@/components/charts/Bars'
+import { LineChart } from '@/components/charts/Basic'
 import { Board, RouteTabs, type TabDef } from '@/components/site/Layout'
 import { Empty, Panel, Skeleton } from '@/components/site/Panel'
 import { ClipCard, PlayerCardCompact, RefHero } from '@/components/site/Pieces'
@@ -229,7 +231,7 @@ function Career({ rows, gk }: { rows: Row[]; gk: boolean }) {
     const b = { gp: bestOf(2), sv: bestOf(3), svp: bestOf(5), gaa: bestOf(6, true), so: bestOf(7), w: bestOf(8) }
     table = (
       <table className="t career-t">
-        <thead><tr><th className="l">Säsong</th><th className="l">Lag</th><th>SM</th><th className="ph-x">Räddn.</th><th className="ph-x">Insl.</th><th>Rädd%</th><th>GAA</th><th className="ph-x">Nollor</th><th className="ph-x">V</th><th className="ph-x">F</th></tr></thead>
+        <thead><tr><th className="l">Säsong</th><th className="l">Lag</th><th>SM</th><th className="ph-x">Räddn.</th><th className="ph-x">Insl.</th><th>Rädd%</th><th>GAA</th><th className="ph-x">Nollor</th><th className="ph-x">V</th><th className="ph-x">{pick('F', 'L')}</th></tr></thead>
         <tbody>
           {rows.map((r, k) => (
             <tr key={k}><td className="l">{r[0]}</td><td className="l"><TeamLink code={r[1] as string} name /></td>
@@ -297,7 +299,7 @@ function Career({ rows, gk }: { rows: Row[]; gk: boolean }) {
             {gk
               ? <LineChart label="Räddningsprocent per säsong" category="Säsong" fromZero={false} yFmt={(v) => dec(v, 1)} xLabels={chrono.map((r) => r[0] as string)}
                   series={[{ pts: chrono.map((r) => Math.max(80, n(r[5]))), color: 'var(--accent-line)', label: 'Rädd%' }]} />
-              : <HBars items={chrono.map((r) => ({ label: `${r[0]} ${r[1]}`, v: n(r[5]) }))} fmt={(v) => v} labelW={110} />}
+              : <Bars rows={chrono.map((r) => ({ label: `${r[0]} ${r[1]}`, v: n(r[5]) }))} />}
           </div>
         </Panel>
       )}

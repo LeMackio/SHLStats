@@ -19,11 +19,21 @@ const serveSiteData = (): Plugin => ({
   },
 })
 
+// Our JSX runtime is part of the site, but the React plugin has Vite bundle it as if it were a package. That copy would have its
+// own idea of the chosen language, so it is taken off the list.
+const ownJsxRuntime = (): Plugin => ({
+  name: 'own-jsx-runtime',
+  configResolved(c) {
+    for (const o of [c.optimizeDeps, ...Object.values(c.environments).map((e) => e.optimizeDeps)]) if (o.include) o.include = o.include.filter((x) => !x.startsWith('@/'))
+  },
+})
+
 // https://vite.dev/config/
 export default defineConfig({
   // Relative asset URLs, so the site works from a GitHub Pages sub path
   base: './',
-  plugins: [react(), tailwindcss(), serveSiteData()],
+  // jsxImportSource: text in JSX is translated on its way to the page (src/i18n)
+  plugins: [react({ jsxImportSource: '@/i18n' }), ownJsxRuntime(), tailwindcss(), serveSiteData()],
   define: {
     // Fallback version for data URLs; the published site gets its own stamp from ../assemble-site.mjs
     __BUILD__: JSON.stringify(Date.now().toString(36)),

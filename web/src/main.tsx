@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import { startLang } from './i18n'
 import App from './App.tsx'
 import { Panel, Skeleton } from './components/site/Panel'
 import { ThemeProvider } from './components/site/ThemeProvider'
@@ -23,5 +24,5 @@ const start = () => createRoot(document.getElementById('root')!).render(
 )
 
 // While developing, ?testmatch adds a pretend live game with buttons (src/dev/testMatch.tsx)
-if (import.meta.env.DEV && new URLSearchParams(location.search).has('testmatch')) import('./dev/testMatch').then(start)
-else start()
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('testmatch')) Promise.all([import('./dev/testMatch'), startLang()]).then(start)
+else startLang().then(start)

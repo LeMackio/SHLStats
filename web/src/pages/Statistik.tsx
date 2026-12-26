@@ -1,11 +1,11 @@
+import { pick } from '@/i18n'
 import { useMemo, useState } from 'react'
-import { HBars } from '@/components/charts/Basic'
-import { GsaaChart } from '@/components/charts/TeamCharts'
+import { PlayerBars } from '@/components/charts/Bars'
 import { Input } from '@/components/arc/input/input'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { Select } from '@/components/arc/select/select'
 import filters from '@/components/site/Filters.module.css'
-import { Board, PageHead, Seg } from '@/components/site/Layout'
+import { PageHead, Seg } from '@/components/site/Layout'
 import { LeaderSection, type LeaderSectionDef, type LeaderStat } from '@/components/site/Leaders'
 import { Panel } from '@/components/site/Panel'
 import { SortableTable, type Col } from '@/components/site/SortableTable'
@@ -59,12 +59,12 @@ export function StatistikPage() {
   const [sec, setSec] = useKeptState('stats-sec', 'sk')
   const [gSeason, setGSeason] = useState(cur)
   const [pSeason, setPSeason] = useState(cur)
-  // Points per game among skaters with at least 40 % of the most games played that season: as many as the goalie chart beside it shows,
-  // so both cards end at the same height
-  const ppgLeaders = (s: string) => {
-    const sk = core.seasons[s].skaters, most = Math.max(1, ...sk.map((p) => p.gp)), min = Math.max(1, Math.ceil(most * 0.4))
-    return sk.filter((p) => p.gp >= min).map((p) => ({ label: p.name, code: p.team, v: p.pts / p.gp })).sort((a, b) => b.v - a.v).slice(0, Math.max(15, core.seasons[s].goalies.filter((g) => g.mins >= (s === cur ? 60 : 600)).length))
-  }
+  // Goals saved above an average SHL goalie (doesn't account for shot quality), and points per game among skaters with at least
+  // 40 % of the most games played that season
+  const saved = core.seasons[gSeason].goalies.filter((g) => g.mins >= (gSeason === cur ? 60 : 600))
+    .map((g) => ({ id: g.id, name: g.name, team: g.team, v: gsaa(g, core.seasons[gSeason]), sub: `${dec(g.svp, 1)} %` })).sort((a, b) => b.v - a.v)
+  const sk = core.seasons[pSeason].skaters, minGp = Math.max(1, Math.ceil(Math.max(1, ...sk.map((p) => p.gp)) * 0.4))
+  const ppg = sk.filter((p) => p.gp >= minGp).map((p) => ({ id: p.id, name: p.name, team: p.team, v: p.pts / p.gp, sub: `${p.pts} poäng` })).sort((a, b) => b.v - a.v).slice(0, 50)
 
   return (
     <>
@@ -78,17 +78,14 @@ export function StatistikPage() {
         {sections.map((s) => <LeaderSection key={s.id} sec={s} hidden={narrow && s.id !== sec} />)}
       </div>
       <AllPlayers />
-      <Board>
-        <Panel title="Målvakter: räddade mål över snittet" className="gsaa-card">
-          <Seg id="gs" value={gSeason} onChange={setGSeason} options={[[prev, prev], [cur, cur]]} />
-          <div className="chart"><GsaaChart season={core.seasons[gSeason]} label={gSeason} isCur={gSeason === cur} /></div>
+      <div className="ov-row r-two">
+        <Panel title="Räddade mål över snittet" extra={<Seg id="gs" label="Säsong" value={gSeason} onChange={setGSeason} options={[[prev, prev], [cur, cur]]} />}>
+          <PlayerBars key={gSeason} rows={saved} fmt={(v) => (v > 0 ? '+' : '') + dec(v)} />
         </Panel>
-        {/* Its skater counterpart beside it, drawn the same way, so the row is never half empty */}
-        <Panel title="Utespelare: poäng per match" className="gsaa-card">
-          <Seg id="ppg" value={pSeason} onChange={setPSeason} options={[[prev, prev], [cur, cur]]} />
-          <div className="chart"><HBars items={ppgLeaders(pSeason)} logos labelW={170} fmt={(v) => dec(v, 2)} /></div>
+        <Panel title="Poäng per match" extra={<Seg id="ppg" label="Säsong" value={pSeason} onChange={setPSeason} options={[[prev, prev], [cur, cur]]} />}>
+          <PlayerBars key={pSeason} rows={ppg} fmt={(v) => dec(v, 2)} />
         </Panel>
-      </Board>
+      </div>
     </>
   )
 }
@@ -132,7 +129,7 @@ function AllPlayers() {
     { k: 'hits', label: 'Tackl.' }, { k: 'blk', label: 'Block' },
   ]
   const gkCols: Col<GkRow>[] = [nameCol as Col<GkRow>,
-    { k: 'gpi', label: 'SM', title: 'Spelade matcher' }, { k: 'w_', label: 'V', title: 'Vinster' }, { k: 'l', label: 'F', title: 'Förluster' },
+    { k: 'gpi', label: 'SM', title: 'Spelade matcher' }, { k: 'w_', label: 'V', title: 'Vinster' }, { k: 'l', label: pick('F', 'L'), title: 'Förluster' },
     { k: 'sv', label: 'Räddn.' }, { k: 'ga', label: 'Insl.', asc: true }, { k: 'svp', label: 'Rädd%', f: d2 },
     { k: 'gaa', label: 'GAA', title: 'Insläppta mål per 60 minuter', asc: true, f: d2 }, { k: 'so', label: 'Nollor' },
     { k: 'gsaa', label: 'GSAA', title: 'Räddade mål över snittet', f: (v: number) => (v > 0 ? '+' : '') + dec(v) }, { k: 'mins', label: 'Minuter', f: (v: number) => Math.round(v) },

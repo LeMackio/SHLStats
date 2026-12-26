@@ -2,19 +2,28 @@
    Headings, names and figures are Space Grotesk in sentence case; everything else is Inter. */
 
 /* ---------- Type ---------- */
-h1, h2, h3, .num, .score, .tile .v, .lfeat-val, .big, .gr-num, .gr-time, .gl-sc, .mscore .sc, .ref-cell b, .ref-big b, .pc-war .big, .wp-team b, .s-date span,
+h1, h2, h3, .num, .score, .tile .v, .big, .gr-num, .gr-time, .gl-sc, .mscore .sc, .ref-cell b, .ref-big b, .pc-war .big, .s-date span,
 .pk-imp b, .tf-res b, .tf-sp-top b, ol.lb .v { font-family: var(--display); }
 table.t .num, table.t td, ol.lb .r { font-family: var(--body); }
 /* Space Grotesk's equal-width 1 has a foot; columns of its figures are right-aligned, so they keep the plain one */
-ol.lb .v, .kpi b, .score, .gr-num, .gr-time, .gr-rank, .tc-pts, .lfeat-val, .tile .v, .ref .num, .pk-imp b, .day h3, .steps .num { font-variant-numeric: proportional-nums; }
+ol.lb .v, .kpi b, .score, .gr-num, .gr-time, .gr-rank, .tile .v, .ref .num, .pk-imp b, .day h3, .steps .num { font-variant-numeric: proportional-nums; }
 .panel .p-head h2 { font: 600 18px/1.2 var(--display); letter-spacing: -.02em; }
 .panel .p-head h2::first-letter { text-transform: none; }
-.lfeat-val, .tile .v, .wp-team b, .pk-imp b, .tf-sp-top b, .ref-big b, .pc-war .big, .pc-hero .pc-war .big { font-weight: 600; letter-spacing: -.04em; }
-.lfeat-name, .mday-teamname b, .mts-name, .mpanel .mteam b, .ref-last, .pc-hero .pc-name, .gc-nm b, .tc-nm b, .teamtile b, .smd-info > b, .live-top b, .rs-who a, .rs-who b, .pick-m h2, .m-sec h2, .sheet-head h2 {
+.tile .v, .pk-imp b, .tf-sp-top b, .ref-big b, .pc-war .big, .pc-hero .pc-war .big { font-weight: 600; letter-spacing: -.04em; }
+.mday-teamname b, .mpanel .mteam b, .ref-last, .pc-hero .pc-name, .gc-nm b, .teamtile b, .smd-info > b, .live-top b, .rs-who a, .rs-who b, .pick-m h2, .m-sec h2, .sheet-head h2 {
   font-family: var(--display); font-style: normal; font-stretch: normal; font-weight: 600; letter-spacing: -.02em; text-transform: none;
 }
 .ref-last { font-weight: 700; letter-spacing: -.035em; }
 .mpanel .mscore .sc { font-weight: 600; letter-spacing: -.05em; }
+
+/* ---------- The page grows with the screen: first wider, then (from a 1440p monitor up) everything in it larger. --z is that
+   enlargement; dialogs and menus sit outside it. ---------- */
+body { --page: 1440px; --z: 1; }
+@media (min-width: 1560px) { body { --page: min(1880px, 100vw); } }
+@media (min-width: 2200px) { body { --page: 1880px; --z: 1.24; } }
+@media (min-width: 2900px) { body { --z: 1.5; } }
+@media (min-width: 3500px) { body { --z: 1.9; } }
+main, header.top, #foot, .rail { zoom: var(--z); }
 
 /* ---------- Round buttons ---------- */
 .round { display: grid; width: 38px; height: 38px; flex: none; place-items: center; padding: 0; border: 1px solid var(--round-line); border-radius: 50%; background: none; color: var(--text); cursor: pointer; text-decoration: none !important;
@@ -33,12 +42,15 @@ ol.lb .v, .kpi b, .score, .gr-num, .gr-time, .gr-rank, .tc-pts, .lfeat-val, .til
 .stamp { letter-spacing: 0; }
 .lsec-tabs { margin-bottom: 10px; }
 .p-body:has(> .seg-wrap + .fill) { grid-template-rows: auto 1fr; }
+/* A card whose content takes the height its row gives it */
+.fillbody { display: flex; flex-direction: column; }
+.fillbody > .p-body { flex: 1; }
+.p-head > .seg-wrap { flex: none; }
 .grow { padding: 12px 16px; border-radius: 14px; }
 .gr-rank { background: var(--panel); }
 /* The place and the score take only the room they need, so the names get the rest */
 .gr-t { grid-template-columns: 32px minmax(0, 1fr) auto auto; }
 .gr-num { min-width: 30px; }
-.fm b { white-space: nowrap; letter-spacing: -.03em; }
 @media (hover: hover) and (pointer: fine) { .grow:hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); } }
 
 .ref, .mpanel { margin-bottom: 0; border: 0; }
@@ -73,7 +85,7 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
 .rail { display: none; }
 @media (min-width: 701px) {
   body { --edge: 96px; }
-  main, .top-in, #foot { max-width: 1440px; margin-right: auto; margin-left: auto; padding-right: 24px; padding-left: var(--edge); }
+  main, .top-in, #foot { max-width: var(--page); margin-right: auto; margin-left: auto; padding-right: 24px; padding-left: var(--edge); }
   main { gap: 18px; padding-top: 18px; }
 
   header.top { position: relative; border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -95,13 +107,13 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
   .strip-btn:hover { border-color: transparent; background: var(--solid); color: var(--on-solid); }
   .strip-today:hover { background: var(--panel); }
 
-  .rail { --i: 42px; position: fixed; z-index: 30; top: 50%; left: max(20px, calc((100vw - 1440px) / 2 + 20px)); display: grid; gap: 6px; padding: 7px; border-radius: 999px; background: var(--rail); transform: translateY(-50%); }
+  .rail { --i: 42px; position: fixed; z-index: 30; top: 50%; left: max(20px, calc((100vw / var(--z) - var(--page)) / 2 + 20px)); display: grid; gap: 6px; padding: 7px; border-radius: 999px; background: var(--rail); transform: translateY(-50%); }
   .rail-i { position: relative; display: grid; width: var(--i); height: var(--i); place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: #f2f2f2; cursor: pointer; text-decoration: none !important; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
   .rail-i .ic { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .rail-i .tb, .rail-i .tb img { width: 26px; height: 26px; }
   .rail-i:hover, .rail-i:focus-visible { background: #333; }
-  .rail-i.on { background: var(--brand); color: var(--brand-ink); }
-  .rail-i:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .rail-i.on { background: var(--mark); color: var(--mark-ink); }
+  .rail-i:focus-visible { outline: 2px solid var(--mark); outline-offset: 1px; }
   .rail-t { position: absolute; top: 50%; left: calc(100% + 14px); padding: 8px 12px; border-radius: 10px; background: var(--rail); color: #f2f2f2; font: 500 13px/1 var(--body); opacity: 0; pointer-events: none; transform: translate(-4px, -50%); transition: opacity var(--duration-fast), transform var(--duration-fast) var(--ease-standard); white-space: nowrap; }
   .rail-i:hover .rail-t, .rail-i:focus-visible .rail-t { opacity: 1; transform: translate(0, -50%); }
 }
@@ -128,7 +140,7 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
 .news-card .nslide-text { padding: 18px 18px 58px; }
 .news-card .nslide-text b { font: 600 20px/1.2 var(--display); letter-spacing: -.02em; }
 .news-card .nslide-intro { display: none; }
-.news .ndot.on { background: var(--brand); }
+.news .ndot.on { background: var(--mark); }
 @media (min-width: 701px) and (max-width: 1100px) {
   .r-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .r-top > :last-child { grid-column: 1 / -1; }
@@ -145,7 +157,7 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
 
 /* ---------- Match cards and clips ---------- */
 .gc-chip, .gc-btn, .today-pill { font-family: var(--body) !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; }
-.gc-nm b, .tc-nm b, .mts-name { line-height: 1.3; }
+.gc-nm b { line-height: 1.3; }
 .gch-play { background: var(--brand); color: var(--brand-ink); }
 .tn-img { background: var(--tile); }
 .clip { overflow: hidden; border-radius: 16px; background: var(--panel); }
@@ -163,7 +175,7 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
 .tabs .sl-pill { top: 0; border-radius: 999px; background: var(--solid); box-shadow: none; }
 
 /* ---------- Page headers in club colour (team, player, game): one flat colour with the crest's outline ---------- */
-.ref { --club: color-mix(in oklab, var(--tc, #333) 84%, #000); --muted-ref: rgba(255, 255, 255, .74); background: var(--club); }
+.ref { --club: color-mix(in oklab, var(--tc, #333) 84%, #000); --muted-ref: rgba(255, 255, 255, .74); --form-bg: rgba(0, 0, 0, .24); --form-hover: rgba(0, 0, 0, .36); background: var(--club); }
 .ref::before, .ref::after, .ref .ref-bg { display: none; }
 .ref .ref-mark-svg, .ref .ref-mark { opacity: .28; }
 .ref .ref-last, .ref .ref-first { text-shadow: none; }
@@ -181,9 +193,6 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
 .ref .tabs a:hover { color: #fff; }
 .ref .tabs a.on { color: #0a0a0a; }
 .ref .tabs .sl-pill { background: #fff; }
-.ref .fm { background: rgba(0, 0, 0, .28); color: #fff; }
-.ref .fm-w, .ref .fm-o { background: #1f8a4c; }
-.ref .fm-l, .ref .fm-ol { background: #cf2f3f; }
 .mbg-side { background: color-mix(in oklab, var(--tc) 84%, #000); }
 .mpanel .band { background: none; }
 .mpanel .band::after, .mbg::after { display: none; }
@@ -204,22 +213,6 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
 
 @media (min-width: 701px) and (max-width: 1100px) { .ref .ref-photo.ref-logo { bottom: 28%; height: 48%; } }
 
-/* ---------- Leader cards: the leader on a flat slab in the club's colour, the chosen row solid ---------- */
-.lsec-grid { grid-template-columns: 210px minmax(0, 1fr); align-items: stretch; gap: 14px; }
-.lfeat-slot { display: grid; }
-.lfeat { align-content: space-between; justify-items: start; gap: 8px; overflow: hidden; padding: 18px 18px 0; border-radius: 16px; background: color-mix(in oklab, var(--tc) 84%, #000); color: #fff; text-align: left; }
-.lfeat-info { order: -1; justify-items: start; gap: 7px; }
-.lfeat .lfeat-name, .lfeat .lfeat-name:hover { color: #fff; font-size: 22px; line-height: 1.08; }
-.lfeat .lfeat-meta, .lfeat .lfeat-lbl { color: rgba(255, 255, 255, .8); }
-.lfeat .lfeat-lbl { margin-top: 6px; font: 500 13px var(--body); letter-spacing: 0; text-transform: none; }
-.lfeat .lfeat-val { font-size: 52px; line-height: .95; }
-.lfeat .portrait { width: 100%; max-width: 190px; margin: 0 auto; }
-.lfeat .portrait img { -webkit-mask-image: none; mask-image: none; }
-.ltop10 li { position: relative; z-index: 1; background: var(--tile); border-radius: 12px; }
-.ltop10 .sl-pill { z-index: 0; border-radius: 12px; background: var(--solid); box-shadow: none; }
-.ltop10.has-ind li.on { background: none; }
-.ltop10 li.on, .ltop10.has-ind li.on a, .ltop10.has-ind li.on .r { color: var(--on-solid); }
-.ltop10 li:not(.on):hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); }
 
 /* ---------- Tables: no frame inside the card ---------- */
 .stable > * { border: 0 !important; border-radius: 0 !important; }
@@ -291,7 +284,7 @@ a.lu-p:hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); }
 /* The status under the score: a dark see-through chip, so it reads on every club colour */
 .mpanel .mscore .st.live, .mpanel .mscore .st.moment { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(0, 0, 0, .34); color: #fff; white-space: nowrap; max-width: none; width: max-content; justify-self: center; }
 .mpanel .mscore .st.live .live-dot { margin: 0; background: #ff6b7d; }
-.mpanel .mscore .st.m-goal { background: var(--brand); color: var(--brand-ink); }
+.mpanel .mscore .st.m-goal { background: #fff; color: #0a0a0a; }
 .mpanel .mscore .st.m-penalty { background: #e3b75a; color: #0a0a0a; }
 
 /* Where a game is shown */
@@ -336,9 +329,23 @@ a.tv:hover { color: var(--text); text-decoration: none; }
   .gr-t .tb, .gr-t .tb img { width: 28px; height: 28px; }
   .gr-t b { font-size: 15px; }
   .gr-end { gap: 0; }
-  .lsec-grid { grid-template-columns: minmax(0, 1fr); }
-  .lfeat { grid-template-columns: minmax(0, 1fr) 132px; align-items: end; padding: 16px 16px 0; }
-  .lfeat-info { padding-bottom: 16px; }
-  .lfeat .portrait { width: 132px; }
-  .bottom-nav a.on .ic, .bottom-nav a.bn-hover .ic { color: var(--brand) !important; }
+  .bottom-nav a.on .ic, .bottom-nav a.bn-hover .ic { color: var(--mark) !important; }
+}
+
+/* ---------- Half a rink (HalfRink.tsx): flat, drawn from the colour of the text on the surface it lies on ---------- */
+.hrink { display: block; width: 100%; height: auto; overflow: visible; }
+.hr-ice { fill: color-mix(in srgb, currentColor 7%, transparent); }
+.hr-line { fill: none; stroke: color-mix(in srgb, currentColor 20%, transparent); stroke-width: 2; }
+.hr-dot { fill: color-mix(in srgb, currentColor 26%, transparent); }
+.hr-crease { fill: color-mix(in srgb, currentColor 16%, transparent); }
+.hr-net { fill: none; stroke: currentColor; stroke-width: 2.4; }
+
+/* The language button beside the theme (computers) */
+.lang-btn { font: 600 13.5px/1 var(--display) !important; letter-spacing: 0; }
+.lang-btn:hover { color: var(--text); }
+
+/* English words that are longer than the Swedish ones they stand in for */
+@media (max-width: 700px) {
+  :lang(en) .bottom-nav a { font-size: 11.5px; letter-spacing: -.02em; }
+  :lang(en) .grow .gr-day { font-size: 12px; letter-spacing: -.02em; }
 }

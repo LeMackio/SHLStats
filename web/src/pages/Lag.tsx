@@ -1,9 +1,11 @@
+import { pick } from '@/i18n'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { GameRow } from '@/components/site/Games'
 import { Board, RouteTabs, Seg, type TabDef } from '@/components/site/Layout'
+import { Form } from '@/components/site/Form'
 import { Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
-import { ClipCard, FavButton, FormChips, LeaderList, LineupGrid, RefHero, TeamNewsCards } from '@/components/site/Pieces'
+import { ClipCard, FavButton, LeaderList, LineupGrid, RefHero, TeamNewsCards } from '@/components/site/Pieces'
 import { SortableTable, type Col } from '@/components/site/SortableTable'
 import { Avatar, PlayerLink, TeamBadge } from '@/components/site/TeamBadge'
 import { useData } from '@/data/context'
@@ -64,7 +66,7 @@ export function LagPage({ code, tab: want }: { code: string; tab: string }) {
         // tab the header shows the club's titles instead of this season.
         big={hh ? hh.big : [['Placering', ordinal(rank)], ['Poäng', r.pts], ['Matcher', r.gp]]}
         facts={hh ? hh.facts : [
-          ['Form', <FormChips key="form" code={code} />],
+          ['Form', <Form key="form" code={code} />],
           ...(arenas.length ? [[arenas.length > 1 ? 'Arenor' : 'Arena', arenas.join(', ')] as [string, string]] : []),
         ]}
         tabs={<RouteTabs base={`/lag/${code}`} tabs={tabs} active={tab} />} />
@@ -276,7 +278,7 @@ function HomeAway({ S }: { S: SeasonLog }) {
     <Panel title="Hemma och borta">
       <div className="tscroll">
         <table className="t">
-          <thead><tr><th className="l"></th><th>SM</th><th className="ph-x">V</th><th className="ph-x">ÖV</th><th className="ph-x">ÖF</th><th className="ph-x">F</th><th>Mål</th><th>P</th><th className="ph-x">P/M</th><th title="Powerplay">PP%</th><th title="Boxplay">BP%</th></tr></thead>
+          <thead><tr><th className="l"></th><th>SM</th><th className="ph-x">V</th><th className="ph-x">ÖV</th><th className="ph-x">ÖF</th><th className="ph-x">{pick('F', 'L')}</th><th>Mål</th><th>P</th><th className="ph-x">P/M</th><th title="Powerplay">PP%</th><th title="Boxplay">BP%</th></tr></thead>
           <tbody>{splitRow('Hemma', S.home)}{splitRow('Borta', S.away)}{splitRow('Totalt', S.all)}</tbody>
         </table>
       </div>
@@ -434,7 +436,7 @@ function History({ H, names }: { H?: ClubHistory; names: Record<string, string> 
       <Panel title="Alla säsonger i SHL" className="wide">
         <div className="tscroll">
           <table className="t">
-            <thead><tr><th className="l">Säsong</th><th>Serie</th><th className="l">Slutspel</th><th className="ph-x">SM</th><th className="ph-x">V</th><th className="ph-x">ÖV</th><th className="ph-x">ÖF</th><th className="ph-x">F</th><th className="ph-x">Mål</th><th>P</th><th className="l ph-x">Poängbäst</th></tr></thead>
+            <thead><tr><th className="l">Säsong</th><th>Serie</th><th className="l">Slutspel</th><th className="ph-x">SM</th><th className="ph-x">V</th><th className="ph-x">ÖV</th><th className="ph-x">ÖF</th><th className="ph-x">{pick('F', 'L')}</th><th className="ph-x">Mål</th><th>P</th><th className="l ph-x">Poängbäst</th></tr></thead>
             <tbody>
               {H.seasons.slice(0, nSeasons).map((s) => (
                 <tr key={s[0]}>

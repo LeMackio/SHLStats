@@ -1,0 +1,24 @@
+/* Rows with a bar: who, how much, the number. The bar's place is a grid column, so the rows follow the card's width */
+.list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; container-type: inline-size; }
+.row { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr) 62px; align-items: center; gap: 14px; min-height: 44px; padding: 4px 12px 4px 6px; border-radius: 14px; background: var(--tile); color: var(--text); text-decoration: none !important; }
+a.row:hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); }
+.who { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; min-width: 0; }
+.who > :global(.av) { width: 34px; height: 34px; }
+.who > :global(.tb) { width: 28px; height: 28px; margin: 0 3px; }
+.who > span:last-child { display: grid; min-width: 0; line-height: 1.2; }
+.who b { overflow: hidden; font: 600 15px/1.25 var(--display); letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+.who small { color: var(--muted); font-size: 12.5px; }
+.track { position: relative; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--text) 9%, transparent); }
+.track i { position: absolute; top: 0; bottom: 0; left: var(--from); width: var(--len); border-radius: 5px; background: color-mix(in srgb, var(--text) 72%, transparent); transform-origin: var(--origin, left); animation: grow .5s var(--ease-out, ease-out) backwards; animation-delay: calc(var(--n, 0) * 22ms); }
+.track.neg i { background: color-mix(in srgb, var(--text) 26%, transparent); }
+.fav .track i { background: var(--accent); }
+.zero { position: absolute; top: -5px; bottom: -5px; left: var(--at); width: 2px; margin-left: -1px; border-radius: 1px; background: var(--panel); }
+.val { font: 600 17px/1 var(--display); letter-spacing: -.02em; text-align: right; }
+.plain { grid-template-columns: minmax(0, 120px) minmax(0, 1fr) 44px; min-height: 38px; padding-left: 14px; }
+@container (max-width: 460px) {
+  .row { grid-template-columns: minmax(0, 1fr) 27cqi 48px; gap: 10px; }
+  .row.plain { grid-template-columns: 84px minmax(0, 1fr) 34px; }
+  .who b { font-size: 14.5px; }
+}
+@keyframes grow { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .track i { animation: none; } }

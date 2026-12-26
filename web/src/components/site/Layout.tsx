@@ -24,7 +24,7 @@ export function Board({ className = '', children }: { className?: string; childr
   useLayoutEffect(() => {
     const box = ref.current
     if (!box) return
-    const span = (el: Element) => { (el as HTMLElement).style.gridRowEnd = `span ${Math.max(1, Math.ceil((el.getBoundingClientRect().height + GAP) / ROW))}` }
+    const span = (el: Element) => { (el as HTMLElement).style.gridRowEnd = `span ${Math.max(1, Math.ceil(((el as HTMLElement).offsetHeight + GAP) / ROW))}` }
     const kids = [...box.children] as HTMLElement[]
     const pin = () => {
       const sig = `${kids.length}|${box.clientWidth}|${kids.map((el) => el.classList.contains('wide') ? 'w' : '').join('')}`
@@ -33,8 +33,8 @@ export function Board({ className = '', children }: { className?: string; childr
       kids.forEach(span)
       const cols = getComputedStyle(box).gridTemplateColumns.split(' ').filter(Boolean).length
       if (cols > 1) {
-        const left = box.getBoundingClientRect().left, colW = (box.clientWidth + GAP) / cols
-        for (const el of kids) if (!el.classList.contains('wide')) el.style.gridColumnStart = String(Math.min(cols, Math.floor((el.getBoundingClientRect().left - left + 2) / colW) + 1))
+        const left = box.offsetLeft, colW = (box.clientWidth + GAP) / cols
+        for (const el of kids) if (!el.classList.contains('wide')) el.style.gridColumnStart = String(Math.min(cols, Math.floor((el.offsetLeft - left + 2) / colW) + 1))
       }
       pinned.current = sig
     }

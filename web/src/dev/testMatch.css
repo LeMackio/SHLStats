@@ -9,16 +9,14 @@
 .tm button:active { opacity: .7; }
 .tm button:disabled { opacity: .4; cursor: default; }
 .tm fieldset:disabled button { opacity: .4; }
-.tm .tm-goal { background: var(--brand); color: #0a0a0a; font-weight: 600; }
+.tm .tm-goal { background: var(--brand); color: var(--brand-ink); font-weight: 600; }
 .tm .tm-main, .tm button[aria-pressed="true"], .tm .tm-tab { background: var(--solid); color: var(--on-solid); }
 .tm .tm-tab { display: none; }
-.tm-colours { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.tm .tm-colours button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--text); }
 
 /* Room for the buttons beside the page; the rail keeps its place next to the content */
 @media (min-width: 1100px) {
   body { padding-right: 228px; }
-  .rail { left: max(20px, calc((100vw - 228px - 1440px) / 2 + 20px)) !important; }
+  .rail { left: max(20px, calc((100vw - 228px - var(--page)) / 2 + 20px)) !important; }
 }
 /* Small screens: a tab at the edge opens them over the page */
 @media (max-width: 1099px) {

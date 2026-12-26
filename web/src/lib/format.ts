@@ -1,22 +1,23 @@
-// Number, date and name formatting, the same as the original site (Swedish conventions)
+// Number, date and name formatting in the site's language
+import { isEn, pick, t } from '@/i18n'
 
-export const dec = (x: number | null | undefined, n = 1) => (x == null || !isFinite(x)) ? '–' : x.toFixed(n).replace('.', ',')
-export const pctTxt = (p: number | null | undefined, n = 0) => (p == null || !isFinite(p)) ? '–' : dec(p * 100, n) + ' %'
+export const dec = (x: number | null | undefined, n = 1) => (x == null || !isFinite(x)) ? '–' : isEn() ? x.toFixed(n) : x.toFixed(n).replace('.', ',')
+export const pctTxt = (p: number | null | undefined, n = 0) => (p == null || !isFinite(p)) ? '–' : dec(p * 100, n) + pick(' %', '%')
 export const oddsTxt = (p: number | null | undefined) =>
-  p == null ? '–' : p >= 0.995 ? '>99 %' : p <= 0 ? '–' : p < 0.005 ? '<1 %' : Math.round(p * 100) + ' %'
-export const signed = (v: number) => v > 0 ? '+' + v : String(v)
+  p == null || p <= 0 ? '–' : (p >= 0.995 ? '>99' : p < 0.005 ? '<1' : Math.round(p * 100)) + pick(' %', '%')
+// With its sign; d = decimals (a whole number is shown as it is)
+export const signed = (v: number, d?: number) => (v > 0 ? '+' : '') + (d == null ? v : dec(v, d))
 export const mmss = (s: number | null | undefined) => s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '–'
 
 export const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec']
 export const DAYS = ['sön', 'mån', 'tis', 'ons', 'tor', 'fre', 'lör']
-export const DAYS_LONG = ['Söndag', 'Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lördag']
 
 export const dateParts = (s: string) => {
   const [y, m, d] = s.slice(0, 10).split('-').map(Number)
   return { y, m, d, wd: new Date(y, m - 1, d).getDay() }
 }
-export const fmtDay = (s: string) => { const p = dateParts(s); return `${DAYS[p.wd]} ${p.d} ${MONTHS[p.m - 1]}` }
-export const fmtDate = (s: string) => { const p = dateParts(s); return `${p.d} ${MONTHS[p.m - 1]} ${p.y}` }
+export const fmtDay = (s: string) => { const p = dateParts(s); return `${t(DAYS[p.wd])} ${p.d} ${t(MONTHS[p.m - 1])}` }
+export const fmtDate = (s: string) => { const p = dateParts(s); return `${p.d} ${t(MONTHS[p.m - 1])} ${p.y}` }
 export const fmtTime = (s: string) => s.slice(11, 16)
 export const todayStr = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Stockholm' })
 

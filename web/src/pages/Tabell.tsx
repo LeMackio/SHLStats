@@ -1,4 +1,7 @@
-import { FinalPlacing, PointsRange, SpecialTeams, TeamScatter } from '@/components/charts/TeamCharts'
+import { pick } from '@/i18n'
+import { SpecialTeams } from '@/components/charts/SpecialTeams'
+import { FinalPlacing, PointsRange } from '@/components/charts/TeamCharts'
+import { TeamScatter } from '@/components/charts/TeamScatter'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { Board, PageHead, PageSwitch } from '@/components/site/Layout'
 import { Panel } from '@/components/site/Panel'
@@ -61,7 +64,7 @@ function TableTab() {
   const d2 = (v: number) => dec(v, 2), d1 = (v: number) => dec(v, 1), pc = (v: number) => dec(v * 100, 1)
   const cols: Col<TeamRow>[] = [
     ...teamCols<TeamRow>(narrow),
-    { k: 'gp', label: 'SM' }, { k: 'w', label: 'V' }, { k: 'otw', label: 'ÖV' }, { k: 'otl', label: 'ÖF' }, { k: 'l', label: 'F', asc: true },
+    { k: 'gp', label: 'SM' }, { k: 'w', label: 'V' }, { k: 'otw', label: 'ÖV' }, { k: 'otl', label: 'ÖF' }, { k: 'l', label: pick('F', 'L'), asc: true },
     { k: 'gf', label: 'GM', title: 'Gjorda mål' }, { k: 'ga', label: 'IM', title: 'Insläppta mål', asc: true }, { k: 'diff', label: '+/-', f: signed },
     { k: 'pts', label: 'P' }, { k: 'ppm', label: 'P/M', f: d2 }, { k: 'gfpg', label: 'GM/M', f: d2 },
     { k: 'gapg', label: 'IM/M', asc: true, f: d2 }, { k: 'sog', label: 'Skott/M', f: d1 }, { k: 'sa', label: 'Skott mot/M', asc: true, f: d1 },
@@ -87,12 +90,14 @@ function TableTab() {
             <SortableTable key="table" cols={cols} rows={rows} sortKey="rank" desc={false} fav={fav} minWidth={1040} />
             <Legend />
           </Panel>}
-      <Panel title="Anfall mot försvar">
-        <div className="chart"><TeamScatter rows={rows.map((r) => ({ code: r.code, name: r.name, x: r.gfpg, y: r.gapg }))} /></div>
+      <div className="wide ov-row r-two">
+      <Panel title="Anfall mot försvar" className="fillbody">
+        <TeamScatter rows={rows.map((r) => ({ code: r.code, name: r.name, x: r.gfpg, y: r.gapg }))} what={['gjorda per match', 'insläppta per match']} />
       </Panel>
       <Panel title="Specialteam">
-        <div className="chart"><SpecialTeams rows={rows} /></div>
+        <SpecialTeams rows={rows} />
       </Panel>
+      </div>
     </Board>
   )
 }
@@ -132,10 +137,10 @@ function OddsTab() {
         </details>
       </Panel>
       <Panel title="Poängprognos">
-        <div className="chart"><PointsRange rows={rows} /></div>
+        <PointsRange rows={rows} />
       </Panel>
       <Panel title="Slutplacering">
-        <div className="chart"><FinalPlacing rows={rows} /></div>
+        <FinalPlacing rows={rows} />
       </Panel>
     </Board>
   )

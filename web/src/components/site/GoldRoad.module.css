@@ -1,12 +1,12 @@
 /* Each stage sits a step further in than the one above; the last one, the gold, is in the accent colour */
-.road { display: grid; gap: 14px; align-content: start; }
+.road { display: grid; height: 100%; grid-template-rows: auto 1fr; gap: 14px; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .team { display: flex; min-width: 0; align-items: center; gap: 10px; color: var(--text); text-decoration: none !important; }
 .team b { overflow: hidden; font: 600 17px var(--display); letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
-.steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.steps { display: grid; grid-auto-rows: 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .steps li { display: flex; align-items: center; justify-content: space-between; min-height: 66px; margin: 0 calc(var(--in) * 5.5%); padding: 9px 12px 9px 16px; border-radius: 14px; background: var(--tile); }
 .steps li:nth-child(2) { background: color-mix(in srgb, var(--text) 13%, var(--tile)); }
-.steps li:nth-child(3) { background: var(--solid); color: var(--on-solid); }
+.steps li:nth-child(3) { background: color-mix(in srgb, var(--text) 28%, var(--tile)); }
 .steps li:nth-child(4) { background: var(--brand); color: var(--brand-ink); }
 .steps span { display: grid; gap: 1px; }
 .steps small { font-size: 13px; }

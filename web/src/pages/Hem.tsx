@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { HBars } from '@/components/charts/Basic'
+import { useEffect, useState, type ReactNode } from 'react'
 import { GameCard, GameRow } from '@/components/site/Games'
 import { Calendar } from '@/components/site/Calendar'
 import { GoldRoad } from '@/components/site/GoldRoad'
 import { Icon } from '@/components/site/Icon'
 import { PageHead, Seg } from '@/components/site/Layout'
+import { PlayoffLine } from '@/components/site/PlayoffLine'
 import { ResultRow } from '@/components/site/ResultRow'
 import { ArrowLink, Empty, Panel, Skeleton } from '@/components/site/Panel'
 import { ClipCard, LeaderList, NewsBox, TeamNewsCards } from '@/components/site/Pieces'
@@ -15,9 +15,7 @@ import { useData } from '@/data/context'
 import { detailsFor } from '@/data/games'
 import { teamsFile, useFile } from '@/data/loaders'
 import { dec, fmtDay, sum, todayStr } from '@/lib/format'
-import { liveTable } from '@/lib/liveTable'
 import { goalieMinGp, gsaa, shortName } from '@/lib/stats'
-import { lum, tColor } from '@/lib/teams'
 import { isFinal, isLive, type Game, type GameDetails, type Goalie, type Skater } from '@/lib/types'
 import { useNarrow } from '@/lib/useNarrow'
 
@@ -28,7 +26,7 @@ export function HemPage() {
 // Computers: the month, one team's way to the gold and your team on top, then the latest results beside the news, the table
 // and top lists, the coming games beside the play-off race, and the highlights
 function Overview() {
-  const { core, games, codes, cur, tName, fav } = useData()
+  const { core, games, cur, tName, fav } = useData()
   const today = todayStr()
   const upcoming = games.filter((g) => !isFinal(g)), finals = games.filter(isFinal)
   // The five latest results, your team's latest first if it is among them
@@ -43,7 +41,6 @@ function Overview() {
     else break
   }
   const season = core.seasons[cur], gmin = goalieMinGp(season.goalies)
-  const race = codes.map((c) => ({ label: tName(c), code: c, v: core.sim[c].top10 })).sort((a, b) => b.v - a.v)
   const hls = (core.highlights || []).slice(0, 6)
 
   // Key figures by the title: the leader, the top scorer and the goals per game
@@ -112,7 +109,7 @@ function Overview() {
           )) : <Empty>Inga fler matcher i grundserien.</Empty>}
         </Panel>
         <Panel title="Slutspelsstrecket" more={{ href: '#/tabell/odds', label: 'Alla odds' }}>
-          <div className="chart"><HBars items={race} max={1} labelW={140} rowH={52} logos color={(it) => (it.v >= 0.5 ? 'var(--accent)' : 'var(--solid)')} /></div>
+          <PlayoffLine />
         </Panel>
       </div>
       {hls.length > 0 && (
@@ -158,15 +155,11 @@ const Sec = ({ title, sub, more }: { title: ReactNode; sub?: ReactNode; more?: {
 function PhoneHome() {
   const { core, games, cur, fav } = useData()
   const f = fav && core.sim[fav] ? fav : null
-  const isFav = (g: Game) => !!f && (g.home === f || g.away === f)
-  const next = f ? games.find((x) => isLive(x) && isFav(x)) ?? games.find((x) => !isFinal(x) && isFav(x)) : undefined
-  const last = f ? [...games].reverse().find((x) => isFinal(x) && isFav(x)) : undefined
-  const recent = f ? games.filter((x) => isFinal(x) && isFav(x)).slice(-3) : []
   // No team: the day Matcher opens on (today, or the next game day)
   const days = [...new Set(games.map((g) => g.start.slice(0, 10)))].sort(), t = todayStr()
   const gday = days.includes(t) ? t : days.find((d) => d > t) || days[days.length - 1]
   const dayGames = f ? [] : games.filter((g) => g.start.startsWith(gday)).sort((a, b) => a.start.localeCompare(b.start))
-  const want = (f ? [next, last, ...recent] : dayGames).filter(Boolean) as Game[]
+  const want = dayGames
 
   const [det, setDet] = useState<Record<string, GameDetails | null> | null>(null)
   const sig = want.map((g) => `${g.id}|${g.hs}|${g.as}|${g.state}`).join(';')
@@ -181,69 +174,19 @@ function PhoneHome() {
   return (
     <>
       <section className="panel mnews"><NewsBox /></section>
-      {f ? <FavHome f={f} next={next} last={last} det={det} news={TD.state === 'ready' ? TD.data.news[f] || [] : []} />
+      {f ? <FavHome f={f} news={TD.state === 'ready' ? TD.data.news[f] || [] : []} />
         : <LeagueHome gday={gday} games={dayGames} det={det} />}
     </>
   )
 }
 
-function FavHome({ f, next, last, det, news }: { f: string; next?: Game; last?: Game; det: Record<string, GameDetails | null>; news: import('@/lib/types').TeamNews[] }) {
+function FavHome({ f, news }: { f: string; news: import('@/lib/types').TeamNews[] }) {
   const { tName } = useData()
   return (
     <>
-      <FavTeamCard f={f} next={next} last={last} det={det} />
+      <section className="panel myteam-card"><TeamNow f={f} /></section>
       {news.length > 0 && <><Sec title={`Nyheter om ${tName(f)}`} /><div className="tnews-row"><TeamNewsCards code={f} news={news} /></div></>}
     </>
-  )
-}
-
-// The followed team on phones: one card. On top the club-colour bar: logo, name, table place, points and the form (the
-// last five results as squares, oldest first, each opening its game); the rest of the bar opens the team page. Then,
-// in the match card's style, the next (or live) game and the latest result as match cards without their own surface,
-// and the team's top five in points as rows built like a match card's team rows.
-function FavTeamCard({ f, next, last, det }: { f: string; next?: Game; last?: Game; det: Record<string, GameDetails | null> }) {
-  const { core, cur, games, tName, teams } = useData()
-  const table = useMemo(() => liveTable(core, games), [core, games])
-  const me = table.find((r) => r.code === f)
-  const form = games.filter((g) => isFinal(g) && (g.home === f || g.away === f)).slice(-5).map((g) => {
-    const home = g.home === f, us = (home ? g.hs : g.as) ?? 0, them = (home ? g.as : g.hs) ?? 0
-    return { g, us, them, won: us > them }
-  })
-  const top = core.seasons[cur].skaters.filter((p) => p.team === f).sort((a, b) => b.pts - a.pts || b.g - a.g).slice(0, 5)
-  const tc = tColor(f)
-  return (
-    <section className="panel m-card mts team-card" style={{ '--tc': tc, '--tt': lum(tc) > 0.5 ? '#10151c' : '#ffffff' } as React.CSSProperties}>
-      <div className="mts-hero">
-        {teams[f]?.logo && <img className="mts-logo" src={teams[f].logo} alt="" />}
-        {/* The name's link covers the whole bar; the form squares sit above it as their own links */}
-        <a className="mts-name tc-cover" href={`#/lag/${f}`} style={{ '--n': tName(f).length } as React.CSSProperties}>{tName(f)}</a>
-        {me && <span className="mts-pos"><span className="mts-rank">{me.rank}</span>{me.pts} poäng</span>}
-        {form.length > 0 && (
-          <div className="tc-sqs">
-            {form.map((x) => (
-              <a key={x.g.id} href={`#/match/${x.g.id}`} className={`tc-sq ${x.won ? 'w' : 'l'}`} title={`${x.us}–${x.them}${x.g.ot || x.g.so ? ' efter övertid' : ''}`}>{x.won ? 'V' : 'F'}</a>
-            ))}
-          </div>
-        )}
-      </div>
-      <div className="tc-body">
-        {next && <GameCard g={next} d={det[next.id]} bare />}
-        {last && <GameCard g={last} d={det[last.id]} bare />}
-        {top.length > 0 && (
-          <ol className="tc-top">
-            {top.map((p) => (
-              <li key={p.id}>
-                <a className="tc-p" href={`#/spelare/${encodeURIComponent(p.id)}`}>
-                  <Avatar id={p.id} name={p.name} team={f} eager />
-                  <span className="tc-who"><span className="tc-nm"><b>{p.name}</b></span><small>{p.g} mål · {p.a} assist</small></span>
-                  <span className="tc-pts num">{p.pts}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        )}
-      </div>
-    </section>
   )
 }
 

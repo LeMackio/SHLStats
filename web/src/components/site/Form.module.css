@@ -1,0 +1,11 @@
+/* A team's last games: the opponent and the score, a filled mark under a win and an empty one under a loss. The marks take the
+   text's own colour, so the row stays calm on a card as on a club's colour */
+.row { display: flex; gap: 6px; min-width: 0; }
+.g { display: grid; flex: 0 1 58px; justify-items: center; gap: 5px; min-width: 40px; padding: 8px 4px 7px; border-radius: 12px; background: var(--form-bg, var(--tile)); color: inherit; text-decoration: none !important; }
+.g:hover { background: var(--form-hover, color-mix(in srgb, var(--text) 10%, var(--tile))); }
+.g :global(.tb) { width: 22px; height: 22px; }
+.g b { font: 600 13px/1 var(--display); letter-spacing: -.02em; white-space: nowrap; }
+.g i { width: 16px; height: 3px; border-radius: 2px; background: currentColor; opacity: .22; }
+.win i { opacity: 1; }
+.g:not(.win) b { opacity: .62; }
+@media (max-width: 380px) { .row { gap: 4px; } }

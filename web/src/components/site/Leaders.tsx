@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useData } from '@/data/context'
 import { POS_SHORT } from '@/lib/format'
-import { readable, teamHue, vivid } from '@/lib/teams'
-import { useTheme } from '@/lib/theme'
+import { teamHue, vivid } from '@/lib/teams'
 import { CountUp } from './CountUp'
 import { Seg } from './Layout'
+import styles from './Leaders.module.css'
 import { Empty } from './Panel'
 import { Portrait } from './Portrait'
 import { SlideIndicator } from './SlideIndicator'
@@ -21,11 +21,10 @@ export interface LeaderSectionDef {
   rowsFor?: (stat: LeaderStat) => LeaderRow[] // some stats only rank part of the rows (Nexus)
 }
 
-// A leader section: tabs for each stat, the leader with a full headshot, and the top 10 beside them.
+// A leader section: tabs for each stat, the leader with a full headshot, and the top 10 below.
 // Hovering (or tapping) a row in the top 10 shows that player in the big card.
 export function LeaderSection({ sec, hidden = false }: { sec: LeaderSectionDef; hidden?: boolean }) {
   const { headshots } = useData()
-  useTheme() // team colours are picked for contrast with the current theme
   const [statKey, setStatKey] = useState(sec.stats[0].k)
   const [on, setOn] = useState(0)
   const stat = sec.stats.find((s) => s.k === statKey)!
@@ -49,15 +48,15 @@ export function LeaderSection({ sec, hidden = false }: { sec: LeaderSectionDef; 
       <Seg className="lsec-tabs" id={`lt-${sec.id}`} label={`${sec.title}: statistik`} value={statKey} onChange={(k) => { setStatKey(k); setOn(0) }} options={sec.stats.map((s) => [s.k, s.label])} />
       <div className="p-body" id={`lb-${sec.id}`}>
         {!top.length ? <Empty>Ingen statistik ännu.</Empty> : (
-          <div className="lsec-grid">
-            <div className="lfeat-slot"><Feature p={sel} label={stat.label} value={shown[on] ?? shown[0]} /></div>
-            <ol className="ltop10 has-ind" style={{ '--pill-c': readable(teamHue(sel.team)) } as React.CSSProperties}>
-              <SlideIndicator kind="pill" active=".on" groupKey={`ltop10-${sec.id}`} dep={`${on}|${statKey}|${hidden}`} />
+          <div className={styles.wrap}>
+            <Feature p={sel} value={shown[on] ?? shown[0]} />
+            <ol className={styles.list} style={{ '--rows': Math.ceil(top.length / 2) } as CSSProperties}>
+              <SlideIndicator kind="pill" active="[data-on]" groupKey={`ltop10-${sec.id}`} dep={`${on}|${statKey}|${hidden}`} />
               {top.map((p, i) => (
-                <li key={p.id} className={i === on ? 'on' : undefined} style={{ '--rc': readable(teamHue(p.team)) } as React.CSSProperties}
+                <li key={p.id} className={i === on ? styles.on : undefined} data-on={i === on || undefined}
                   onMouseOver={() => setOn(i)} onFocus={() => setOn(i)}
                   onClick={(e) => { if (!(e.target as Element).closest('a')) setOn(i) }}>
-                  <span className="r num">{tied(i) ? 'T' : ''}{rankOf(i)}.</span>
+                  <span className={`${styles.r} num`}>{tied(i) ? 'T' : ''}{rankOf(i)}</span>
                   <TeamBadge code={p.team} /><PlayerLink id={p.id} name={p.name} /><b className="num">{shown[i]}</b>
                 </li>
               ))}
@@ -69,18 +68,18 @@ export function LeaderSection({ sec, hidden = false }: { sec: LeaderSectionDef; 
   )
 }
 
-// The big card on the left of a leader section
-function Feature({ p, label, value }: { p: LeaderRow; label: string; value: string }) {
-  const [first, ...rest] = String(p.name).split(' ')
+// The chosen player: who, the number, and the photo standing on the banner's edge
+function Feature({ p, value }: { p: LeaderRow; value: string }) {
   return (
-    <div className="lfeat" style={{ '--tc': vivid(teamHue(p.team)) } as React.CSSProperties}>
-      <Portrait id={p.id} name={p.name} team={p.team} size="feat" />
-      <div className="lfeat-info">
-        <a className="lfeat-name" href={`#/spelare/${encodeURIComponent(p.id)}`}>{first}<br />{rest.join(' ')}</a>
-        <div className="lfeat-meta"><TeamBadge code={p.team} /><span>{p.team} · #{p.num ?? '–'} · {POS_SHORT[p.pos] || 'F'}</span></div>
-        <div className="lfeat-lbl">{label}</div>
-        <div className="lfeat-val num"><CountUp text={value} dur={450} /></div>
+    <div className={styles.feat} style={{ '--tc': vivid(teamHue(p.team)) } as CSSProperties}>
+      <div className={styles.info}>
+        <div className={styles.who}>
+          <a className={styles.name} href={`#/spelare/${encodeURIComponent(p.id)}`}>{p.name}</a>
+          <span className={styles.meta}><TeamBadge code={p.team} />{p.team} · #{p.num ?? '–'} · {POS_SHORT[p.pos] || 'F'}</span>
+        </div>
+        <span className={`${styles.value} num`}><CountUp text={value} dur={450} /></span>
       </div>
+      <div className={styles.photo}><Portrait id={p.id} name={p.name} team={p.team} size="feat" /></div>
     </div>
   )
 }

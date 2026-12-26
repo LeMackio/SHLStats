@@ -9,11 +9,11 @@ import { useTeamSide } from '@/lib/pageState'
 import { useData } from '@/data/context'
 import { dec, mmss, POS_SHORT, signed } from '@/lib/format'
 import { safeEmbed } from '@/lib/game'
-import { OFFENCE, recapFacts, recapText, threeStars, winSeries } from '@/lib/match'
+import { OFFENCE, recapFacts, recapText, threeStars } from '@/lib/match'
 import { shortName, strengthTag } from '@/lib/stats'
 import { pairColors } from '@/lib/teams'
 import type { BoxRow, GameDetails, Lineup, LineupPlayer } from '@/lib/types'
-import { useChartWidth, useNarrow } from '@/lib/useNarrow'
+import { useNarrow } from '@/lib/useNarrow'
 
 const PLAY = <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
 const cssVars = (v: Record<string, string>) => v as React.CSSProperties
@@ -92,101 +92,6 @@ export function TeamCompare({ d }: { d: GameDetails }) {
       {row('Utvisningsminuter', 'PIM')}
       {has('Saves') && row('Räddningar', 'Saves')}
     </Cmp>
-  )
-}
-
-// Game flow: shots on goal minute by minute (home up, away down) with the goals marked
-export function Momentum({ d }: { d: GameDetails }) {
-  const { tName } = useData()
-  const W = useChartWidth(640)
-  const [hc, ac] = pairColors(d.home, d.away)
-  const minOf = (x: { p: number; t?: string }) => { const [m, s] = String(x.t || '0:0').split(':').map(Number); return (x.p - 1) * 20 + (m || 0) + (s || 0) / 60 }
-  const goals = d.goals.filter((g) => g.p < 5)
-  const evs = [...(d.shots || []).map((s) => ({ ...s, w: 1 })), ...goals.map((g) => ({ ...g, w: 1.6 }))].filter((e) => e.p < 5)
-  const L = d.live
-  const now = L && L.p ? Math.min(65, (Math.min(L.p, 4) - 1) * 20 + (Number(String(L.t || '0').split(':')[0]) || 0)) : null
-  const n = Math.max(60, Math.ceil(Math.max(0, ...evs.map(minOf))) + (goals.some((g) => g.p === 4) ? 1 : 0), now ?? 0)
-  const raw = { home: new Array(n).fill(0), away: new Array(n).fill(0) }
-  for (const e of evs) { const m = Math.min(n - 1, Math.floor(minOf(e))); if (raw[e.team]) raw[e.team][m] += e.w }
-  // A soft running average, so the bars show pressure over a few minutes rather than single shots
-  const kern = [0.25, 0.6, 1, 0.6, 0.25]
-  const smooth = (a: number[]) => a.map((_, i) => { let s = 0, w = 0; kern.forEach((f, k) => { const j = i + k - 2; if (j >= 0 && j < a.length) { s += a[j] * f; w += f } }); return s / w })
-  const H = smooth(raw.home), A = smooth(raw.away), mx = Math.max(0.4, ...H, ...A)
-  const Ht = 168, mid = Ht / 2, pad = 10, bw = (W - pad * 2) / n, sc = (mid - 20) / mx
-  const bars: ReactNode[] = []
-  for (let i = 0; i < n; i++) {
-    if (now != null && i > now) break
-    const x = pad + i * bw + 0.6, w = Math.max(1, bw - 1.2)
-    if (H[i] > 0.02) bars.push(<rect key={`h${i}`} x={x} y={mid - H[i] * sc - 1} width={w} height={H[i] * sc} rx="1.5" style={{ fill: hc }} />)
-    if (A[i] > 0.02) bars.push(<rect key={`a${i}`} x={x} y={mid + 1} width={w} height={A[i] * sc} rx="1.5" style={{ fill: ac }} />)
-  }
-  return (
-    <>
-      <div className="chart">
-        <svg viewBox={`0 0 ${W} ${Ht + 18}`} role="img" aria-label="Matchbild: skott på mål minut för minut">
-          {[20, 40, 60].filter((p) => p < n).map((p) => <line key={p} x1={pad + p * bw} x2={pad + p * bw} y1="4" y2={Ht - 4} style={{ stroke: 'var(--line)' }} strokeDasharray="3 4" />)}
-          <line x1={pad} x2={W - pad} y1={mid} y2={mid} style={{ stroke: 'var(--line)' }} />
-          {bars}
-          {goals.map((g, i) => (
-            <circle key={`g${i}`} cx={pad + minOf(g) * bw} cy={g.team === 'home' ? 10 : Ht - 10} r="6.5" style={{ fill: g.team === 'home' ? hc : ac, stroke: 'var(--text)' }} strokeWidth="1.6">
-              <title>{`${g.scorer?.name || 'Mål'} ${g.score[0]}–${g.score[1]} (${g.t})`}</title>
-            </circle>
-          ))}
-          {now != null && <line x1={pad + now * bw} x2={pad + now * bw} y1="2" y2={Ht - 2} style={{ stroke: 'var(--bad)' }} strokeWidth="2" />}
-          {['P1', 'P2', 'P3', 'ÖT'].map((lab, k) => k * 20 < n
-            ? <text key={lab} x={pad + (k * 20 + Math.min(20, n - k * 20) / 2) * bw} y={Ht + 14} textAnchor="middle" fontSize="11.5" style={{ fill: 'var(--faint)' }}>{lab}</text> : null)}
-        </svg>
-      </div>
-      <div className="legend">
-        <span><i style={{ background: hc }} />{tName(d.home)}</span><span><i style={{ background: ac }} />{tName(d.away)}</span>
-        <span><i style={{ background: 'var(--text)', borderRadius: '50%' }} />Mål</span>
-      </div>
-    </>
-  )
-}
-
-// Win probability through the game, home above the middle line and away below
-export function WinChart({ d }: { d: GameDetails }) {
-  const { core, tName } = useData()
-  const W = useChartWidth(640)
-  const { pts, end, now } = winSeries(d, core.model), [hc, ac] = pairColors(d.home, d.away)
-  const span = Math.max(3600, end), H = 190, top = 10, bot = 22, pl = 8, pr = 8, ih = H - top - bot
-  const X = (t: number) => pl + t / span * (W - pl - pr), Y = (p: number) => top + (1 - p) * ih, mid = Y(0.5)
-  const line = pts.map((q, i) => `${i ? 'L' : 'M'}${X(q.t).toFixed(1)},${Y(q.p).toFixed(1)}`).join('')
-  const area = `${line}L${X(pts[pts.length - 1].t).toFixed(1)},${mid}L${X(0)},${mid}Z`
-  const last = pts[pts.length - 1], pct = (p: number) => `${Math.round(p * 100)} %`
-  return (
-    <>
-      <div className="wp-now">
-        <span className="wp-team" style={cssVars({ '--c': hc })}><TeamBadge code={d.home} size="md" /><b className="num">{pct(now)}</b><small>{tName(d.home)}</small></span>
-        <span className="wp-team away" style={cssVars({ '--c': ac })}><small>{tName(d.away)}</small><b className="num">{pct(1 - now)}</b><TeamBadge code={d.away} size="md" /></span>
-      </div>
-      <div className="chart">
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Vinstchans under matchen">
-          <defs>
-            <clipPath id="wp-up"><rect x="0" y="0" width={W} height={mid} /></clipPath>
-            <clipPath id="wp-dn"><rect x="0" y={mid} width={W} height={H} /></clipPath>
-          </defs>
-          {[1200, 2400, 3600].filter((p) => p < span).map((p) => <line key={p} x1={X(p)} x2={X(p)} y1={top} y2={top + ih} style={{ stroke: 'var(--line)' }} strokeDasharray="3 4" />)}
-          {[0.25, 0.75].map((p) => <line key={p} x1={pl} x2={W - pr} y1={Y(p)} y2={Y(p)} style={{ stroke: 'color-mix(in srgb, var(--line) 50%, transparent)' }} />)}
-          <path d={area} clipPath="url(#wp-up)" style={{ fill: hc, fillOpacity: 0.28 }} />
-          <path d={area} clipPath="url(#wp-dn)" style={{ fill: ac, fillOpacity: 0.28 }} />
-          <line x1={pl} x2={W - pr} y1={mid} y2={mid} style={{ stroke: 'var(--muted)' }} strokeWidth="1" />
-          <path d={line} fill="none" style={{ stroke: 'var(--text)' }} strokeWidth="2.2" strokeLinejoin="round" />
-          {pts.filter((x) => x.goal).map((q, i) => (
-            <circle key={i} cx={X(q.t)} cy={Y(q.p)} r="5.5" style={{ fill: q.goal!.team === 'home' ? hc : ac, stroke: 'var(--panel)' }} strokeWidth="2">
-              <title>{`${q.goal!.scorer?.name || 'Mål'} ${q.goal!.score[0]}–${q.goal!.score[1]}: ${Math.round(q.p * 100)} % för ${tName(d.home)}`}</title>
-            </circle>
-          ))}
-          <circle cx={X(last.t)} cy={Y(last.p)} r="4.5" style={{ fill: 'var(--text)' }} />
-          {/* Which side is which: the team codes in the top and bottom corners (home up, away down) */}
-          <text x={pl + 6} y={top + 13} fontSize="11.5" fontWeight="700" style={{ fill: hc }}>{d.home}</text>
-          <text x={pl + 6} y={top + ih - 6} fontSize="11.5" fontWeight="700" style={{ fill: ac }}>{d.away}</text>
-          {['P1', 'P2', 'P3', 'ÖT'].map((lab, k) => k * 1200 < span
-            ? <text key={lab} x={X(k * 1200 + Math.min(1200, span - k * 1200) / 2)} y={H - 6} textAnchor="middle" fontSize="11.5" style={{ fill: 'var(--faint)' }}>{lab}</text> : null)}
-        </svg>
-      </div>
-    </>
   )
 }
 

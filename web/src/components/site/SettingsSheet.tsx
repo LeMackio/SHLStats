@@ -3,6 +3,7 @@ import { BottomSheet } from '@/components/arc/bottom-sheet/bottom-sheet'
 import { Button } from '@/components/arc/button/button'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { Switch } from '@/components/arc/switch/switch'
+import { setLang, useLang, type Lang } from '@/i18n'
 import { useData } from '@/data/context'
 import { pushOff, pushOk, pushPrefs, pushSave, type PushPrefs } from '@/lib/push'
 import { useTheme, type ThemeChoice } from '@/lib/theme'
@@ -17,6 +18,7 @@ const THEME_OPTIONS: { value: ThemeChoice; label: string }[] = [
 export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { codes, tName, fav, setFav, stamp } = useData()
   const { choice, setTheme } = useTheme()
+  const lang = useLang()
 
   const pickTeam = (code: string | null) => {
     setFav(code)
@@ -28,6 +30,10 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
       <section className={styles.group}>
         <h3 className={styles.heading}>Tema</h3>
         <SegmentedControl label="Tema" options={THEME_OPTIONS} value={choice} onValueChange={(v) => setTheme(v as ThemeChoice)} />
+      </section>
+      <section className={styles.group}>
+        <h3 className={styles.heading}>Språk</h3>
+        <SegmentedControl label="Språk" options={[{ value: 'sv', label: 'Svenska' }, { value: 'en', label: 'English' }]} value={lang} onValueChange={(v) => setLang(v as Lang)} />
       </section>
       <section className={styles.group}>
         <h3 className={styles.heading} id="set-team">Följ ett lag</h3>

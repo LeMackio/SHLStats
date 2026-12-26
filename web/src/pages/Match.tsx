@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { FeedCard, keyOf } from '@/components/match/Feed'
-import { Cmp, CmpRow, GoalList, MatchEvents, MatchPlayers, MatchVideo, Momentum, Recap, TeamCompare, WinChart } from '@/components/match/MatchParts'
+import { Cmp, CmpRow, GoalList, MatchEvents, MatchPlayers, MatchVideo, Recap, TeamCompare } from '@/components/match/MatchParts'
 import { Board, RouteTabs, type TabDef } from '@/components/site/Layout'
+import { locale } from '@/i18n'
+import { Momentum, WinChart } from '@/components/match/LiveCharts'
+import { Form } from '@/components/site/Form'
 import { Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
-import { FormChips, LineupGrid, OutlineLogo } from '@/components/site/Pieces'
+import { LineupGrid, OutlineLogo } from '@/components/site/Pieces'
 import { RollNumber } from '@/components/site/RollNumber'
 import { useSeam } from '@/components/match/useSeam'
 import { Tv } from '@/components/site/Tv'
@@ -103,7 +106,7 @@ function Match({ g, want }: { g: Game; want: string }) {
     : [{ key: '', label: 'Preview' }, { key: 'uppstallning', label: 'Uppställningar' }]
   const tab = tabs.some((t) => t.key === want) ? want : ''
   // A coming game shows its day and time in the header already, so the line below only has the arena
-  const meta = [done || live ? `${fmtDay(g.start)} ${dateParts(g.start).y}, ${fmtTime(g.start)}` : '', d?.arena || g.arena, d?.att ? `Publik ${d.att.toLocaleString('sv-SE')}` : ''].filter(Boolean) as string[]
+  const meta = [done || live ? `${fmtDay(g.start)} ${dateParts(g.start).y}, ${fmtTime(g.start)}` : '', d?.arena || g.arena, d?.att ? `Publik ${d.att.toLocaleString(locale())}` : ''].filter(Boolean) as string[]
   const [hc, ac] = pairColors(g.home, g.away)
   const rec = (c: string) => {
     const i = core.standings.findIndex((t) => t.code === c)
@@ -162,7 +165,7 @@ function Summary({ d, done }: { d: GameDetails; done: boolean }) {
       )}
       {/* The win chance only while the game is on */}
       {core.model && d.live && (
-        <Panel title="Vinstchans live" className="wide wp-card"><WinChart d={d} /></Panel>
+        <Panel title="Vinstchans" className="wide"><WinChart d={d} /></Panel>
       )}
     </Board>
   )
@@ -201,7 +204,7 @@ function Preview({ g }: { g: Game }) {
   const topScorers = (c: string) => core.seasons[cur].skaters.filter((p) => p.team === c).sort((x, y) => y.pts - x.pts || y.g - x.g).slice(0, 4)
   const hot = (c: string) => (
     <div style={{ display: 'grid', gap: 8 }}>
-      <div className="row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}><TeamLink code={c} name /><FormChips code={c} /></div>
+      <div className="row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}><TeamLink code={c} name /><Form code={c} /></div>
       <ol className="lb">
         {topScorers(c).map((p, i) => (
           <li key={p.id}><span className="r">{i + 1}.</span><TeamBadge code={c} /><Avatar id={p.id} name={p.name} team={c} /><span className="n"><PlayerLink id={p.id} name={p.name} /></span><span className="v">{p.g}+{p.a}</span></li>

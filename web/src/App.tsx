@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { t, useLang } from '@/i18n'
 import { BottomNav, Footer } from '@/components/site/BottomNav'
 import { Header } from '@/components/site/Header'
 import { Panel, Skeleton } from '@/components/site/Panel'
@@ -77,7 +78,12 @@ function renderRoute(path: string) {
   return <NotFound />
 }
 
+// A new language draws the whole page again
 export default function App() {
+  return <Site key={useLang()} />
+}
+
+function Site() {
   const { stamp, core } = useData()
   const path = usePath()
   const seg = segOf(path)
@@ -94,7 +100,7 @@ export default function App() {
 
   // Pages with their own name (a player, a team) set it themselves; the rest are named after their section
   const pageName = usePageName(path)
-  useEffect(() => { const t = pageName || TITLES[seg]; document.title = t ? `${t} · SHLstats` : 'SHLstats' }, [seg, pageName])
+  useEffect(() => { const name = pageName || TITLES[seg]; document.title = name ? `${t(name)} · SHLstats` : 'SHLstats' }, [seg, pageName])
 
   return (
     <>

@@ -27,7 +27,7 @@ export function Panel({ title, more, extra, className = '', id, children }: {
 }
 
 // The site's round buttons: a thin ring with an icon. The label is required, as the icon is all that shows.
-const GLYPH = { open: 'M7 17 17 7M9 7h8v8', left: 'M14.5 6 8.5 12l6 6', right: 'M9.5 6l6 6-6 6' }
+const GLYPH = { open: 'M7 17 17 7M9 7h8v8', left: 'M14.5 6 8.5 12l6 6', right: 'M9.5 6l6 6-6 6', swap: 'M4 8.5h15l-3.5-3.5M20 15.5H5l3.5 3.5' }
 const Glyph = ({ icon }: { icon: keyof typeof GLYPH }) => <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d={GLYPH[icon]} /></svg>
 export const ArrowLink = ({ href, label }: { href: string; label: string }) => <a className="round" href={href} aria-label={label} title={label}><Glyph icon="open" /></a>
 export const RoundButton = ({ icon, label, onClick, disabled }: { icon: keyof typeof GLYPH; label: string; onClick: () => void; disabled?: boolean }) =>

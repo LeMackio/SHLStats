@@ -1,4 +1,5 @@
 // Match calculations: win probability through a game, and the match report (summary text, three stars, key moments)
+import { pick, t } from '@/i18n'
 import { dec, signed } from './format'
 import type { GameDetails, GoalEvent, Model } from './types'
 
@@ -129,8 +130,8 @@ export function recapText(d: GameDetails, F: Facts, nm: (c: string) => string) {
   // 6. The winning goalie when he stood out; the losing one only after a big night in a close game
   const gk = [...F.gks].filter((r) => r.soga >= 15 && (r.side === F.winSide ? r.ga === 0 || r.svs / r.soga >= 0.93 : r.soga >= 30 && r.svs / r.soga >= 0.95 && F.w - F.l <= 1))
     .sort((a, b) => Number(b.side === F.winSide) - Number(a.side === F.winSide) || (b.svs / b.soga) - (a.svs / a.soga))[0]
-  if (gk) s.push(`${gk.name} i ${gen(nm(gk.team))} mål räddade ${gk.svs} av ${gk.soga} skott${gk.ga === 0 ? ' och höll nollan' : ''}.`)
-  return s
+  if (gk) s.push(pick(`${gk.name} i ${gen(nm(gk.team))} mål räddade ${gk.svs} av ${gk.soga} skott${gk.ga === 0 ? ' och höll nollan' : ''}.`, `${gk.name} stopped ${gk.svs} of ${gk.soga} shots for ${nm(gk.team)}${gk.ga === 0 ? ' and kept a shutout' : ''}.`))
+  return s.map(t)
 }
 
 export function keyMoments(d: GameDetails, F: Facts): [GoalEvent, string[]][] {

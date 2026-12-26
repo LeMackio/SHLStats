@@ -8,7 +8,7 @@
 .has { background: var(--tile); color: var(--text); }
 .mine { background: var(--brand); color: var(--brand-ink); font-weight: 600; }
 .on { background: var(--solid); color: var(--on-solid); }
-.opp { position: absolute; top: -7px; left: 50%; display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: var(--panel); transform: translateX(-50%); }
+.opp { position: absolute; z-index: 1; top: -7px; left: calc(50% - 12px); display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: var(--panel); }
 .opp :global(.tb) { width: 19px; height: 19px; }
 .dots { position: absolute; top: 8px; right: 6px; left: 7px; display: flex; flex-wrap: wrap; gap: 2.5px; }
 .dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .45; }

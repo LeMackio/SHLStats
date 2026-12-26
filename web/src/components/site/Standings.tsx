@@ -1,3 +1,4 @@
+import { pick } from '@/i18n'
 import { motion, useReducedMotion } from 'motion/react'
 import { useMemo } from 'react'
 import { useData } from '@/data/context'
@@ -30,7 +31,7 @@ export function StandingsTable({ mode = 'full', live = false }: { mode?: 'full' 
       <div className="tscroll">
         <table className="t compact live-table" style={{ minWidth: 300 }}>
           <thead>
-            <tr><th className="rank">#</th><th className="l">Lag</th><th>SM</th><th>V</th><th className="hide-sm">ÖV</th><th className="hide-sm">ÖF</th><th>F</th><th className="hide-sm">GM–IM</th><th>+/-</th><th>P</th></tr>
+            <tr><th className="rank">#</th><th className="l">Lag</th><th>SM</th><th>V</th><th className="hide-sm">ÖV</th><th className="hide-sm">ÖF</th><th>{pick('F', 'L')}</th><th className="hide-sm">GM–IM</th><th>+/-</th><th>P</th></tr>
           </thead>
           <tbody>
             {now.map((r, i) => {
@@ -63,10 +64,10 @@ export function StandingsTable({ mode = 'full', live = false }: { mode?: 'full' 
         <thead>
           <tr>
             <th className="rank">#</th><th className="l">Lag</th>
-            {mode === 'stats' && <><th>SM</th><th>V</th><th className="hide-sm">ÖV</th><th className="hide-sm">ÖF</th><th>F</th><th className="hide-sm">GM–IM</th><th>+/-</th><th>P</th></>}
+            {mode === 'stats' && <><th>SM</th><th>V</th><th className="hide-sm">ÖV</th><th className="hide-sm">ÖF</th><th>{pick('F', 'L')}</th><th className="hide-sm">GM–IM</th><th>+/-</th><th>P</th></>}
             {mode === 'proj' && <><th>P</th><th title="Projicerade poäng">Proj.</th><th className="hide-sm">Topp 6</th><th title="Topp 10">Slutspel</th><th className="hide-sm">SHL-kval</th><th>Guld</th></>}
             {mode === 'full' && <>
-              <th>SM</th><th>V</th><th>ÖV</th><th>ÖF</th><th>F</th><th>GM–IM</th><th>P</th><th>Takt<small>52 matcher</small></th><th>Proj.<small>poäng</small></th>
+              <th>SM</th><th>V</th><th>ÖV</th><th>ÖF</th><th>{pick('F', 'L')}</th><th>GM–IM</th><th>P</th><th>Takt<small>52 matcher</small></th><th>Proj.<small>poäng</small></th>
               <th>Topp 6<small>direkt KF</small></th><th>Slutspel<small>topp 10</small></th><th>SHL-kval<small>plats 13–14</small></th><th>SM-guld</th>
             </>}
           </tr>
