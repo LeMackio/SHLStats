@@ -6,6 +6,7 @@ import { CountUp } from './CountUp'
 import { Seg } from './Layout'
 import styles from './Leaders.module.css'
 import { Empty } from './Panel'
+import { OutlineLogo } from './Pieces'
 import { Portrait } from './Portrait'
 import { SlideIndicator } from './SlideIndicator'
 import { PlayerLink, TeamBadge } from './TeamBadge'
@@ -49,7 +50,7 @@ export function LeaderSection({ sec, hidden = false }: { sec: LeaderSectionDef; 
       <div className="p-body" id={`lb-${sec.id}`}>
         {!top.length ? <Empty>Ingen statistik ännu.</Empty> : (
           <div className={styles.wrap}>
-            <Feature p={sel} value={shown[on] ?? shown[0]} />
+            <Feature p={sel} value={shown[on] ?? shown[0]} seen={!hidden} />
             <ol className={styles.list} style={{ '--rows': Math.ceil(top.length / 2) } as CSSProperties}>
               <SlideIndicator kind="pill" active="[data-on]" groupKey={`ltop10-${sec.id}`} dep={`${on}|${statKey}|${hidden}`} />
               {top.map((p, i) => (
@@ -68,10 +69,13 @@ export function LeaderSection({ sec, hidden = false }: { sec: LeaderSectionDef; 
   )
 }
 
-// The chosen player: who, the number, and the photo standing on the banner's edge
-function Feature({ p, value }: { p: LeaderRow; value: string }) {
+// The chosen player: who, the number, and the photo standing on the banner's edge, over the club's crest, which draws itself like
+// in a page header (again when the club changes or a hidden section is shown)
+function Feature({ p, value, seen }: { p: LeaderRow; value: string; seen: boolean }) {
+  const { teams } = useData()
   return (
     <div className={styles.feat} style={{ '--tc': vivid(teamHue(p.team)) } as CSSProperties}>
+      {seen && <OutlineLogo key={p.team} code={p.team} fallback={teams[p.team]?.logo} plan always />}
       <div className={styles.info}>
         <div className={styles.who}>
           <a className={styles.name} href={`#/spelare/${encodeURIComponent(p.id)}`}>{p.name}</a>

@@ -4,44 +4,38 @@ import { Seg } from '@/components/site/Layout'
 import { Empty } from '@/components/site/Panel'
 import { TeamBadge } from '@/components/site/TeamBadge'
 import { useData } from '@/data/context'
-import { dec, sum } from '@/lib/format'
-import { useNarrow } from '@/lib/useNarrow'
+import { pctTxt, sum } from '@/lib/format'
 import styles from './SpecialTeams.module.css'
 
-type Row = { code: string; name: string; pp: number | null; pk: number | null }
-const mean = (v: number[]) => (v.length ? sum(v) / v.length : 0)
-
-// Power play and penalty kill per team, ordered by either or by both together: the rows glide to their new places. The
-// penalty kill's bar starts at 50 %, since every team kills most penalties.
-export function SpecialTeams({ rows }: { rows: Row[] }) {
-  const { fav } = useData()
-  const narrow = useNarrow(), reduced = useReducedMotion()
-  const [by, setBy] = useState<'both' | 'pp' | 'pk'>('both')
-  const list = rows.filter((r): r is Row & { pp: number; pk: number } => r.pp != null && r.pk != null)
-    .sort((a, b) => (by === 'both' ? b.pp + b.pk - a.pp - a.pk : b[by] - a[by]))
-  if (!list.length) return <Empty>Inga spelade matcher ännu.</Empty>
-  const ppMax = Math.max(0.01, ...list.map((r) => r.pp)) * 1.05
-  const at = { pp: (v: number) => `${v / ppMax * 100}%`, pk: (v: number) => `${Math.max(0, (v - 0.5) / 0.5) * 100}%` }
-  const avg = { pp: mean(list.map((r) => r.pp)), pk: mean(list.map((r) => r.pk)) }
-  const cell = (k: 'pp' | 'pk', v: number) => (
-    <span className={styles.cell}>
-      <span className={styles.track} style={{ '--w': at[k](v), '--avg': at[k](avg[k]) } as CSSProperties} title={`Snittet i ligan: ${dec(avg[k] * 100, 1)} %`}><i /></span>
-      <b className="num">{dec(v * 100, 1)}</b>
-    </span>
-  )
+// Power play or penalty kill, one at a time: every team from best to worst with its share, a bar and the goals behind it.
+// The league's average is a row of its own, so it is plain which teams are above it. Rows glide when you switch.
+export function SpecialTeams() {
+  const { core, codes, fav, tName } = useData()
+  const reduced = useReducedMotion()
+  const [kind, setKind] = useState<'pp' | 'pk'>('pp'), pp = kind === 'pp'
+  const teams = codes.map((code) => { const t = core.teamStats[code]; return { code, goals: (pp ? t?.ppg : t?.ppga) ?? 0, of: (pp ? t?.ppo : t?.pko) ?? 0 } }).filter((r) => r.of > 0)
+  if (!teams.length) return <Empty>Inga spelade matcher ännu.</Empty>
+  const rate = (goals: number, of: number) => (pp ? goals / of : 1 - goals / of)
+  const avg = rate(sum(teams.map((r) => r.goals)), sum(teams.map((r) => r.of)))
+  const list = teams.map((r) => ({ ...r, v: rate(r.goals, r.of) })).sort((a, b) => b.v - a.v)
+  const top = pp ? list[0].v || 1 : 1, above = list.filter((r) => r.v >= avg).length
+  const move = { layout: reduced ? false as const : 'position' as const, transition: { type: 'spring' as const, stiffness: 380, damping: 36 } }
+  const bar = (v: number) => <span className={styles.track} style={{ '--w': `${v / top * 100}%` } as CSSProperties}><i /></span>
+  const rows = list.map((r) => (
+    <motion.li key={r.code} {...move}>
+      <a className={`${styles.row} ${r.code === fav ? styles.fav : ''}`} href={`#/lag/${r.code}`}>
+        <span className={`${styles.rank} num`}>{list.findIndex((x) => x.v === r.v) + 1}</span><TeamBadge code={r.code} size="md" /><b className={styles.name}>{tName(r.code)}</b><b className={styles.code}>{r.code}</b>
+        {bar(r.v)}<small className={styles.count}>{pp ? `${r.goals} mål på ${r.of}` : `${r.goals} insläppta på ${r.of}`}</small><strong className="num">{pctTxt(r.v, 1)}</strong>
+      </a>
+    </motion.li>
+  ))
+  rows.splice(above, 0, (
+    <motion.li key="avg" {...move}><div className={`${styles.row} ${styles.avg}`}><b>Snittet i ligan</b>{bar(avg)}<strong className="num">{pctTxt(avg, 1)}</strong></div></motion.li>
+  ))
   return (
     <>
-      <Seg id="st-by" label="Ordna efter" value={by} onChange={setBy} options={[['both', 'Båda'], ['pp', 'Powerplay'], ['pk', 'Boxplay']]} />
-      <div className={styles.wrap}>
-        <div className={styles.head}><span>Lag</span><span>Powerplay %</span><span>Boxplay %</span></div>
-        <ol className={styles.list}>
-          {list.map((r) => (
-            <motion.li key={r.code} layout={reduced ? false : 'position'} transition={{ type: 'spring', stiffness: 380, damping: 36 }}>
-              <a className={`${styles.row} ${r.code === fav ? styles.fav : ''}`} href={`#/lag/${r.code}`}><TeamBadge code={r.code} size="md" /><b>{narrow ? r.code : r.name}</b>{cell('pp', r.pp)}{cell('pk', r.pk)}</a>
-            </motion.li>
-          ))}
-        </ol>
-      </div>
+      <Seg id="st-by" label="Visa" value={kind} onChange={setKind} options={[['pp', 'Powerplay'], ['pk', 'Boxplay']]} />
+      <div className={styles.wrap}><ol className={styles.list}>{rows}</ol></div>
     </>
   )
 }

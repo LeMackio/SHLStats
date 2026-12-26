@@ -1,7 +1,7 @@
 import { flushSync } from 'react-dom'
 
-// Moving between pages (View Transitions): the old page fades, the new one comes in, and the picture you clicked (a crest, a
-// portrait, a news photo) flies to its place in the new page's header. Going back, it flies home if the link is on screen.
+// Moving between pages (View Transitions): the old page fades, the new one comes in, and the picture you clicked (a crest or a
+// news photo) flies to its place in the new page's header. Going back, it flies home if the link is on screen.
 // Browsers without View Transitions, and people who prefer less motion, get a plain page change.
 
 const segs = (path: string) => { const [, kind = '', id = ''] = path.split('/'); return { kind, id } }
@@ -27,7 +27,6 @@ const photo = (root: ParentNode | null | undefined, sel: string): Shared => {
 function inHeader(path: string): Shared {
   const { kind, id } = segs(path)
   if (kind === 'lag') { const m = photo(document, '.ref-logo').get('photo'); return new Map(m ? [[id, m]] : []) }
-  if (kind === 'spelare') return photo(document, '.ref-photo')
   if (kind === 'nyheter') return photo(document, '.narticle-img')
   if (kind === 'match') return crests(document.querySelector('.mhead') ?? document.createElement('i'))
   return new Map()
@@ -37,7 +36,6 @@ function inLink(path: string, link: Element | null | undefined): Shared {
   if (!link) return new Map()
   const { kind, id } = segs(path)
   if (kind === 'lag') { const m = crests(link).get(id); return new Map(m ? [[id, m]] : []) }
-  if (kind === 'spelare') return photo(link.querySelector('img') ? link : link.closest('li, tr, .lfeat, .gl-row, .pcell'), '.av img, .portrait img')
   if (kind === 'nyheter') return photo(link, 'img')
   if (kind === 'match') return crests(link)
   return new Map()

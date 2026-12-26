@@ -1,6 +1,7 @@
 /* A top list: the chosen player as a banner in the club's colour, the ten of them as slabs below in one or two columns */
 .wrap { display: grid; gap: 10px; container-type: inline-size; }
-.feat { position: relative; z-index: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(130px, 34cqi, 230px); height: clamp(176px, 33cqi, 232px); overflow: hidden; border-radius: 16px; background: color-mix(in oklab, var(--tc) 84%, #000); color: #fff; }
+.feat { position: relative; z-index: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(130px, 34cqi, 230px); height: clamp(176px, 33cqi, 232px); overflow: hidden; border-radius: 16px; background: color-mix(in oklab, var(--tc) 84%, #000); color: #fff; --club: color-mix(in oklab, var(--tc) 84%, #000); }
+.feat :global(.ref-mark-svg), .feat :global(.ref-mark) { opacity: .3; }
 .info { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; gap: 10px; padding: 18px 0 18px 20px; }
 .who { display: grid; gap: 7px; min-width: 0; }
 .name { overflow: hidden; color: #fff; font: 600 clamp(19px, 4.6cqi, 27px)/1.08 var(--display); letter-spacing: -.03em; text-decoration: none !important; text-wrap: balance; }

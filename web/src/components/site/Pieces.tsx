@@ -163,12 +163,12 @@ async function outlineSvg(code: string) {
     return (OUTLINES[code] = null)
   }
 }
-// On a new page the lines draw themselves. plan: also the drawing's guides and nodes, at the outermost points of the logo's
+// On a new page the lines draw themselves; always: every time the drawing appears (a card that changes club). plan: also the drawing's guides and nodes, at the outermost points of the logo's
 // biggest shapes.
 type Plan = { nodes: [number, number][]; xs: number[]; ys: number[] }
-export function OutlineLogo({ code, fallback, plan = false }: { code: string; fallback?: string; plan?: boolean }) {
+export function OutlineLogo({ code, fallback, plan = false, always = false }: { code: string; fallback?: string; plan?: boolean; always?: boolean }) {
   const box = useRef<HTMLSpanElement>(null)
-  const [draw] = useState(enteredPage)
+  const [draw] = useState(() => always || enteredPage())
   const [marks, setMarks] = useState<Plan | null>(null)
   const [svg, setSvg] = useState<string | null | undefined>(() => OUTLINES[code])
   useEffect(() => {

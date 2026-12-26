@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import { useData } from '@/data/context'
 import { navKey, segOf } from '@/lib/router'
-import { GoalieMask } from './GoalieMask'
 import { Icon } from './Icon'
 import { SlideIndicator } from './SlideIndicator'
 import { TeamBadge } from './TeamBadge'
@@ -100,7 +99,6 @@ export function BottomNav({ path }: { path: string }) {
 export function Footer({ stamp }: { stamp: string }) {
   return (
     <footer id="foot">
-      <GoalieMask />
       <p className="foot-upd">Uppdaterad {stamp}</p>
       <p className="foot-sig"><span className="brand-word">SHL<em>stats</em></span></p>
     </footer>

@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { GameCard, GameRow } from '@/components/site/Games'
-import { Calendar } from '@/components/site/Calendar'
-import { GoldRoad } from '@/components/site/GoldRoad'
+import { CalendarDay } from '@/components/site/Calendar'
 import { Icon } from '@/components/site/Icon'
 import { PageHead, Seg } from '@/components/site/Layout'
 import { PlayoffLine } from '@/components/site/PlayoffLine'
@@ -23,7 +22,7 @@ export function HemPage() {
   return useNarrow() ? <PhoneHome /> : <Overview />
 }
 
-// Computers: the month, one team's way to the gold and your team on top, then the latest results beside the news, the table
+// Computers: the month with a day's games and your team on top, then the latest results beside the news, the table
 // and top lists, the coming games beside the play-off race, and the highlights
 function Overview() {
   const { core, games, cur, tName, fav } = useData()
@@ -71,8 +70,7 @@ function Overview() {
         </div>
       </PageHead>
       <div className="ov-row r-top">
-        <Panel title="Matchkalender" more={{ href: '#/matcher', label: 'Alla matcher' }}><Calendar team={fav} /></Panel>
-        <Panel title="Vägen till guldet"><GoldRoad /></Panel>
+        <Panel title="Matchkalender" more={{ href: '#/matcher', label: 'Alla matcher' }}><CalendarDay team={fav} /></Panel>
         <section className="panel myteam-card"><MyTeamSide /></section>
       </div>
       <div className="ov-row r-news">
@@ -200,7 +198,6 @@ function LeagueHome({ gday, games, det }: { gday: string; games: Game[]; det: Re
         {games.slice(0, 3).map((g) => <GameCard key={g.id} g={g} d={det[g.id]} />)}
       </>}
       <Panel title="Tabell" more={{ href: '#/tabell', label: 'Hela tabellen' }}><StandingsTable mode="stats" live /></Panel>
-      <Panel title="Vägen till guldet"><GoldRoad /></Panel>
       <Panel title="Poängliga" more={{ href: '#/statistik', label: 'All statistik' }}>
         <LeaderList rows={lead} val={(p) => p.pts} n={5} avatars={false} sub={(p) => `${p.team} · ${p.g} mål, ${p.a} assist`} />
       </Panel>

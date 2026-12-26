@@ -95,7 +95,7 @@ function TableTab() {
         <TeamScatter rows={rows.map((r) => ({ code: r.code, name: r.name, x: r.gfpg, y: r.gapg }))} what={['gjorda per match', 'insläppta per match']} />
       </Panel>
       <Panel title="Specialteam">
-        <SpecialTeams rows={rows} />
+        <SpecialTeams />
       </Panel>
       </div>
     </Board>

@@ -1,15 +1,46 @@
-/* Month calendar: day tiles with the number in the bottom corner, a team's opponent on the tile's top edge */
-.cal { display: grid; gap: 14px; }
+/* Month calendar. A day without games is only its number, a game day a slab; the team's coming games are in the accent colour
+   and its played ones on a stronger slab with the score */
+.cal { container-type: inline-size; display: grid; align-content: start; gap: 14px; }
 .head { display: flex; align-items: center; justify-content: space-between; }
-.head b { font: 600 17px var(--display); letter-spacing: -.01em; }
-.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px 5px; }
-.wd { color: var(--muted); font-size: 12px; text-align: center; }
-.day { position: relative; display: flex; align-items: flex-end; height: 46px; padding: 5px 7px; border-radius: 9px; color: var(--faint); font: 500 12px var(--body); text-decoration: none !important; }
-.has { background: var(--tile); color: var(--text); }
-.mine { background: var(--brand); color: var(--brand-ink); font-weight: 600; }
-.on { background: var(--solid); color: var(--on-solid); }
-.opp { position: absolute; z-index: 1; top: -7px; left: calc(50% - 12px); display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: var(--panel); }
-.opp :global(.tb) { width: 19px; height: 19px; }
-.dots { position: absolute; top: 8px; right: 6px; left: 7px; display: flex; flex-wrap: wrap; gap: 2.5px; }
-.dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .45; }
-@media (hover: hover) and (pointer: fine) { a.has:not(.mine):not(.on):hover { background: color-mix(in srgb, var(--text) 16%, var(--tile)); } }
+.head b { font: 600 19px var(--display); letter-spacing: -.02em; }
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.wd { color: var(--muted); font-size: 13px; text-align: center; }
+.day { position: relative; display: grid; width: 100%; height: 76px; align-content: center; justify-items: center; gap: 4px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--faint); font: 500 13px var(--body); text-decoration: none !important; }
+.n { font: 500 14px/1 var(--display); }
+.has { background: var(--tile); color: var(--text); cursor: pointer; }
+.has .n { font-weight: 600; }
+.has small { opacity: .66; font-size: 11.5px; }
+.day b { font: 600 13px/1 var(--display); letter-spacing: -.02em; }
+.day :global(.tb) { width: 28px; height: 28px; }
+.played .n, .next .n { opacity: .72; font-size: 12px; }
+.played b, .next b { font-size: 12.5px; }
+.played { background: color-mix(in srgb, var(--text) 15%, var(--tile)); }
+.lost b { opacity: .6; }
+.next { background: var(--brand); color: var(--brand-ink); }
+.today .n { padding: 3px 6px; margin: -3px 0; border-radius: 7px; background: var(--text); color: var(--panel); opacity: 1; }
+.on, .on.next { background: var(--solid); color: var(--on-solid); }
+.on.today .n { background: var(--on-solid); color: var(--solid); }
+@media (hover: hover) and (pointer: fine) { .has:not(.next, .on):hover { background: color-mix(in srgb, var(--text) 20%, var(--tile)); } }
+/* Narrow tiles: smaller, and the number of games only in the tooltip */
+@container (max-width: 400px) {
+  .grid { gap: 4px; }
+  .day { height: 60px; gap: 3px; border-radius: 10px; }
+  .day :global(.tb) { width: 20px; height: 20px; }
+  .played .n, .next .n, .played b, .next b { font-size: 11.5px; }
+  .has small { display: none; }
+}
+
+/* With the chosen day's games beside it */
+.wrap { container-type: inline-size; }
+.split { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 26px; }
+.games { display: grid; align-content: start; gap: 6px; }
+.games h3 { display: flex; height: 40px; align-items: center; margin: 0 0 6px; font: 600 19px var(--display); letter-spacing: -.02em; }
+.game { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border-radius: 12px; background: var(--tile); color: var(--text); text-decoration: none !important; }
+.game:hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); }
+.game.mine { background: var(--brand); color: var(--brand-ink); }
+.side { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.side:last-child { flex-direction: row-reverse; }
+.side :global(.tb) { width: 28px; height: 28px; flex: none; }
+.side b { font: 600 15px/1 var(--display); letter-spacing: -.01em; }
+.mid { display: flex; align-items: center; gap: 6px; font: 600 16px/1 var(--display); letter-spacing: -.02em; }
+@container (max-width: 640px) { .split { grid-template-columns: minmax(0, 1fr); } .games h3 { height: auto; } }

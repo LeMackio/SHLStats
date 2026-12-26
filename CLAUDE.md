@@ -51,7 +51,8 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - Movement lives in `web/src/motion.css`. It plays once and stops (nothing loops), entrances play on a new page but not
   between tabs (`enteredPage`), and "reduce motion" turns it off. Text that is split up to move (`WeightText`,
   `RollNumber`) has a plain copy for screen readers.
-- Page changes go through `lib/pageTransition.ts`: the clicked crest, portrait or photo flies to the new page's header. A new
+- Page changes go through `lib/pageTransition.ts`: the clicked crest or news photo flies to the new page's header (player
+  portraits don't: the owner turned that down). A new
   page with a big header picture gets an entry in `inHeader` / `inLink` there, and in `PAGES` in `App.tsx`.
 - Icons (`Icon.tsx`) each have a small movement of their own; a new icon gets one of the `i-` classes.
 - A chosen chip, row or option is solid (`--solid`), never outlined. Fields and chips are `--tile` slabs without borders.
