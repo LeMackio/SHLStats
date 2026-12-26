@@ -23,7 +23,7 @@ export function SpecialTeams() {
   const bar = (v: number) => <span className={styles.track} style={{ '--w': `${v / top * 100}%` } as CSSProperties}><i /></span>
   const rows = list.map((r) => (
     <motion.li key={r.code} {...move}>
-      <a className={`${styles.row} ${r.code === fav ? styles.fav : ''}`} href={`#/lag/${r.code}`}>
+      <a className={`${styles.row} ${r.code === fav ? styles.fav : ''}`} href={`/lag/${r.code}`}>
         <span className={`${styles.rank} num`}>{list.findIndex((x) => x.v === r.v) + 1}</span><TeamBadge code={r.code} size="md" /><b className={styles.name}>{tName(r.code)}</b><b className={styles.code}>{r.code}</b>
         {bar(r.v)}<small className={styles.count}>{pp ? `${r.goals} mål på ${r.of}` : `${r.goals} insläppta på ${r.of}`}</small><strong className="num">{pctTxt(r.v, 1)}</strong>
       </a>

@@ -25,7 +25,7 @@ export function Finishers({ rows }: { rows: SkE[] }) {
   const jit = (p: SkE) => ([...p.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 7) / 997 - 0.5)
   return (
     <div className={styles.finish}>
-      <a className={styles.read} href={`#/spelare/${encodeURIComponent(sel.id)}`}>
+      <a className={styles.read} href={`/spelare/${encodeURIComponent(sel.id)}`}>
         <Avatar id={sel.id} name={sel.name} team={sel.team} size="md" /><span className={styles.nm}><b>{sel.name}</b><small>{sel.team}</small></span>
         <span><b className="num">{sel.e.g}</b><small>mål</small></span><span><b className="num">{dec(sel.e.xg, 1)}</b><small>xG</small></span><span><b className="num">{signed(sel.e.g - sel.e.xg, 1)}</b><small>över xG</small></span>
       </a>
@@ -60,7 +60,7 @@ export function GoalieZones({ rows, E }: { rows: GkE[]; E: Edge }) {
   const data = rows.map((g) => ({ id: g.id, name: g.name, team: g.team, sa: g.e.sa, gsax: g.e.xga - g.e.ga, per: (g.e.xga - g.e.ga) / Math.max(1, g.mins) * 60, hard: g.e.xga / g.e.sa * 100, hd: sv(g.e.hd), md: sv(g.e.md), ld: sv(g.e.ld) }))
   type R = (typeof data)[number]
   const z = E.model.zones, cols: Col<R>[] = [
-    { k: 'name', label: 'Målvakt', l: true, asc: true, h: (r) => <a className="pcell" href={`#/spelare/${encodeURIComponent(r.id)}`}><TeamBadge code={r.team} /> {r.name}</a> },
+    { k: 'name', label: 'Målvakt', l: true, asc: true, h: (r) => <a className="pcell" href={`/spelare/${encodeURIComponent(r.id)}`}><TeamBadge code={r.team} /> {r.name}</a> },
     { k: 'sa', label: 'Skott' },
     { k: 'ld', label: 'Enkla', title: `Räddningsprocent på skott under ${z.md * 100} % chans`, f: pct },
     { k: 'md', label: 'Medel', title: `Räddningsprocent på skott mellan ${z.md * 100} och ${z.hd * 100} % chans`, f: pct },
@@ -82,7 +82,7 @@ export function SkaterLab({ rows }: { rows: SkE[] }) {
   }).sort((a, b) => b.gs - a.gs).slice(0, 60)
   type R = (typeof data)[number]
   const cols: Col<R>[] = [
-    { k: 'name', label: 'Spelare', l: true, asc: true, h: (r) => <a className="pcell" href={`#/spelare/${encodeURIComponent(r.id)}`}><TeamBadge code={r.team} /> {r.name}</a> },
+    { k: 'name', label: 'Spelare', l: true, asc: true, h: (r) => <a className="pcell" href={`/spelare/${encodeURIComponent(r.id)}`}><TeamBadge code={r.team} /> {r.name}</a> },
     { k: 'gs', label: 'Game Score', title: 'Allt en spelare gör vägt till ett tal per match', f: d2 },
     { k: 'p60', label: 'P/60', title: 'Poäng per 60 minuter', f: d2 }, { k: 'x60', label: 'xG/60', title: 'Förväntade mål per 60 minuter', f: d2 }, { k: 'a60', label: 'Försök/60', title: 'Skottförsök per 60 minuter', f: d1 },
     { k: 'sh', label: 'Skott%', title: 'Andel av skotten på mål som gått in', f: d1 }, { k: 'xs', label: 'Chans/skott', title: 'Snittchansen per skott, i procent', f: d1 },

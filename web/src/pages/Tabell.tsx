@@ -19,7 +19,7 @@ const TABS = [{ key: '', label: 'Tabell' }, { key: 'odds', label: 'Odds' }]
 
 // Tabell: the table with team stats, and the odds
 export function TabellPage({ tab }: { tab: string }) {
-  const active = tab === 'odds' ? 'odds' : '' // old addresses (#/tabell/lagstatistik …) open the table tab
+  const active = tab === 'odds' ? 'odds' : '' // old addresses (/tabell/lagstatistik …) open the table tab
   return (
     <>
       <PageHead title="Tabell"><PageSwitch base="/tabell" tabs={TABS} active={active} /></PageHead>
@@ -32,10 +32,10 @@ export function TabellPage({ tab }: { tab: string }) {
 // two tables line up exactly and nothing seems to move when switching between them.
 // Phones: just the team code, so the numbers keep their room.
 function teamCols<R extends { rank: number; code: string; name: string }>(narrow: boolean): Col<R>[] {
-  if (narrow) return [{ k: 'name', label: 'Lag', l: true, asc: true, w: 92, h: (r) => <a className="teamcell" href={`#/lag/${r.code}`}><TeamBadge code={r.code} /><div className="nm"><b>{r.code}</b></div></a> }]
+  if (narrow) return [{ k: 'name', label: 'Lag', l: true, asc: true, w: 92, h: (r) => <a className="teamcell" href={`/lag/${r.code}`}><TeamBadge code={r.code} /><div className="nm"><b>{r.code}</b></div></a> }]
   return [
     { k: 'rank', label: '#', asc: true, w: 52, h: (r) => <span className="rank" style={{ '--zone': rankZone(r.rank) } as React.CSSProperties}>{r.rank}</span> },
-    { k: 'name', label: 'Lag', l: true, asc: true, w: 210, h: (r) => <a className="teamcell" href={`#/lag/${r.code}`}><TeamBadge code={r.code} size="md" /><div className="nm"><b>{r.name}</b></div></a> },
+    { k: 'name', label: 'Lag', l: true, asc: true, w: 210, h: (r) => <a className="teamcell" href={`/lag/${r.code}`}><TeamBadge code={r.code} size="md" /><div className="nm"><b>{r.name}</b></div></a> },
   ]
 }
 

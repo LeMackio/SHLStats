@@ -25,7 +25,7 @@ export function PlayerBars({ rows, fmt, first = 10 }: { rows: BarPlayer[]; fmt: 
           const len = Math.abs(r.v) / span * 100
           return (
             <li key={r.id} style={{ '--n': Math.min(i, 20) } as CSSProperties}>
-              <a className={`${styles.row} ${r.team === fav ? styles.fav : ''}`} href={`#/spelare/${encodeURIComponent(r.id)}`}>
+              <a className={`${styles.row} ${r.team === fav ? styles.fav : ''}`} href={`/spelare/${encodeURIComponent(r.id)}`}>
                 <span className={styles.who}><Avatar id={r.id} name={r.name} team={r.team} /><span><b>{narrow ? shortName(r.name) : r.name}</b><small>{[r.team, r.sub].filter(Boolean).join(' · ')}</small></span></span>
                 <span className={`${styles.track} ${r.v < 0 ? styles.neg : ''}`} style={{ '--from': `${r.v < 0 ? zero - len : zero}%`, '--len': `${len}%`, '--origin': r.v < 0 ? 'right' : 'left', '--at': `${zero}%` } as CSSProperties}>
                   <i />{lo < 0 && <span className={styles.zero} />}

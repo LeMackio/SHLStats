@@ -61,7 +61,7 @@ function Media({ M, E, want }: { M: MediaData; E: Edge; want: string }) {
   const hls = M.highlights.filter((h) => inRange(h) && (range !== 'lag' || h.home === fav || h.away === fav)).slice(0, 12)
   return (
     <>
-      <PageHead title="Media"><Seg className="media-tabs" id="media-range" fill label="Visa" value={range} onChange={(r) => go(r === 'vecka' ? '#/media' : `#/media/${r}`)}
+      <PageHead title="Media"><Seg className="media-tabs" id="media-range" fill label="Visa" value={range} onChange={(r) => go(r === 'vecka' ? '/media' : `/media/${r}`)}
         options={[['dag', 'Matchdag'], ['vecka', 'Vecka'], ['sasong', 'Säsong'], ...(fav ? [['lag', <><TeamBadge code={fav} />{fav}</>] as [Range, React.ReactNode]] : [])]} /></PageHead>
       <Stage key={`${range}|${list}`} videos={shown} list={list} setList={setList} />
       {hls.length > 0 && (
@@ -102,8 +102,8 @@ function Stage({ videos, list, setList }: { videos: Video[]; list: List; setList
           </div>
           <div className={styles.panel}>
             <div className={styles.who}>
-              {v.pid ? <a href={`#/spelare/${encodeURIComponent(v.pid)}`}>{v.name}</a> : <b>{v.name}</b>}
-              <a className={styles.meta} href={`#/match/${v.gid}`}><TeamBadge code={v.team} />{versus(v)}<span>{fmtDay(v.date)}</span></a>
+              {v.pid ? <a href={`/spelare/${encodeURIComponent(v.pid)}`}>{v.name}</a> : <b>{v.name}</b>}
+              <a className={styles.meta} href={`/match/${v.gid}`}><TeamBadge code={v.team} />{versus(v)}<span>{fmtDay(v.date)}</span></a>
             </div>
             <div className={styles.ice}><Ice key={v.id} v={v} /></div>
             <div className={styles.nums}>

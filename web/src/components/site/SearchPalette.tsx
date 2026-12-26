@@ -13,13 +13,13 @@ import { Avatar, TeamBadge } from './TeamBadge'
 const icon = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const
 // Each item's id is the address it opens
 const PAGES: CommandItem[] = [
-  { id: '#/', label: 'Hem', group: 'Sidor', icon: <House {...icon} /> },
-  { id: '#/matcher', label: 'Matcher', group: 'Sidor', icon: <CalendarDays {...icon} />, keywords: ['schema', 'resultat'] },
-  { id: '#/tabell', label: 'Tabell', group: 'Sidor', icon: <Table {...icon} />, keywords: ['serietabell'] },
-  { id: '#/tabell/odds', label: 'Odds', group: 'Sidor', icon: <Trophy {...icon} />, keywords: ['slutspel', 'prognos', 'guld'] },
-  { id: '#/statistik', label: 'Statistik', group: 'Sidor', icon: <ChartColumn {...icon} />, keywords: ['poängliga', 'målvakter'] },
-  { id: '#/nexus', label: 'Nexus', group: 'Sidor', icon: <Target {...icon} />, keywords: ['xg', 'skott'] },
-  { id: '#/media', label: 'Media', group: 'Sidor', icon: <Play {...icon} />, keywords: ['video', 'mål'] },
+  { id: '/', label: 'Hem', group: 'Sidor', icon: <House {...icon} /> },
+  { id: '/matcher', label: 'Matcher', group: 'Sidor', icon: <CalendarDays {...icon} />, keywords: ['schema', 'resultat'] },
+  { id: '/tabell', label: 'Tabell', group: 'Sidor', icon: <Table {...icon} />, keywords: ['serietabell'] },
+  { id: '/tabell/odds', label: 'Odds', group: 'Sidor', icon: <Trophy {...icon} />, keywords: ['slutspel', 'prognos', 'guld'] },
+  { id: '/statistik', label: 'Statistik', group: 'Sidor', icon: <ChartColumn {...icon} />, keywords: ['poängliga', 'målvakter'] },
+  { id: '/nexus', label: 'Nexus', group: 'Sidor', icon: <Target {...icon} />, keywords: ['xg', 'skott'] },
+  { id: '/media', label: 'Media', group: 'Sidor', icon: <Play {...icon} />, keywords: ['video', 'mål'] },
 ]
 
 // Search across the site (⌘K, Ctrl K or "/"): pages and teams straight away, players and teams as you type.
@@ -42,7 +42,7 @@ export function SearchPalette({ open, onOpenChange }: { open: boolean; onOpenCha
   }, [onOpenChange])
 
   const teamItem = useCallback((c: string): CommandItem => ({
-    id: `#/lag/${c}`, label: tName(c), description: c, group: 'Lag', icon: <TeamBadge code={c} />,
+    id: `/lag/${c}`, label: tName(c), description: c, group: 'Lag', icon: <TeamBadge code={c} />,
   }), [tName, fav])
   // With nothing typed: the pages, then the teams (your own first)
   const start = useMemo(() => [
@@ -58,7 +58,7 @@ export function SearchPalette({ open, onOpenChange }: { open: boolean; onOpenCha
       ...PAGES.filter((p) => [p.label, ...(p.keywords || [])].some((w) => w.toLowerCase().includes(q))),
       ...searchHits(index, query).map((h) => h.type === 't' ? teamItem(h.id) : {
         // Some of last season's players have no position: then just the team
-        id: `#/spelare/${h.id}`, label: h.name, description: POS[h.pos || ''] ? `${h.team} · ${POS[h.pos || '']}` : h.team, group: 'Spelare',
+        id: `/spelare/${h.id}`, label: h.name, description: POS[h.pos || ''] ? `${h.team} · ${POS[h.pos || '']}` : h.team, group: 'Spelare',
         icon: <Avatar id={h.id} name={h.name} team={h.team} />,
       }),
     ]

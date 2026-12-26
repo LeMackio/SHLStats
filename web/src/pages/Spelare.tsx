@@ -79,7 +79,7 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
     const g = gamesById[gid]
     if (!g) return null
     const r = resultFor(g, code), mine = g.home === code ? g.hs : g.as, th = g.home === code ? g.as : g.hs
-    return <a href={`#/match/${gid}`}>{r === 'v' || r === 'ov' ? 'V' : 'F'} {mine}–{th}{g.ot || g.so ? ' ÖT' : ''}</a>
+    return <a href={`/match/${gid}`}>{r === 'v' || r === 'ov' ? 'V' : 'F'} {mine}–{th}{g.ot || g.so ? ' ÖT' : ''}</a>
   }
   const svPct = (r: Row) => dec(n(r[5]) ? n(r[6]) / n(r[5]) * 100 : 0, 1)
 
@@ -126,13 +126,13 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
       card ? <Panel key="card" title="Spelarkort"><PlayerCardCompact x={card} /></Panel> : null,
       trend,
       recent.length ? (
-        <Panel key="clips" title="Senaste målen" more={clips.length > 3 ? { href: `#/spelare/${encodeURIComponent(id)}/mal`, label: 'Alla mål' } : undefined}>
+        <Panel key="clips" title="Senaste målen" more={clips.length > 3 ? { href: `/spelare/${encodeURIComponent(id)}/mal`, label: 'Alla mål' } : undefined}>
           <div className="clips">{recent.map(([, cid, thumb, embed, date, opp]) => <ClipCard key={cid} c={{ id: cid, thumb, embed }} title={`Mot ${tName(opp)}`} sub={fmtDay(date)} />)}</div>
         </Panel>
       ) : null,
       narrow ? (log.length ? <Panel key="games" title="Senaste matcherna"><GameRows log={log} gk={gk} /></Panel> : null)
         : last5.length ? (
-          <Panel key="games" title="Senaste matcherna" more={{ href: `#/spelare/${encodeURIComponent(id)}/matchlogg`, label: 'Hela loggen' }}>
+          <Panel key="games" title="Senaste matcherna" more={{ href: `/spelare/${encodeURIComponent(id)}/matchlogg`, label: 'Hela loggen' }}>
             <div className="tscroll">
               <table className="t">
                 <thead><tr><th className="l">Datum</th><th className="l">Motstånd</th>{gk ? <th>Rädd%</th> : <><th>M</th><th>A</th><th>+/-</th></>}</tr></thead>
@@ -194,7 +194,7 @@ function GameRows({ log, gk }: { log: Row[]; gk: boolean }) {
           const code = r[1] as string, res = resultFor(g, code), win = res === 'v' || res === 'ov'
           const mine = g.home === code ? g.hs : g.as, th = g.home === code ? g.as : g.hs, dp = dateParts(g.start)
           return (
-            <a key={r[0]} className="pg-row" href={`#/match/${r[0]}`} hidden={i >= 5 && !all}>
+            <a key={r[0]} className="pg-row" href={`/match/${r[0]}`} hidden={i >= 5 && !all}>
               <span className="pg-d">{dp.d}/{dp.m}</span>
               <span className="pg-opp"><TeamBadge code={r[2] as string} /><span><b>{tName(r[2] as string)}</b><small>{r[3] ? 'Hemma' : 'Borta'}</small></span></span>
               <span className={`pg-res ${win ? 'w' : 'l'}`}>{win ? 'V' : 'F'} {mine}–{th}{g.ot || g.so ? <> <small>ÖT</small></> : null}</span>
@@ -286,8 +286,8 @@ function Career({ rows, gk }: { rows: Row[]; gk: boolean }) {
         <ul className="clubs">
           {[...clubs.values()].reverse().map((c) => (
             <li key={c.code}>
-              <a href={`#/lag/${c.code}`}><TeamBadge code={c.code} size="md" /></a>
-              <div><a href={`#/lag/${c.code}`}><b>{tName(c.code)}</b></a><span>{seasonTxt(c)} · {c.n} {c.n === 1 ? 'säsong' : 'säsonger'}</span></div>
+              <a href={`/lag/${c.code}`}><TeamBadge code={c.code} size="md" /></a>
+              <div><a href={`/lag/${c.code}`}><b>{tName(c.code)}</b></a><span>{seasonTxt(c)} · {c.n} {c.n === 1 ? 'säsong' : 'säsonger'}</span></div>
               <span className="clubs-v"><b>{c.gp}</b> SM · <b>{c.v}</b> {gk ? 'nollor' : 'p'}</span>
             </li>
           ))}
@@ -332,7 +332,7 @@ function PointsByGame({ log }: { log: (string | number)[][] }) {
             const p = x.start ? dateParts(x.start) : null
             const what = x.g + x.a ? [x.g ? `${x.g} mål` : '', x.a ? `${x.a} assist` : ''].filter(Boolean).join(', ') : 'inga poäng'
             return (
-              <a key={x.gid} role="listitem" className={pbg.col} href={`#/match/${x.gid}`} title={`Match ${x.i + 1}${p ? ` · ${p.d}/${p.m}` : ''} mot ${tName(x.opp)}: ${what}`}>
+              <a key={x.gid} role="listitem" className={pbg.col} href={`/match/${x.gid}`} title={`Match ${x.i + 1}${p ? ` · ${p.d}/${p.m}` : ''} mot ${tName(x.opp)}: ${what}`}>
                 <span className={pbg.stack}>
                   {x.a > 0 && <i className={pbg.a} style={{ height: `${(x.a / top) * 100}%` }} />}
                   {x.g > 0 && <i className={pbg.g} style={{ height: `${(x.g / top) * 100}%` }} />}

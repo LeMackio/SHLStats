@@ -114,7 +114,7 @@ export function useAppMode(updated: string) {
   const loadedAt = useRef(0), checkedAt = useRef(0)
   useEffect(() => {
     if (import.meta.env.PROD && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      navigator.serviceWorker.register('sw.js').catch(() => {})
+      navigator.serviceWorker.register('/sw.js').catch(() => {})
     }
   }, [])
   useEffect(() => {
@@ -125,7 +125,7 @@ export function useAppMode(updated: string) {
         const published = (window as { SHL_BUILD?: string }).SHL_BUILD
         if (published && Date.now() - checkedAt.current > 60 * 1000) {
           checkedAt.current = Date.now()
-          const html = await (await fetch(`./?check=${Date.now()}`, { cache: 'no-store' })).text()
+          const html = await (await fetch(`/?check=${Date.now()}`, { cache: 'no-store' })).text()
           const build = html.match(/SHL_BUILD = '([^']+)'/)?.[1]
           if (build && build !== published) { location.reload(); return }
         }

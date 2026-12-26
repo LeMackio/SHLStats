@@ -107,10 +107,10 @@ function Overview({ code, teamGames, logs }: { code: string; teamGames: Game[]; 
 
   return (
     <Board>
-      <Panel title="Kommande matcher" more={{ href: `#/lag/${code}/schema`, label: 'Alla matcher' }}>
+      <Panel title="Kommande matcher" more={{ href: `/lag/${code}/schema`, label: 'Alla matcher' }}>
         {next.length ? <div className="day">{next.map((g) => <GameRow key={g.id} g={g} dated />)}</div> : <Empty>Inga fler matcher.</Empty>}
       </Panel>
-      <Panel title="Senaste resultat" more={{ href: `#/lag/${code}/schema`, label: 'Alla resultat' }}>
+      <Panel title="Senaste resultat" more={{ href: `/lag/${code}/schema`, label: 'Alla resultat' }}>
         {last.length ? <div className="day">{last.map((g) => <GameRow key={g.id} g={g} dated />)}</div> : <Empty>Inga spelade matcher ännu.</Empty>}
       </Panel>
       <Panel title="Säsongsstatistik">
@@ -298,7 +298,7 @@ function GameByGame({ S }: { S: SeasonLog }) {
         {[...S.rows].reverse().slice(0, all ? undefined : 10).map((r) => {
           const share = r.xgf != null && r.xgf + (r.xga ?? 0) > 0 ? r.xgf / (r.xgf + (r.xga ?? 0)) : null
           return (
-            <a key={r.id} className="tf-row" href={`#/match/${r.id}`}>
+            <a key={r.id} className="tf-row" href={`/match/${r.id}`}>
               <span className="tf-date">{fmtDay(r.g.start)}</span>
               <span className="tf-opp"><small>{r.home ? 'Hemma' : 'Borta'}</small><TeamBadge code={r.opp} /><b>{tName(r.opp)}</b></span>
               <span className={`tf-res fm-${RES_CLS[r.res]}`}><b className="num">{r.gf}–{r.ga}</b><small>{RES_TXT[r.res]}</small></span>

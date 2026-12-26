@@ -38,7 +38,7 @@ export function PickSearch({ id, placeholder, label, filter, onPick }: {
         onChange={(e) => { setQ(e.target.value); setSel(0); setOpen(!!e.target.value.trim()) }} onKeyDown={onKeyDown} />
       <div className="results" hidden={!open}>
         {hits.length ? hits.map((x, i) => (
-          <a key={x.type + x.id} href={x.type === 't' ? `#/lag/${x.id}` : `#/spelare/${x.id}`} className={i === sel ? 'on' : ''} onClick={(e) => { e.preventDefault(); pick(x) }}>
+          <a key={x.type + x.id} href={x.type === 't' ? `/lag/${x.id}` : `/spelare/${x.id}`} className={i === sel ? 'on' : ''} onClick={(e) => { e.preventDefault(); pick(x) }}>
             {x.type === 't' ? <TeamBadge code={x.id} /> : <><Avatar id={x.id} name={x.name} team={x.team} /><TeamBadge code={x.team} /></>}
             {' '}{x.name} <small>{x.type === 't' ? 'Lag' : POS[x.pos || ''] || ''}</small>
           </a>

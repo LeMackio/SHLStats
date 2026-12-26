@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useData } from '@/data/context'
-import { navKey, segOf } from '@/lib/router'
+import { go, navKey, segOf } from '@/lib/router'
 import { Icon } from './Icon'
 import { SlideIndicator } from './SlideIndicator'
 import { TeamBadge } from './TeamBadge'
@@ -68,7 +68,7 @@ export function BottomNav({ path }: { path: string }) {
     const a = nearest(along(e))
     placePill(a)
     // The pointer is captured, so no click follows: open the page here (or stay, if it is the current one)
-    if (!a.classList.contains('on')) location.hash = a.getAttribute('href')!.slice(1)
+    if (!a.classList.contains('on')) go(a.getAttribute('href')!)
     dragged.current = true
     setTimeout(() => { dragged.current = false }, 0)
   }
@@ -86,7 +86,7 @@ export function BottomNav({ path }: { path: string }) {
       onClickCapture={(e) => { if (dragged.current) { e.preventDefault(); e.stopPropagation() } }}>
       <SlideIndicator kind="pill" active=".on" groupKey="bottom-nav" dep={active} />
       {ITEMS.map(([key, label, icon]) => (
-        <a key={key} href={`#/${key}`} className={active === key ? 'on' : undefined} aria-current={active === key ? 'page' : undefined} draggable={false}>
+        <a key={key} href={`/${key}`} className={active === key ? 'on' : undefined} aria-current={active === key ? 'page' : undefined} draggable={false}>
           {/* The label in its own element, so the phone menu can fold it away completely when it shrinks */}
           {key === '' && fav ? <span className="bn-team"><TeamBadge code={fav} /></span> : <Icon name={icon} />}
           <span className="nl">{label}</span>

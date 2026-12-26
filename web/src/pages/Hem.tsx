@@ -64,17 +64,17 @@ function Overview() {
     <>
       <PageHead title={<>SHL<br />{cur.replace('-', '/')}</>}>
         <div className="kpis">
-          {first && <a className="kpi" href={`#/lag/${first.code}`}><span className="kpi-i"><TeamBadge code={first.code} size="md" /></span><span><b>{tName(first.code)}<em>{first.pts} p</em></b><small>Serieledare</small></span></a>}
-          {scorer && <a className="kpi" href={`#/spelare/${encodeURIComponent(scorer.id)}`}><span className="kpi-i"><Avatar id={scorer.id} name={scorer.name} team={scorer.team} eager /></span><span><b>{shortName(scorer.name)}<em className="dark">{scorer.pts} p</em></b><small>Poängligan</small></span></a>}
+          {first && <a className="kpi" href={`/lag/${first.code}`}><span className="kpi-i"><TeamBadge code={first.code} size="md" /></span><span><b>{tName(first.code)}<em>{first.pts} p</em></b><small>Serieledare</small></span></a>}
+          {scorer && <a className="kpi" href={`/spelare/${encodeURIComponent(scorer.id)}`}><span className="kpi-i"><Avatar id={scorer.id} name={scorer.name} team={scorer.team} eager /></span><span><b>{shortName(scorer.name)}<em className="dark">{scorer.pts} p</em></b><small>Poängligan</small></span></a>}
           {goals > 0 && <div className="kpi"><span className="kpi-i"><Icon name="chart" /></span><span><b className="num">{dec(goals)}</b><small>Mål per match</small></span></div>}
         </div>
       </PageHead>
       <div className="ov-row r-top">
-        <Panel title="Matchkalender" more={{ href: '#/matcher', label: 'Alla matcher' }}><CalendarDay team={fav} /></Panel>
+        <Panel title="Matchkalender" more={{ href: '/matcher', label: 'Alla matcher' }}><CalendarDay team={fav} /></Panel>
         <section className="panel myteam-card"><MyTeamSide /></section>
       </div>
       <div className="ov-row r-news">
-        <Panel title="Senaste resultat" more={{ href: '#/matcher/spelade', label: 'Alla resultat' }}>
+        <Panel title="Senaste resultat" more={{ href: '/matcher/spelade', label: 'Alla resultat' }}>
           {lastGames.length ? <ResultRow games={lastGames} /> : <Empty>Inga spelade matcher ännu.</Empty>}
         </Panel>
         <section className="panel news-card"><NewsBox /></section>
@@ -83,17 +83,17 @@ function Overview() {
       <div className="ov-row r-leaders">
         {/* The table right now: games being played count at their current score and the rows move as goals go in */}
         <Panel title="Tabell" extra={anyLive ? <span className="live-badge"><i className="live-dot" />Live</span> : undefined}
-          more={{ href: '#/tabell', label: 'Hela tabellen' }}>
+          more={{ href: '/tabell', label: 'Hela tabellen' }}>
           <div id="ov-table"><StandingsTable mode="stats" live /></div>
           <Legend />
         </Panel>
-        <Panel title="Spelare" more={{ href: '#/statistik', label: 'All statistik' }}>
+        <Panel title="Spelare" more={{ href: '/statistik', label: 'All statistik' }}>
           <Seg id="ov-sk-stat" label="Spelare: statistik" value={skStat} onChange={setSkStat} options={[['pts', 'Poäng'], ['g', 'Mål'], ['a', 'Assist']]} />
           <div id="ov-sk" className="fill">
             <LeaderList rows={[...season.skaters].sort((a, b) => skOrder(b) - skOrder(a))} val={skVal} avatars={false} sub={(p) => `${p.g}+${p.a} på ${p.gp} matcher`} />
           </div>
         </Panel>
-        <Panel title="Målvakter" more={{ href: '#/statistik', label: 'Alla målvakter' }}>
+        <Panel title="Målvakter" more={{ href: '/statistik', label: 'Alla målvakter' }}>
           <Seg id="ov-gk-stat" label="Målvakter: statistik" value={gkStat} onChange={setGkStat} options={[['svp', 'Rädd%'], ['gaa', 'GAA'], ['gsaa', 'GSAA']]} />
           <div id="ov-gk" className="fill">
             <LeaderList rows={season.goalies.filter((g) => g.gpi >= gmin).sort((a, b) => gkOrder(b) - gkOrder(a))} val={(g) => g} fmt={gkFmt} avatars={false} sub={(g) => `${g.gpi} matcher`} />
@@ -101,12 +101,12 @@ function Overview() {
         </Panel>
       </div>
       <div className="ov-row r-two">
-        <Panel title="Kommande matcher" more={{ href: '#/matcher', label: 'Alla matcher' }}>
+        <Panel title="Kommande matcher" more={{ href: '/matcher', label: 'Alla matcher' }}>
           {comingDays.length ? comingDays.map(([d, gs]) => (
             <div className="day" key={d}><h3>{d === today ? 'Idag' : fmtDay(d)}</h3>{gs.map((g) => <GameRow key={g.id} g={g} />)}</div>
           )) : <Empty>Inga fler matcher i grundserien.</Empty>}
         </Panel>
-        <Panel title="Slutspelsstrecket" more={{ href: '#/tabell/odds', label: 'Alla odds' }}>
+        <Panel title="Slutspelsstrecket" more={{ href: '/tabell/odds', label: 'Alla odds' }}>
           <PlayoffLine />
         </Panel>
       </div>
@@ -194,11 +194,11 @@ function LeagueHome({ gday, games, det }: { gday: string; games: Game[]; det: Re
   return (
     <>
       {games.length > 0 && <>
-        <Sec title={dayLabel(gday) === 'Idag' ? 'Matcher idag' : 'Nästa matchdag'} sub={fmtDay(gday)} more={games.length > 3 ? { href: `#/matcher/${gday}`, label: `Alla ${games.length} matcher` } : undefined} />
+        <Sec title={dayLabel(gday) === 'Idag' ? 'Matcher idag' : 'Nästa matchdag'} sub={fmtDay(gday)} more={games.length > 3 ? { href: `/matcher/${gday}`, label: `Alla ${games.length} matcher` } : undefined} />
         {games.slice(0, 3).map((g) => <GameCard key={g.id} g={g} d={det[g.id]} />)}
       </>}
-      <Panel title="Tabell" more={{ href: '#/tabell', label: 'Hela tabellen' }}><StandingsTable mode="stats" live /></Panel>
-      <Panel title="Poängliga" more={{ href: '#/statistik', label: 'All statistik' }}>
+      <Panel title="Tabell" more={{ href: '/tabell', label: 'Hela tabellen' }}><StandingsTable mode="stats" live /></Panel>
+      <Panel title="Poängliga" more={{ href: '/statistik', label: 'All statistik' }}>
         <LeaderList rows={lead} val={(p) => p.pts} n={5} avatars={false} sub={(p) => `${p.team} · ${p.g} mål, ${p.a} assist`} />
       </Panel>
     </>

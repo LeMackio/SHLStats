@@ -28,7 +28,7 @@ export function NyheterPage({ id }: { id: string }) {
         <Panel title="Fler nyheter">
           <div className="nlist">
             {others.map((o) => (
-              <a key={o.id} className="nitem" href={`#/nyheter/${encodeURIComponent(o.id)}`}>
+              <a key={o.id} className="nitem" href={`/nyheter/${encodeURIComponent(o.id)}`}>
                 {o.img ? <img src={o.img} alt="" loading="lazy" /> : <span />}
                 <span><span className="mini-lbl">{fmtDay(o.date)}</span><b translate="no">{o.title}</b></span>
               </a>

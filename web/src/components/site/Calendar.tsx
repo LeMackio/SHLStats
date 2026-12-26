@@ -61,10 +61,10 @@ export function Calendar({ team, day, onDay }: { team?: string | null; day?: str
           const props = { className: cls, style: k === 0 ? { gridColumnStart: blanks + 1 } : undefined }
           if (!list.length) return <span key={d} {...props}>{inner}</span>
           const link = { ...props, title, 'aria-label': `${k + 1} ${t(MONTH[m - 1].toLowerCase())}, ${title}` }
-          if (g) return <a key={d} {...link} href={`#/match/${g.id}`} onPointerEnter={(e) => { if (e.pointerType === 'mouse') onDay?.(d) }} onFocus={() => onDay?.(d)}>{inner}</a>
+          if (g) return <a key={d} {...link} href={`/match/${g.id}`} onPointerEnter={(e) => { if (e.pointerType === 'mouse') onDay?.(d) }} onFocus={() => onDay?.(d)}>{inner}</a>
           return onDay
             ? <button key={d} {...link} type="button" aria-pressed={d === day} onClick={() => onDay(d)}>{inner}</button>
-            : <a key={d} {...link} href={`#/matcher/${d}`} aria-current={d === day ? 'date' : undefined}>{inner}</a>
+            : <a key={d} {...link} href={`/matcher/${d}`} aria-current={d === day ? 'date' : undefined}>{inner}</a>
         })}
       </div>
     </div>
@@ -87,7 +87,7 @@ export function CalendarDay({ team }: { team?: string | null }) {
         {list.map((g) => {
           const on = isFinal(g) || isLive(g), side = (c: string) => <span className={styles.side}><TeamBadge code={c} size="md" /><b title={tName(c)}>{c}</b></span>
           return (
-            <a key={g.id} className={`${styles.game} ${team && (g.home === team || g.away === team) ? styles.mine : ''}`} href={`#/match/${g.id}`} aria-label={`${tName(g.home)} – ${tName(g.away)}`}>
+            <a key={g.id} className={`${styles.game} ${team && (g.home === team || g.away === team) ? styles.mine : ''}`} href={`/match/${g.id}`} aria-label={`${tName(g.home)} – ${tName(g.away)}`}>
               {side(g.home)}<span className={`${styles.mid} num`}>{on ? `${g.hs ?? 0}–${g.as ?? 0}` : fmtTime(g.start)}{isLive(g) && <i className="live-dot" />}</span>{side(g.away)}
             </a>
           )

@@ -29,7 +29,7 @@ export function GameRow({ g, dated = false }: { g: Game; dated?: boolean }) {
   }
   const isFav = fav && (g.home === fav || g.away === fav)
   return (
-    <a className={`grow ${isFav ? 'fav' : ''}`} href={`#/match/${g.id}`}>
+    <a className={`grow ${isFav ? 'fav' : ''}`} href={`/match/${g.id}`}>
       <div className="gr-when">
         {dated && <span className="gr-day">{fmtDay(g.start)}</span>}
         {live ? <span className="tag bad">LIVE</span> : done ? <span className="gr-st">{statusTxt(g)}</span> : <span className="gr-time num">{fmtTime(g.start)}</span>}
@@ -86,7 +86,7 @@ export function GameCard({ g, d, bare = false }: { g: Game; d?: GameDetails | nu
     const leadChip = (c: string, k: 'g' | 'a') => {
       const p = sk.filter((x) => x.team === c && x[k] > 0).sort((a, b) => b[k] - a[k] || b.pts - a.pts)[0]
       return p
-        ? <a className="gchip" href={`#/spelare/${encodeURIComponent(p.id)}`}><Avatar id={p.id} name={p.name} team={c} eager /><span className="gch-who"><b>{shortName(p.name)}</b><small>{c} · {p[k]} {k === 'g' ? 'mål' : 'assist'}</small></span></a>
+        ? <a className="gchip" href={`/spelare/${encodeURIComponent(p.id)}`}><Avatar id={p.id} name={p.name} team={c} eager /><span className="gch-who"><b>{shortName(p.name)}</b><small>{c} · {p[k]} {k === 'g' ? 'mål' : 'assist'}</small></span></a>
         : <div className="gchip empty"><span className="gch-who"><small>{c} · inga {k === 'g' ? 'mål' : 'assist'} än</small></span></div>
     }
     mid = <><div className="gc-goals">{leadChip(g.home, 'g')}{leadChip(g.away, 'g')}{leadChip(g.home, 'a')}{leadChip(g.away, 'a')}</div></>
@@ -105,7 +105,7 @@ export function GameCard({ g, d, bare = false }: { g: Game; d?: GameDetails | nu
       </div>
     )
   }
-  const open = () => go(`#/match/${g.id}`)
+  const open = () => go(`/match/${g.id}`)
   return (
     <article className={`gcard ${isFav && !bare ? 'fav' : ''} ${live ? 'is-live' : ''} ${bare ? 'gc-bare' : ''}`} tabIndex={0} role="link" aria-label={`${tName(g.home)} mot ${tName(g.away)}`}
       // Opens the match page when tapped anywhere except on a button or link inside it

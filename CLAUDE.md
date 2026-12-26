@@ -72,6 +72,14 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - Outside JSX use `t()`, or `pick(sv, en)` when the two are built differently. `translate="no"` on an element leaves its text
   alone (news from shl.se stays Swedish). Numbers go through `lib/format.ts`, which knows the decimal sign.
 
+## Addresses
+
+- Pages have real addresses (`/lag/DIF`), handled by `lib/router.ts`. Write plain links, `href="/tabell"`, or call `go()`; old
+  `/#/…` links still work. URLs of files start with `/`, since pages live at different depths.
+- `pages.mjs` writes a file per page with its title, description and preview picture (Google, Messenger, Discord), plus the
+  sitemap. A new page or tab goes there too, or its address answers 404 to them. `npm run dev` doesn't show any of this: build,
+  run `node assemble-site.mjs` and serve `site/`.
+
 ## Screen sizes
 
 - `--page` (width) and `--z` (zoom) at the top of `look.css` fit the page to the window. A bigger monitor gets a wider page, not
@@ -102,9 +110,6 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 
 ## Live scores
 
-- To see a live game without waiting for one: `http://localhost:5173/?testmatch#/match/testmatch`. Buttons at the side add
-  goals, shots, penalties and periods (`web/src/dev/testMatch.tsx`, never part of the build). `?testmatch=enkel` answers like a
-  relay without `/box` and line-ups.
 - The match page builds a live game from the relay's events (`liveDetails` / `liveBox` in `web/src/data/games.ts`), and uses the
   same data after the final whistle until the site's own file for the game exists. `/box/<id>` adds ice time, plus/minus and
   the like; without it those columns are hidden.

@@ -114,7 +114,7 @@ function Match({ g, want }: { g: Game; want: string }) {
   }
   // Home on the left, away on the right (the usual order, so no label)
   const team = (c: string) => (
-    <a className="mteam" href={`#/lag/${c}`}><TeamBadge code={c} size="xl" /><b>{tName(c)}</b>{rec(c)}</a>
+    <a className="mteam" href={`/lag/${c}`}><TeamBadge code={c} size="xl" /><b>{tName(c)}</b>{rec(c)}</a>
   )
 
   let body: ReactNode
@@ -273,7 +273,7 @@ function H2H({ g }: { g: Game }) {
               {(all ? meet : meet.slice(0, 5)).map((m, i) => (
                 <tr key={i}>
                   <td className="l">{m.s}</td><td className="l">{fmtDate(m.d)}</td><td className="l"><TeamLink code={m.home} name /></td>
-                  <td className="hl">{m.id ? <a href={`#/match/${m.id}`}>{m.hs}–{m.as}</a> : `${m.hs}–${m.as}`}{m.ex && <> <span className="faint">ÖT</span></>}</td>
+                  <td className="hl">{m.id ? <a href={`/match/${m.id}`}>{m.hs}–{m.as}</a> : `${m.hs}–${m.as}`}{m.ex && <> <span className="faint">ÖT</span></>}</td>
                   <td className="l"><TeamLink code={m.away} name /></td>
                 </tr>
               ))}

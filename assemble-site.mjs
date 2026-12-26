@@ -3,6 +3,7 @@
 // its own (node assemble-site.mjs) to refresh the app without fetching new data.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { writePages } from './pages.mjs';
 
 export function assembleSite() {
   if (!existsSync('web/dist/index.html')) throw new Error('The app is not built yet: run npm --prefix web run build first');
@@ -17,6 +18,7 @@ export function assembleSite() {
     .replace('</head>', `<script>window.SHL_BUILD = '${BUILD}';</script>\n</head>`));
   writeFileSync('site/sw.js', readFileSync('site/sw.js', 'utf8').replaceAll('__BUILD__', BUILD));
   writeFileSync('site/.nojekyll', '');
+  writePages(); // last: every page's file is a copy of the finished index.html
   return BUILD;
 }
 

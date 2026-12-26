@@ -78,7 +78,7 @@ function Feature({ p, value, seen }: { p: LeaderRow; value: string; seen: boolea
       {seen && <OutlineLogo key={p.team} code={p.team} fallback={teams[p.team]?.logo} plan always />}
       <div className={styles.info}>
         <div className={styles.who}>
-          <a className={styles.name} href={`#/spelare/${encodeURIComponent(p.id)}`}>{p.name}</a>
+          <a className={styles.name} href={`/spelare/${encodeURIComponent(p.id)}`}>{p.name}</a>
           <span className={styles.meta}><TeamBadge code={p.team} />{p.team} · #{p.num ?? '–'} · {POS_SHORT[p.pos] || 'F'}</span>
         </div>
         <span className={`${styles.value} num`}><CountUp text={value} dur={450} /></span>

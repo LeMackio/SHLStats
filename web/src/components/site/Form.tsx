@@ -17,7 +17,7 @@ export function Form({ code, n = 5 }: { code: string; n?: number }) {
         const r = resultFor(g, code), home = g.home === code, opp = home ? g.away : g.home, score = home ? `${g.hs}–${g.as}` : `${g.as}–${g.hs}`
         const label = `${WORD[r]} · ${tName(opp)} · ${score}`
         return (
-          <a key={g.id} className={`${styles.g} ${r === 'v' || r === 'ov' ? styles.win : ''}`} href={`#/match/${g.id}`} title={label} aria-label={label}>
+          <a key={g.id} className={`${styles.g} ${r === 'v' || r === 'ov' ? styles.win : ''}`} href={`/match/${g.id}`} title={label} aria-label={label}>
             <TeamBadge code={opp} /><b className="num">{score}</b><i />
           </a>
         )

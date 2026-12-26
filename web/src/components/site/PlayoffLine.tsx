@@ -21,7 +21,7 @@ export function PlayoffLine() {
           <Fragment key={r.code}>
             {i === PLACES && <li className={styles.cut} role="separator" />}
             <li>
-              <a className={`${styles.row} ${r.code === fav ? styles.fav : ''}`} href={`#/lag/${r.code}`} style={{ '--p': `${p * 100}%`, '--n': i } as CSSProperties}>
+              <a className={`${styles.row} ${r.code === fav ? styles.fav : ''}`} href={`/lag/${r.code}`} style={{ '--p': `${p * 100}%`, '--n': i } as CSSProperties}>
                 <span className={`${styles.rank} num`}>{r.rank}</span><TeamBadge code={r.code} size="md" /><b>{tName(r.code)}</b>
                 <span className={`${styles.gap} num`} title="Poäng till strecket">{gap ? signed(gap) : '±0'} p</span>
                 <span className={`${styles.chance} num`} title="Chans till slutspel">{oddsTxt(p)}</span>

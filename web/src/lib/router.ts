@@ -1,10 +1,14 @@
 import { useSyncExternalStore } from 'react'
 import { pageTransition } from './pageTransition'
 
-// Hash routing like the original site (#/tabell, #/spelare/<id>/karriar …), so every old link keeps working
-// and the site runs from any static host without server rewrites.
+// Every page has an address of its own (/tabell, /spelare/<id>/karriar …). On the published site each is a file that
+// ../../../pages.mjs writes, so search engines and link previews can read it; inside the app a click only swaps the page.
 
-const addressPath = () => decodeURIComponent(location.hash.replace(/^#/, '')) || '/'
+// Without the slash the host adds at the end
+export const addressPath = () => decodeURIComponent(location.pathname).replace(/\/+$/, '') || '/'
+// The site's addresses used to be /#/tabell: old links and bookmarks move to the new address
+const fromOldLink = () => { if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1)) }
+fromOldLink()
 
 // The path on screen. It follows the address, but a new page waits for its file (preload) and arrives with a transition.
 let path = addressPath()
@@ -20,18 +24,34 @@ export const onPreload = (f: typeof preload) => { preload = f }
 // A page with its id, without the tab: /lag/DIF/trupp and /lag/DIF are the same page
 const pageOf = (p: string) => { const s = p.split('/'); return SUB_PAGES.includes(s[1]) ? s.slice(0, 3).join('/') : `/${s[1] || ''}` }
 
-window.addEventListener('hashchange', async () => {
-  const to = addressPath(), mine = ++turn, isNew = pageOf(to) !== pageOf(path)
+async function arrive() {
+  fromOldLink()
+  const to = addressPath()
+  if (to === path) { turn++; return }
+  const mine = ++turn, isNew = pageOf(to) !== pageOf(path)
   const commit = () => { path = to; entered = isNew; subs.forEach((cb) => cb()) }
   if (!isNew) return commit()
   await Promise.race([preload(to, true).catch(() => {}), new Promise((r) => setTimeout(r, 400))])
   if (mine === turn) pageTransition(path, to, commit)
+}
+window.addEventListener('popstate', arrive)
+export const go = (to: string) => {
+  if (to === addressPath()) return
+  history.pushState(null, '', to)
+  arrive()
+}
+// Ordinary links work as they are: a plain click stays in the app, anything else (a new tab, a download) is left to the browser
+document.addEventListener('click', (e) => {
+  const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="/"]')
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return
+  e.preventDefault()
+  go(a.getAttribute('href')!)
 })
 // Pointing at a link starts loading its page's code, pressing it also the data
 for (const type of ['pointerover', 'pointerdown'] as const) {
   document.addEventListener(type, (e) => {
-    const href = (e.target as Element).closest?.('a[href^="#/"]')?.getAttribute('href')
-    if (href) preload(href.slice(1), type === 'pointerdown').catch(() => {})
+    const href = (e.target as Element).closest?.('a[href^="/"]')?.getAttribute('href')
+    if (href) preload(href, type === 'pointerdown').catch(() => {})
   }, { passive: true })
 }
 
@@ -55,5 +75,3 @@ export const TITLES: Record<string, string> = {
 }
 // Sub pages get a back arrow on phones
 export const SUB_PAGES = ['match', 'spelare', 'lag', 'nyheter']
-
-export const go = (hash: string) => { location.hash = hash }

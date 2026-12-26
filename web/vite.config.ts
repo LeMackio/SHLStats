@@ -30,8 +30,8 @@ const ownJsxRuntime = (): Plugin => ({
 
 // https://vite.dev/config/
 export default defineConfig({
-  // Relative asset URLs, so the site works from a GitHub Pages sub path
-  base: './',
+  // Absolute asset URLs: pages live at different depths (/tabell, /lag/DIF)
+  base: '/',
   // jsxImportSource: text in JSX is translated on its way to the page (src/i18n)
   plugins: [react({ jsxImportSource: '@/i18n' }), ownJsxRuntime(), tailwindcss(), serveSiteData()],
   define: {

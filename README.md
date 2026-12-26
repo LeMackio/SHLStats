@@ -8,6 +8,7 @@ An independent SHL stats site in Swedish: overview, games and match pages, stand
 - `model.mjs` holds the team ratings, game odds and the season/playoff simulation.
 - `fetch-data.mjs` pulls data from shl.se's public stats feeds, runs the model and writes the data into `site/data`.
 - `assemble-site.mjs` puts the built app next to the data in `site/` and stamps the build's version. `fetch-data.mjs` runs it at the end.
+- `pages.mjs` gives every page its own file with a title, a description and a preview picture, and writes the sitemap.
 - `history/odds.json` stores playoff odds per matchday. The workflow commits it automatically.
 - `live-relay/` is the small Cloudflare Worker behind live scores and push notifications.
 - `.github/workflows/refresh.yml` runs the build on a schedule and deploys to GitHub Pages.
@@ -16,7 +17,7 @@ Finished seasons, finished games and headshot links are cached in `cache/`, so e
 
 ## Build locally
 
-Requires Node 22 or newer (the app's build tools need it).
+Requires Node 22.18 or newer (the app's build tools need it).
 
 ```
 npm ci --prefix web

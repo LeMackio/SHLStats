@@ -266,7 +266,7 @@ export function LineupGrid({ L, code, absent: showAbsent = false }: { L: Lineup 
   const chip = (r: LineupPlayer | undefined, i: number) => {
     if (!r) return <span key={i} className="lu-p empty" />
     const inner = <><Avatar id={r.id} name={r.name} team={code} eager /><b>{shortName(r.name)}</b><small>#{r.num ?? '–'}{POS_SHORT[r.pos || ''] ? ` · ${POS_SHORT[r.pos || '']}` : ''}</small></>
-    return r.id ? <a key={i} className="lu-p" href={`#/spelare/${encodeURIComponent(r.id)}`}>{inner}</a> : <div key={i} className="lu-p">{inner}</div>
+    return r.id ? <a key={i} className="lu-p" href={`/spelare/${encodeURIComponent(r.id)}`}>{inner}</a> : <div key={i} className="lu-p">{inner}</div>
   }
   const row = (lab: string, list: LineupPlayer[] | undefined, n: number) => (
     <div className="lu-row" key={lab}><span className="lu-lab">{lab}</span><div className={`lu-chips n${n}`}>{Array.from({ length: n }, (_, i) => chip(list?.[i], i))}</div></div>
@@ -284,7 +284,7 @@ export function LineupGrid({ L, code, absent: showAbsent = false }: { L: Lineup 
           <span className="lu-lab" title="Ordinarie spelare utanför uppställningen">Saknas</span>
           <div className="lu-chips n3">
             {absent.map((p) => (
-              <a key={p.id} className="lu-p out" href={`#/spelare/${encodeURIComponent(p.id)}`} title={`${p.name}: ${p.gp} matcher i år, inte med i uppställningen`}>
+              <a key={p.id} className="lu-p out" href={`/spelare/${encodeURIComponent(p.id)}`} title={`${p.name}: ${p.gp} matcher i år, inte med i uppställningen`}>
                 <Avatar id={p.id} name={p.name} team={code} eager /><b>{shortName(p.name)}</b><small>#{p.num ?? '–'}{POS_SHORT[p.pos || ''] ? ` · ${POS_SHORT[p.pos || '']}` : ''} · {p.gp} M</small>
               </a>
             ))}
@@ -354,7 +354,7 @@ export function PlayerCard({ x, link = true }: { x: Card; link?: boolean }) {
         <div className="pc-war"><span className="lbl">Påverkan</span><span className="big num">{Math.round(x.impact * 100)}%</span></div>
         <div className="pc-info">
           <div className="pc-team"><TeamBadge code={x.team} size="md" /><span>{tName(x.team)} · #{x.num ?? '–'} · {x.grp === 'G' ? 'MV' : POS_SHORT[x.pos] || 'F'}</span></div>
-          <h3 className="pc-name">{link ? <a href={`#/spelare/${encodeURIComponent(x.id)}`}>{name}</a> : name}</h3>
+          <h3 className="pc-name">{link ? <a href={`/spelare/${encodeURIComponent(x.id)}`}>{name}</a> : name}</h3>
           <div className="pc-meta"><span>Ålder <b>{ageOf(x.born)}</b></span><span>Roll <b>{x.role || '–'}</b></span></div>
         </div>
       </div>
@@ -418,7 +418,7 @@ export function NewsBox() {
       }}>
       <div className="nslides">
         {news.map((item, k) => (
-          <a key={item.id} className={`nslide ${k === i ? 'on' : ''}`} href={`#/nyheter/${encodeURIComponent(item.id)}`} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1}>
+          <a key={item.id} className={`nslide ${k === i ? 'on' : ''}`} href={`/nyheter/${encodeURIComponent(item.id)}`} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1}>
             {item.img && <img src={item.img} alt="" loading={k ? 'lazy' : undefined} />}
             <span className="nslide-shade" />
             <span className="nslide-text"><span className="nslide-meta">{item.label ? `${item.label} · ` : ''}{fmtDay(item.date)}</span><b translate="no">{item.title}</b><span translate="no" className="nslide-intro">{item.intro}</span></span>

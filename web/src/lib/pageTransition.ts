@@ -47,19 +47,20 @@ const loaded = () => Promise.race([
   new Promise((r) => setTimeout(r, 200)),
 ])
 
+let swiped = false
 let clicked: { link: Element; at: number } | null = null
 document.addEventListener('click', (e) => {
-  const link = (e.target as Element).closest?.('a[href^="#/"]')
+  const link = (e.target as Element).closest?.('a[href^="/"]')
   clicked = link ? { link, at: performance.now() } : null
+  swiped = false
 }, true)
 // A swipe back on a phone is already animated by the browser
-let swiped = false
 window.addEventListener('popstate', (e) => { swiped = !!(e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition })
 
 export function pageTransition(from: string, to: string, commit: () => void) {
   const now = () => flushSync(commit)
   if (!document.startViewTransition || swiped || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return now()
-  const link = clicked && performance.now() - clicked.at < 1500 && clicked.link.getAttribute('href') === `#${to}` ? clicked.link : null
+  const link = clicked && performance.now() - clicked.at < 1500 && clicked.link.getAttribute('href') === to ? clicked.link : null
   let old = inLink(to, link)
   const forward = old.size > 0
   if (!forward) old = inHeader(from)
@@ -74,7 +75,7 @@ export function pageTransition(from: string, to: string, commit: () => void) {
     now()
     mark(old, false)
     if (forward) await loaded()
-    next = forward ? inHeader(to) : inLink(from, [...document.querySelectorAll(`a[href="#${CSS.escape(from).replace(/\\\//g, '/')}"]`)].find((a) => inLink(from, a).size > 0))
+    next = forward ? inHeader(to) : inLink(from, [...document.querySelectorAll(`a[href="${CSS.escape(from).replace(/\\\//g, '/')}"]`)].find((a) => inLink(from, a).size > 0))
     mark(next, true)
   })
   move.ready.catch(() => { /* skipped: a newer page change took over */ })

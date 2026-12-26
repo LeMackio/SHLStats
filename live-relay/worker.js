@@ -228,7 +228,7 @@ async function checkGames(env) {
   if (!fresh.length) return;
   // Store the texts per team for the service worker, then wake the phones that follow those teams
   const byTeam = {};
-  for (const [ev, g] of fresh) for (const c of [g.home, g.away]) (byTeam[c] ??= []).push({ ...ev, at: now, url: `${SITE}/#/match/${g.id}` });
+  for (const [ev, g] of fresh) for (const c of [g.home, g.away]) (byTeam[c] ??= []).push({ ...ev, at: now, url: `${SITE}/match/${g.id}` });
   for (const [c, list] of Object.entries(byTeam)) await putJson(env, `ev:${c}`, [...list, ...(await getJson(env, `ev:${c}`, []))].slice(0, 20), 2 * 86400);
   const gone = new Set();
   for (const s of subs) {

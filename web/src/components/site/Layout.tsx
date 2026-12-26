@@ -58,7 +58,7 @@ const TAB_ICON: Record<string, string> = {
 }
 export type TabDef = { key: string; label: ReactNode; count?: ReactNode; icon?: string }
 
-// A row of tabs that are links (#/tabell, #/tabell/odds …), as pills with a sliding highlight
+// A row of tabs that are links (/tabell, #/tabell/odds …), as pills with a sliding highlight
 export function RouteTabs({ base, tabs, active }: { base: string; tabs: TabDef[]; active: string }) {
   const ref = useRef<HTMLElement>(null)
   // Wider than the screen (phones): scroll so the open tab is in view
@@ -70,7 +70,7 @@ export function RouteTabs({ base, tabs, active }: { base: string; tabs: TabDef[]
     <nav className="tabs has-ind" aria-label="Flikar" ref={ref}>
       <SlideIndicator kind="pill" active=".on" groupKey={`tabs${base}`} dep={active} />
       {tabs.map((t) => (
-        <a key={t.key} href={`#${base}${t.key ? '/' + t.key : ''}`} className={t.key === active ? 'on' : undefined} aria-current={t.key === active ? 'page' : undefined}>
+        <a key={t.key} href={`${base}${t.key ? '/' + t.key : ''}`} className={t.key === active ? 'on' : undefined} aria-current={t.key === active ? 'page' : undefined}>
           <Icon name={t.icon || TAB_ICON[t.key]} />{t.label}{t.count ? <span className="count">{t.count}</span> : null}
         </a>
       ))}
@@ -78,11 +78,11 @@ export function RouteTabs({ base, tabs, active }: { base: string; tabs: TabDef[]
   )
 }
 
-// A page's views (#/tabell, #/tabell/odds …) as Arc's segmented control: full width on phones
+// A page's views (/tabell, #/tabell/odds …) as Arc's segmented control: full width on phones
 export function PageSwitch({ base, tabs, active, label = 'Visa' }: { base: string; tabs: { key: string; label: string }[]; active: string; label?: string }) {
   return (
     <div className="page-switch">
-      <SegmentedControl className={switchStyles.fill} label={label} value={active} onValueChange={(k) => go(`#${base}${k ? '/' + k : ''}`)}
+      <SegmentedControl className={switchStyles.fill} label={label} value={active} onValueChange={(k) => go(`${base}${k ? '/' + k : ''}`)}
         options={tabs.map((t) => ({ value: t.key, label: t.label }))} />
     </div>
   )
@@ -94,7 +94,7 @@ export function SegLinks({ base, tabs, active }: { base: string; tabs: TabDef[];
     <nav className="seg seg-links has-ind" aria-label="Flikar">
       <SlideIndicator kind="pill" active=".on" groupKey={`seg-links${base}`} dep={active} />
       {tabs.map((t) => (
-        <a key={t.key} href={`#${base}${t.key ? '/' + t.key : ''}`} className={t.key === active ? 'on' : undefined} aria-current={t.key === active ? 'page' : undefined}>{t.label}</a>
+        <a key={t.key} href={`${base}${t.key ? '/' + t.key : ''}`} className={t.key === active ? 'on' : undefined} aria-current={t.key === active ? 'page' : undefined}>{t.label}</a>
       ))}
     </nav>
   )

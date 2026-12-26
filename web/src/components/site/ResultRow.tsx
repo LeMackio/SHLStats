@@ -11,7 +11,7 @@ export function ResultRow({ games }: { games: Game[] }) {
     <div className={styles.wrap}>
       <div className={styles.grid}>
         {games.map((g, i) => (
-          <a key={g.id} className={`${styles.g} ${i ? '' : styles.first}`} href={`#/match/${g.id}`}>
+          <a key={g.id} className={`${styles.g} ${i ? '' : styles.first}`} href={`/match/${g.id}`}>
             <small>{fmtDay(g.start)}{g.so ? ' · Straffar' : g.ot ? ' · Övertid' : ''}</small>
             <span className={styles.teams}>
               {([[g.home, g.hs!, g.as!], [g.away, g.as!, g.hs!]] as const).map(([c, us, them]) => (

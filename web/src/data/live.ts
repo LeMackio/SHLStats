@@ -80,17 +80,10 @@ export async function loadBox(id: string): Promise<LiveBox | null> {
   return BOX[id]?.data ?? null
 }
 
-// Everything on screen that follows a game asks again at its own pace, and at once on refreshLive()
-const followers = new Set<() => void>()
-export const onRefresh = (f: () => void) => { followers.add(f); return () => { followers.delete(f) } }
-export function refreshLive() {
-  for (const c of [...Object.values(LIVE), ...Object.values(BOX)]) c.at = 0
-  for (const f of followers) f()
-}
 export function pollLive(f: () => void, ms: number) {
   f()
-  const t = setInterval(() => { if (!document.hidden) f() }, ms), stop = onRefresh(f)
-  return () => { clearInterval(t); stop() }
+  const t = setInterval(() => { if (!document.hidden) f() }, ms)
+  return () => clearInterval(t)
 }
 
 export const PERIOD_NAME = (p: number) => p === 4 ? 'Förlängning' : p >= 5 ? 'Straffar' : `Period ${p}`

@@ -23,6 +23,4 @@ const start = () => createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// While developing, ?testmatch adds a pretend live game with buttons (src/dev/testMatch.tsx)
-if (import.meta.env.DEV && new URLSearchParams(location.search).has('testmatch')) Promise.all([import('./dev/testMatch'), startLang()]).then(start)
-else startLang().then(start)
+startLang().then(start)

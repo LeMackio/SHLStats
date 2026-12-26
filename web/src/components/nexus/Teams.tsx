@@ -21,7 +21,7 @@ export function XgByGame({ shots }: { shots: Shot[] }) {
   return (
     <div className={styles.teams}>
       {rows.map((r) => (
-        <a key={r.code} className={`${styles.team} ${r.code === fav ? styles.mine : ''}`} href={`#/lag/${r.code}`}>
+        <a key={r.code} className={`${styles.team} ${r.code === fav ? styles.mine : ''}`} href={`/lag/${r.code}`}>
           <span><TeamBadge code={r.code} />{r.code}<b className="num">{pct1(r.share * 100)} %</b></span>
           <span className={styles.games} role="img" aria-label={`${tName(r.code)}: ${pct1(r.share * 100)} %`}>{r.games.map((g, i) => <i key={i} className={g.share >= 0.5 ? styles.up : undefined} title={`Mot ${g.opp}: ${d2(g.f)}–${d2(g.a)} xG`} style={{ '--h': `${Math.max(3, Math.min(1, Math.abs(g.share - 0.5) * 3) * 28)}px` } as CSSProperties} />)}</span>
         </a>
@@ -41,7 +41,7 @@ export function ShotMix({ shots, E, against }: { shots: Shot[]; E: Edge; against
     <>
       <div className={styles.key}><span><i style={{ background: 'color-mix(in srgb, var(--text) 20%, transparent)' }} />Enkla</span><span><i style={{ background: 'color-mix(in srgb, var(--text) 45%, transparent)' }} />Medel</span><span><i style={{ background: 'var(--text)' }} />Farliga</span><span style={{ marginLeft: 'auto' }}>Chans per skott</span></div>
       <ol className={styles.mix}>{rows.map((r) => (
-        <li key={r.code}><a href={`#/lag/${r.code}`} title={`Snittavstånd ${pct1(r.dist)} m`}><TeamBadge code={r.code} />{r.code}<span className={styles.stack}>{r.parts.map((p, i) => <i key={i} style={{ '--w': `${p * 100}%` } as CSSProperties} />)}</span><b className="num">{pct1(r.avg)} %</b></a></li>
+        <li key={r.code}><a href={`/lag/${r.code}`} title={`Snittavstånd ${pct1(r.dist)} m`}><TeamBadge code={r.code} />{r.code}<span className={styles.stack}>{r.parts.map((p, i) => <i key={i} style={{ '--w': `${p * 100}%` } as CSSProperties} />)}</span><b className="num">{pct1(r.avg)} %</b></a></li>
       ))}</ol>
     </>
   )
@@ -58,7 +58,7 @@ export function UnderTheHood({ shots }: { shots: Shot[] }) {
   }).filter((r) => r.n)
   type R = (typeof rows)[number]
   const cols: Col<R>[] = [
-    { k: 'name', label: 'Lag', l: true, asc: true, h: (r) => <a className="teamcell" href={`#/lag/${r.code}`}><TeamBadge code={r.code} size="md" /><div className="nm"><b>{r.code}</b></div></a> },
+    { k: 'name', label: 'Lag', l: true, asc: true, h: (r) => <a className="teamcell" href={`/lag/${r.code}`}><TeamBadge code={r.code} size="md" /><div className="nm"><b>{r.code}</b></div></a> },
     { k: 'ev', label: 'xG% 5–5', title: 'Andel av de förväntade målen i lika styrka', f: pct1 },
     { k: 'ppx', label: 'PP xG/M', title: 'Förväntade mål i powerplay per match', f: d2 },
     { k: 'pkx', label: 'BP xG mot/M', title: 'Förväntade mål emot i boxplay per match', asc: true, f: d2 },

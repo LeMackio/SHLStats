@@ -26,7 +26,7 @@ export function TeamScatter({ rows, what = ['gjorda', 'insläppta'], corners = [
   const [x0, x1] = [Math.min(...pts.map((r) => r.x)), Math.max(...pts.map((r) => r.x))], [y0, y1] = [Math.min(...pts.map((r) => r.y)), Math.max(...pts.map((r) => r.y))]
   return (
     <div className={styles.wrap}>
-      <a className={styles.read} href={`#/lag/${sel.code}`}>
+      <a className={styles.read} href={`/lag/${sel.code}`}>
         <TeamBadge code={sel.code} size="md" /><b><i className={styles.long}>{sel.name}</i><i className={styles.short}>{sel.code}</i></b>
         <span><b className="num">{dec(sel.x, 2)}</b><small>{what[0]}</small></span><span><b className="num">{dec(sel.y, 2)}</b><small>{what[1]}</small></span>
       </a>
@@ -52,7 +52,7 @@ export function TeamScatter({ rows, what = ['gjorda', 'insläppta'], corners = [
               <text className={styles.lbl} x="14" y={H - 14}>{corners[2]}</text><text className={styles.lbl} x={W - 14} y={H - 14} textAnchor="end">{corners[3]}</text>
               <line className={styles.guide} x1={cx} x2={me.px} y1={me.py} y2={me.py} /><line className={styles.guide} x1={me.px} x2={me.px} y1={cy} y2={me.py} />
               {[...at].sort((a, b) => Number(a.code === sel.code) - Number(b.code === sel.code)).map((p) => (
-                <a key={p.code} className={`${styles.team} ${p.code === sel.code ? styles.sel : ''}`} href={`#/lag/${p.code}`} aria-label={`${p.name}: ${dec(p.x, 2)} ${what[0]}, ${dec(p.y, 2)} ${what[1]}`}
+                <a key={p.code} className={`${styles.team} ${p.code === sel.code ? styles.sel : ''}`} href={`/lag/${p.code}`} aria-label={`${p.name}: ${dec(p.x, 2)} ${what[0]}, ${dec(p.y, 2)} ${what[1]}`}
                   onPointerEnter={() => setPick(p.code)} onFocus={() => setPick(p.code)}
                   onClick={(e) => { if (matchMedia('(hover: none)').matches && pick !== p.code) { e.preventDefault(); setPick(p.code) } }}>
                   <circle cx={p.px} cy={p.py} r={S * 0.62} fill="transparent" />

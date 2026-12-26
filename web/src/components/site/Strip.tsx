@@ -53,7 +53,7 @@ export function Strip() {
             ...byDate.get(d)!.map((g) => {
               const done = isFinal(g), live = isLive(g), isFav = fav && (g.home === fav || g.away === fav)
               return (
-                <a key={g.id} className={`s-game ${isFav ? 'fav' : ''}`} href={`#/match/${g.id}`} draggable={false} title={`${tName(g.home)} – ${tName(g.away)}`}>
+                <a key={g.id} className={`s-game ${isFav ? 'fav' : ''}`} href={`/match/${g.id}`} draggable={false} title={`${tName(g.home)} – ${tName(g.away)}`}>
                   {live ? <LiveStatus g={g} /> : <div className="s-status"><span>{statusTxt(g)}</span></div>}
                   {done || live
                     ? <>{row(g.away, score(g.as), done && g.as! < g.hs!)}{row(g.home, score(g.hs), done && g.hs! < g.as!)}</>

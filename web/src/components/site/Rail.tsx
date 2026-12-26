@@ -20,7 +20,7 @@ export function Rail({ path, onSearch }: { path: string; onSearch: () => void })
   const onTeam = !!fav && path.split('/')[1] === 'lag' && path.split('/')[2] === fav
   const active = onTeam ? 'team' : navKey(segOf(path))
   const link = (key: string, to: string, label: string, icon: React.ReactNode) => (
-    <a key={key} className={`rail-i ${active === key ? 'on' : ''}`} href={`#/${to}`} aria-label={label} aria-current={active === key ? 'page' : undefined}>{icon}<span className="rail-t">{label}</span></a>
+    <a key={key} className={`rail-i ${active === key ? 'on' : ''}`} href={`/${to}`} aria-label={label} aria-current={active === key ? 'page' : undefined}>{icon}<span className="rail-t">{label}</span></a>
   )
   return (
     <nav className="rail" aria-label="Sidor">

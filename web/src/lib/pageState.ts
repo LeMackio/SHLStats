@@ -11,5 +11,5 @@ export function useKeptState<T>(key: string, init: T | (() => T)) {
 
 // The team picked in a two-team toggle, remembered per page, so a live page that redraws keeps showing the same team
 export function useTeamSide() {
-  return useKeptState<'home' | 'away'>(`tt|${location.hash}`, 'home')
+  return useKeptState<'home' | 'away'>(`tt|${location.pathname}`, 'home')
 }

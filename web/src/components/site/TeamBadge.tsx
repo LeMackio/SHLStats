@@ -20,7 +20,7 @@ export function TeamBadge({ code, size = '' }: { code: string; size?: '' | 'md' 
 export function TeamLink({ code, name = false, size = '' }: { code: string; name?: boolean; size?: '' | 'md' | 'lg' | 'xl' }) {
   const { tName } = useData()
   return (
-    <a className="teamlink" href={`#/lag/${encodeURIComponent(code)}`}>
+    <a className="teamlink" href={`/lag/${encodeURIComponent(code)}`}>
       <TeamBadge code={code} size={size} />
       {name && <span>{tName(code)}</span>}
     </a>
@@ -28,7 +28,7 @@ export function TeamLink({ code, name = false, size = '' }: { code: string; name
 }
 
 export const PlayerLink = ({ id, name }: { id?: string | null; name: string }) =>
-  id ? <a href={`#/spelare/${encodeURIComponent(id)}`}>{name}</a> : <>{name}</>
+  id ? <a href={`/spelare/${encodeURIComponent(id)}`}>{name}</a> : <>{name}</>
 
 // Small round headshot on a team-tinted disc; the initials show when there is no photo or it fails to load
 export function Avatar({ id, name, team, size = '', eager = false }: { id?: string | null; name: string; team: string; size?: '' | 'md'; eager?: boolean }) {

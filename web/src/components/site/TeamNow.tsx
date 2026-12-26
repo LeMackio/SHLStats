@@ -41,7 +41,7 @@ export function TeamNow({ f }: { f: string }) {
   const row = (g: Game) => {
     const home = g.home === f, opp = home ? g.away : g.home, on = isLive(g), played = isFinal(g)
     return (
-      <a key={g.id} className={styles.game} href={`#/match/${g.id}`}>
+      <a key={g.id} className={styles.game} href={`/match/${g.id}`}>
         <TeamBadge code={opp} size="md" />
         <span>
           <b>{tName(opp)}</b>
@@ -54,13 +54,13 @@ export function TeamNow({ f }: { f: string }) {
   return (
     <div className={styles.card} style={{ '--tc': vivid(teamHue(f)) } as CSSProperties}>
       <OutlineLogo code={f} fallback={teams[f]?.logo} />
-      <a className={styles.name} href={`#/lag/${f}`}>{tName(f)}</a>
+      <a className={styles.name} href={`/lag/${f}`}>{tName(f)}</a>
       {me && <div className={styles.stand}><b>{ordinal(me.rank)}</b><span><RollNumber id={`tn-${f}`} value={me.pts} /> poäng</span></div>}
       <Form code={f} />
       <div className={styles.split}>
         <div className={styles.games}>{next && row(next)}{last && row(last)}</div>
         <ol className={styles.top}>
-          {top.map((p) => <li key={p.id}><a href={`#/spelare/${encodeURIComponent(p.id)}`}><Avatar id={p.id} name={p.name} team={f} eager /><b>{p.name}</b><span className="num">{p.pts}</span></a></li>)}
+          {top.map((p) => <li key={p.id}><a href={`/spelare/${encodeURIComponent(p.id)}`}><Avatar id={p.id} name={p.name} team={f} eager /><b>{p.name}</b><span className="num">{p.pts}</span></a></li>)}
         </ol>
       </div>
     </div>

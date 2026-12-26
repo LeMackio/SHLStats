@@ -41,7 +41,7 @@ export function StandingsTable({ mode = 'full', live = false }: { mode?: 'full' 
                 <motion.tr key={r.code} layout={reduced ? false : 'position'} transition={{ type: 'spring', stiffness: 420, damping: 38 }} className={cls || undefined}>
                   <td className="rank" style={{ '--zone': rankZone(r.rank) } as React.CSSProperties}>{r.rank}</td>
                   <td className="l">
-                    <a className="teamcell" href={playing ? `#/match/${r.live!.id}` : `#/lag/${r.code}`} title={playing ? `${tName(r.live!.home)} ${r.live!.hs}–${r.live!.as} ${tName(r.live!.away)}` : undefined}>
+                    <a className="teamcell" href={playing ? `/match/${r.live!.id}` : `/lag/${r.code}`} title={playing ? `${tName(r.live!.home)} ${r.live!.hs}–${r.live!.as} ${tName(r.live!.away)}` : undefined}>
                       <TeamBadge code={r.code} /><div className="nm"><b>{r.code}</b></div>
                       {playing && <i className="live-dot" aria-label="Spelar nu" />}
                       {moved !== 0 && <span className={`lt-move ${moved > 0 ? 'up' : 'down'}`} aria-label={`${Math.abs(moved)} ${moved > 0 ? 'upp' : 'ner'}`}>{moved > 0 ? '▲' : '▼'}{Math.abs(moved)}</span>}
@@ -81,7 +81,7 @@ export function StandingsTable({ mode = 'full', live = false }: { mode?: 'full' 
             return (
               <tr key={r.code} className={cls || undefined}>
                 <td className="rank" style={{ '--zone': rankZone(rank) } as React.CSSProperties}>{rank}</td>
-                <td className="l"><a className="teamcell" href={`#/lag/${r.code}`}><TeamBadge code={r.code} size={compact ? '' : 'md'} /><div className="nm"><b>{compact ? r.code : tName(r.code)}</b></div></a></td>
+                <td className="l"><a className="teamcell" href={`/lag/${r.code}`}><TeamBadge code={r.code} size={compact ? '' : 'md'} /><div className="nm"><b>{compact ? r.code : tName(r.code)}</b></div></a></td>
                 {mode === 'stats' && <>
                   <td>{r.gp}</td><td>{r.w}</td><td className="hide-sm">{r.otw}</td><td className="hide-sm">{r.otl}</td><td>{r.l}</td>
                   <td className="hide-sm"><GoalsFor gf={r.gf} ga={r.ga} /></td><td>{signed(r.gf - r.ga)}</td><td><b>{r.pts}</b></td>

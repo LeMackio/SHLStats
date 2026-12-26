@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { setLang, useLang } from '@/i18n'
 import { usePageName } from '@/lib/pageTitle'
-import { segOf, TITLES } from '@/lib/router'
+import { go, segOf, TITLES } from '@/lib/router'
 import { THEMES, useTheme, type ThemeName } from '@/lib/theme'
 import { Search as SearchIcon } from 'lucide-react'
 import searchStyles from './SearchPalette.module.css'
@@ -25,12 +25,12 @@ export function Header({ path, onSearch, onSettings, children }: {
   return (
     <header className="top">
       <div className="top-in">
-        <a className="brand" href="#/" aria-label="SHLstats startsida">
-          <img className="brand-mark" src="icons/logo-mark.png?v=3" alt="" width="50" height="25" />
+        <a className="brand" href="/" aria-label="SHLstats startsida">
+          <img className="brand-mark" src="/icons/logo-mark.png?v=3" alt="" width="50" height="25" />
           <span className="brand-word">SHL<em>stats</em></span>
         </a>
         {/* Phones: the page name (with a back arrow on sub pages) replaces the logo outside Hem */}
-        <button className="m-back" aria-label="Tillbaka" onClick={() => { if (history.length > 1) history.back(); else location.hash = '#/' }}>
+        <button className="m-back" aria-label="Tillbaka" onClick={() => { if (history.length > 1) history.back(); else go('/') }}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
         <span className="m-title brand-word">{pageName || TITLES[seg] || ''}</span>

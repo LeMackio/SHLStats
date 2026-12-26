@@ -120,7 +120,7 @@ function DayPage({ want }: { want: string }) {
         {days.map((dd) => {
           const p = dateParts(dd), l = dayLabel(dd)
           return (
-            <a key={dd} href={`#/matcher/${dd}`} className={[dd === day && 'on', l === 'Idag' && 'today'].filter(Boolean).join(' ') || undefined} aria-current={dd === day ? 'page' : undefined}>
+            <a key={dd} href={`/matcher/${dd}`} className={[dd === day && 'on', l === 'Idag' && 'today'].filter(Boolean).join(' ') || undefined} aria-current={dd === day ? 'page' : undefined}>
               <b>{DAYS[p.wd][0].toUpperCase() + DAYS[p.wd].slice(1)}</b><span>{p.d} {MONTHS[p.m - 1]}</span>
             </a>
           )
@@ -131,7 +131,7 @@ function DayPage({ want }: { want: string }) {
           {dayGames.map((g) => <GameCard key={g.id} g={g} d={dayDet?.[g.id]} />)}
         </div>
       )}
-      {day !== home && <a className="today-pill" href={`#/matcher/${home}`}>{dayLabel(home) === 'Idag' ? 'Idag' : 'Nästa matchdag'}</a>}
+      {day !== home && <a className="today-pill" href={`/matcher/${home}`}>{dayLabel(home) === 'Idag' ? 'Idag' : 'Nästa matchdag'}</a>}
     </>
   )
 }
@@ -171,7 +171,7 @@ function useSwipe(prev: string | undefined, next: string | undefined, day: strin
         list.style.transition = 'transform .17s ease-in, opacity .17s ease-in'
         list.style.transform = `translate3d(${dx < 0 ? -60 : 60}%, 0, 0)`; list.style.opacity = '0'
         enterFrom = dx < 0 ? 1 : -1
-        setTimeout(() => go(`#/matcher/${to}`), 160)
+        setTimeout(() => go(`/matcher/${to}`), 160)
       } else reset()
     }
     const cancel = () => { x0 = null; dragging = false; reset() }

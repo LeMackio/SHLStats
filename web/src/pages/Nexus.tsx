@@ -88,7 +88,7 @@ function Nexus({ E, tab }: { E: Edge; tab: Tab }) {
     }
   }).filter((x): x is NonNullable<typeof x> => !!x)
   type TR = (typeof teamRows)[number]
-  const teamCell = (r: TR) => <a className="teamcell" href={`#/lag/${r.code}`}><TeamBadge code={r.code} size="md" /><div className="nm"><b>{r.code}</b></div></a>
+  const teamCell = (r: TR) => <a className="teamcell" href={`/lag/${r.code}`}><TeamBadge code={r.code} size="md" /><div className="nm"><b>{r.code}</b></div></a>
   const d2 = (v: number) => dec(v, 2), d1 = (v: number) => dec(v, 1), pc = (v: number) => dec(v * 100, 1)
   // The shot-attempt share bar is centred on 50 %
   const share = (v: number) => <span className="cshare"><span className="cshare-bar"><i className={v >= 0.5 ? 'up' : 'down'} style={{ '--w': `${Math.min(50, Math.abs(v - 0.5) * 250)}%` } as React.CSSProperties} /></span><b className="num">{dec(v * 100, 1)}</b></span>
@@ -173,8 +173,8 @@ function ShotMap({ E, shotsAll, skRows, gkRows, gkAll, lgSv }: { E: Edge; shotsA
   const ne = list.filter((s) => !s.en), neG = sum(ne.map((s) => s.g)), neXg = sum(ne.map((s) => s.xg))
   const p = kind === 't' ? null : (kind === 'sk' ? skRows : gkAll).find((r) => r.id === id)
   const who = kind === 't' && id
-    ? <div className={sm.who}><TeamBadge code={id} size="xl" /><div><a href={`#/lag/${id}`}>{tName(id)}</a><small>{side === 'for' ? 'Lagets skott' : 'Skott mot laget'}</small></div></div>
-    : p ? <div className={sm.who}><Portrait id={p.id} name={p.name} team={p.team} size="sm" /><div><a href={`#/spelare/${encodeURIComponent(p.id)}`}>{p.name}</a><small><TeamBadge code={p.team} />{p.team} · #{p.num ?? '–'} · {POS_SHORT[p.pos] || (kind === 'gk' ? 'MV' : 'F')}</small></div></div>
+    ? <div className={sm.who}><TeamBadge code={id} size="xl" /><div><a href={`/lag/${id}`}>{tName(id)}</a><small>{side === 'for' ? 'Lagets skott' : 'Skott mot laget'}</small></div></div>
+    : p ? <div className={sm.who}><Portrait id={p.id} name={p.name} team={p.team} size="sm" /><div><a href={`/spelare/${encodeURIComponent(p.id)}`}>{p.name}</a><small><TeamBadge code={p.team} />{p.team} · #{p.num ?? '–'} · {POS_SHORT[p.pos] || (kind === 'gk' ? 'MV' : 'F')}</small></div></div>
     : <div className={sm.who} />
   const stats: [string, string, string?][] = defensive
     ? [['Skott mot', String(n)], ['Insläppta', String(g)], ['Rädd%', ne.length ? dec((1 - neG / ne.length) * 100, 1) : '–', `liga ${dec(lgSv * 100, 1)}`],
@@ -263,13 +263,13 @@ function GoalDetail({ E, s, nameOf }: { E: Edge; s: Shot | null; nameOf: (id: st
       {clip && safeEmbed(clip[0]) && <button className="smd-video" data-embed={clip[0]} data-title={title}>{clip[1] && <img src={clip[1]} alt="" />}<span className="play-ic" /></button>}
       <div className="smd-info">
         <span className="smd-k">Mål{date ? ` · ${fmtDay(date)}` : ''}{s.opp ? ` · mot ${tName(s.opp)}` : ''}</span>
-        <b>{s.sh ? <a href={`#/spelare/${encodeURIComponent(s.sh)}`}>{nameOf(s.sh)}</a> : 'Okänd målskytt'} <span className="faint">{s.team}</span></b>
+        <b>{s.sh ? <a href={`/spelare/${encodeURIComponent(s.sh)}`}>{nameOf(s.sh)}</a> : 'Okänd målskytt'} <span className="faint">{s.team}</span></b>
         <div className="smd-facts">
           <span><b>{dec(s.xg * 100, s.xg < 0.1 ? 1 : 0)} %</b> chans (xG)</span><span><b>{dec(Math.hypot(s.x, s.y) / 10, 1)} m</b> från mål</span>
           <span>{s.en ? 'Tom kasse' : STR_NAME[s.str]}</span>{s.gk && !s.en && <span>Målvakt: {nameOf(s.gk)}</span>}
         </div>
       </div>
-      {gid && <ArrowLink href={`#/match/${gid}`} label="Matchen" />}
+      {gid && <ArrowLink href={`/match/${gid}`} label="Matchen" />}
     </div>
   )
 }
@@ -392,7 +392,7 @@ function FairTable({ E }: { E: Edge }) {
               return (
                 <tr key={t.code}>
                   <td className="rank">{i + 1}</td>
-                  <td className="l"><a className="teamcell" href={`#/lag/${t.code}`}><TeamBadge code={t.code} size="md" /><div className="nm"><b>{tName(t.code)}</b></div></a></td>
+                  <td className="l"><a className="teamcell" href={`/lag/${t.code}`}><TeamBadge code={t.code} size="md" /><div className="nm"><b>{tName(t.code)}</b></div></a></td>
                   <td>{t.gp}</td><td className="hl">{dec(t.xpts, 1)}</td><td>{t.pts}</td>
                   <td className="ft-diff"><span className={`ft-bar ${diff >= 0 ? 'up' : 'down'}`} style={{ '--w': `${Math.abs(diff) / mx * 50}%` } as React.CSSProperties} /><b className="num">{diff >= 0 ? '+' : ''}{dec(diff, 1)}</b></td>
                   <td className={`ft-move ${move > 0 ? 'up' : move < 0 ? 'down' : ''}`} title={`Verklig placering: ${realRank.get(t.code)}`}>{move > 0 ? `▼ ${move}` : move < 0 ? `▲ ${-move}` : '–'}</td>
@@ -461,12 +461,12 @@ function SimilarCard() {
           <Chips list={picks as Card[]} on={x.id} pick={setX} />
           <div id="sim-slot">
             <div className="sim-head"><Avatar id={x.id} name={x.name} team={x.team} size="md" />
-              <div className="sim-who"><a href={`#/spelare/${encodeURIComponent(x.id)}`}><b>{x.name}</b></a><span><TeamBadge code={x.team} />{tName(x.team)} · Påverkan {Math.round(x.impact * 100)} %</span></div></div>
+              <div className="sim-who"><a href={`/spelare/${encodeURIComponent(x.id)}`}><b>{x.name}</b></a><span><TeamBadge code={x.team} />{tName(x.team)} · Påverkan {Math.round(x.impact * 100)} %</span></div></div>
             {list.length ? (
               <ol className="sim-list">
                 {list.map(({ y, sim, shared }, i) => (
                   <li key={y.id}>
-                    <a className="sim-row" href={`#/spelare/${encodeURIComponent(y.id)}`}>
+                    <a className="sim-row" href={`/spelare/${encodeURIComponent(y.id)}`}>
                       <span className="sim-r num">{i + 1}</span><Avatar id={y.id} name={y.name} team={y.team} size="md" />
                       <span className="sim-n"><b>{y.name}</b><small><TeamBadge code={y.team} />{y.team}{shared.length ? ` · ${shared.join(', ')}` : ''}</small></span>
                       <span className="sim-v"><b className="num">{Math.round(sim * 100)} %</b><span className="sim-bar"><i style={{ width: `${sim * 100}%` }} /></span></span>

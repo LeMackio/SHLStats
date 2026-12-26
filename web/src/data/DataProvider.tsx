@@ -5,7 +5,7 @@ import { isEn, locale } from '@/i18n'
 import { teamAccent } from '@/lib/teams'
 import { useTheme } from '@/lib/theme'
 import { DataContext, dataUrl, type Data } from './context'
-import { LIVE_API, LIVE_TEST, liveDue, loadLive, onRefresh } from './live'
+import { LIVE_API, LIVE_TEST, liveDue, loadLive } from './live'
 
 type Status = { state: 'loading' } | { state: 'error' } | { state: 'ready'; core: Core }
 
@@ -129,14 +129,13 @@ function useLiveScores(core: Core | null, games: Game[], setGames: (f: (g: Game[
       timer = setTimeout(tick, open && isLive(open) ? 6000 : due.length ? 15000 : 5 * 60e3)
     }
     const onVisible = () => { if (!document.hidden) tick() }
-    document.addEventListener('visibilitychange', onVisible)
-    const stop = onRefresh(tick)
+    document.addEventListener('visibilitychange', onVisible)
     tick()
-    return () => { stopped = true; stop(); clearTimeout(timer); document.removeEventListener('visibilitychange', onVisible) }
+    return () => { stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', onVisible) }
   }, [core, setGames])
 }
 
 const openMatchId = () => {
-  const m = location.hash.match(/^#\/match\/([^/?]+)/)
+  const m = location.pathname.match(/^\/match\/([^/?]+)/)
   return m ? decodeURIComponent(m[1]) : null
 }
