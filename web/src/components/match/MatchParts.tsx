@@ -1,3 +1,4 @@
+import { pick } from '@/i18n'
 import type { ReactNode } from 'react'
 import { Board } from '@/components/site/Layout'
 import { Empty, Panel } from '@/components/site/Panel'
@@ -172,7 +173,7 @@ function BoxTable({ d, side }: { d: GameDetails; side: 'home' | 'away' }) {
   const cols = ([
   
     { k: 'name', label: 'Spelare', l: true, asc: true, h: (r) => <div className="pcell"><Avatar id={r.id} name={r.name} team={team} /><div><PlayerLink id={r.id} name={r.name} /><br /><small>#{r.num ?? '–'} · {POS_SHORT[r.pos] || ''}</small></div></div> },
-    { k: 'g', label: 'M', title: 'Mål' }, { k: 'a', label: 'A', title: 'Assist' }, { k: 'pts', label: 'P', title: 'Poäng' },
+    { k: 'g', label: pick('M', 'G'), title: 'Mål' }, { k: 'a', label: 'A', title: 'Assist' }, { k: 'pts', label: 'P', title: 'Poäng' },
     { k: 'pm', label: '+/-', f: signed }, { k: 'sog', label: 'Skott' }, { k: 'pim', label: 'Utv', title: 'Utvisningsminuter' },
     { k: 'toi', label: 'Istid', f: mmss }, { k: 'hits', label: 'Tackl.' }, { k: 'blk', label: 'Block' },
     { k: 'fo', label: 'Tekn%', f: (v: number) => dec(v * 100, 0) },

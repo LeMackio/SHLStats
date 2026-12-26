@@ -25,7 +25,7 @@ export const onPreload = (f: typeof preload) => { preload = f }
 // A page with its id, without the tab: /lag/DIF/trupp and /lag/DIF are the same page
 const pageOf = (p: string) => { const s = p.split('/'); return SUB_PAGES.includes(s[1]) ? s.slice(0, 3).join('/') : `/${s[1] || ''}` }
 
-async function arrive() {
+async function arrive(back = false) {
   fromOldLink()
   const to = addressPath()
   if (to === path) { turn++; return }
@@ -33,9 +33,10 @@ async function arrive() {
   const commit = () => { path = to; entered = isNew; subs.forEach((cb) => cb()) }
   if (!isNew) return commit()
   await Promise.race([preload(to, true).catch(() => {}), new Promise((r) => setTimeout(r, 400))])
-  if (mine === turn) pageTransition(path, to, commit)
+  // A page inside another (a player, a team, a game) slides in over it on phones, and out again on the way back
+  if (mine === turn) pageTransition(path, to, commit, back ? (SUB_PAGES.includes(segOf(path)) ? 'back' : '') : SUB_PAGES.includes(segOf(to)) ? 'in' : '')
 }
-window.addEventListener('popstate', () => { rememberSpot(); enterEntry(); arrive() })
+window.addEventListener('popstate', () => { rememberSpot(); arrive(enterEntry() < 0) })
 export const go = (to: string) => {
   if (to === addressPath()) return
   rememberSpot()

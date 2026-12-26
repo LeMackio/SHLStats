@@ -2,6 +2,7 @@ import { flushSync } from 'react-dom'
 
 // Moving between pages (View Transitions): the old page fades, the new one comes in, and the picture you clicked (a crest or a
 // news photo) flies to its place in the new page's header. Going back, it flies home if the link is on screen.
+// On phones a page inside another (a player, a team, a game) slides in from the right instead, and out again when you go back.
 // Browsers without View Transitions, and people who prefer less motion, get a plain page change.
 
 const segs = (path: string) => { const [, kind = '', id = ''] = path.split('/'); return { kind, id } }
@@ -57,9 +58,27 @@ document.addEventListener('click', (e) => {
 // A swipe back on a phone is already animated by the browser
 window.addEventListener('popstate', (e) => { swiped = !!(e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition })
 
-export function pageTransition(from: string, to: string, commit: () => void) {
+// Phones: `slide` moves the whole page sideways instead (motion.css, "slide-in" and "slide-back")
+export function pageTransition(from: string, to: string, commit: () => void, slide: 'in' | 'back' | '') {
   const now = () => flushSync(commit)
   if (!document.startViewTransition || swiped || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return now()
+  const root = document.documentElement
+  root.classList.remove('slide-in', 'slide-back')
+  const done = () => { if (!document.querySelector(':root:active-view-transition')) root.classList.remove('page-move', 'slide-in', 'slide-back') }
+  if (slide && matchMedia('(max-width: 700px)').matches) {
+    root.classList.add('page-move', `slide-${slide}`)
+    const move = document.startViewTransition(() => {
+      now()
+      // The page comes in whole: its cards and names don't also move in. Only the crest behind the header draws itself.
+      for (const a of document.getElementById('app')?.getAnimations({ subtree: true }) ?? []) {
+        if ((a.effect as KeyframeEffect).target?.closest('svg') && slide === 'in') continue
+        try { a.finish() } catch { /* one without an end */ }
+      }
+    })
+    move.ready.catch(() => { /* skipped: a newer page change took over */ })
+    move.finished.finally(done)
+    return
+  }
   const link = clicked && performance.now() - clicked.at < 1500 && clicked.link.getAttribute('href') === to ? clicked.link : null
   let old = inLink(to, link)
   const forward = old.size > 0
@@ -68,7 +87,6 @@ export function pageTransition(from: string, to: string, commit: () => void) {
   const names = new Map([...old.keys()].slice(0, 2).map((k, i) => [k, `shared-${i + 1}`]))
   const mark = (els: Shared, on: boolean) => els.forEach((el, k) => { el.style.viewTransitionName = on ? names.get(k) ?? '' : '' })
   let next: Shared = new Map()
-  const root = document.documentElement
   root.classList.add('page-move')
   mark(old, true)
   const move = document.startViewTransition(async () => {
@@ -79,5 +97,5 @@ export function pageTransition(from: string, to: string, commit: () => void) {
     mark(next, true)
   })
   move.ready.catch(() => { /* skipped: a newer page change took over */ })
-  move.finished.finally(() => { mark(next, false); if (!document.querySelector(':root:active-view-transition')) root.classList.remove('page-move') })
+  move.finished.finally(() => { mark(next, false); done() })
 }

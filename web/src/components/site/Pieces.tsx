@@ -238,7 +238,7 @@ export function FavButton({ code }: { code: string }) {
   return (
     <button className="ref-btn" aria-pressed={isFav} onClick={() => setFav(isFav ? null : code)}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">{isFav ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M12 5v14M5 12h14" />}</svg>
-      {isFav ? 'Följer' : 'Följ laget'}
+      {isFav ? 'Följer' : 'Följ'}
     </button>
   )
 }

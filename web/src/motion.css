@@ -107,11 +107,21 @@ a.round { overflow: hidden; }
 /* The menu is shown live, not faded with its old picture, or the pill would be seen in two places */
 ::view-transition-old(menu) { display: none; }
 ::view-transition-new(menu) { animation: none; }
+::view-transition-group(menu) { clip-path: inset(0 round 999px); } /* its blur would show square corners */
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; } }
 ::view-transition { pointer-events: none; }
 ::view-transition-old(root) { animation: vt-out .14s ease-out both; }
 ::view-transition-new(root) { animation: vt-in .26s ease-out .06s both; }
+/* Phones: a page inside another slides in over it, and out again on the way back */
+@keyframes slide-over { from { transform: translateX(100%); } }
+@keyframes slide-under { to { transform: translateX(-28%); opacity: .5; } }
+.slide-in::view-transition-old(root), .slide-in::view-transition-new(root), .slide-back::view-transition-old(root), .slide-back::view-transition-new(root) {
+  animation: slide-over .38s cubic-bezier(.32, .72, 0, 1) both; mix-blend-mode: normal; }
+:is(.slide-in, .slide-back)::view-transition-old(top), :is(.slide-in, .slide-back)::view-transition-new(top) { animation-duration: .16s; }
+.slide-in::view-transition-old(root) { animation-name: slide-under; }
+.slide-back::view-transition-old(root) { animation-direction: reverse; animation-timing-function: cubic-bezier(1, 0, .68, .28); z-index: 1; }
+.slide-back::view-transition-new(root) { animation-name: slide-under; animation-direction: reverse; animation-timing-function: cubic-bezier(1, 0, .68, .28); }
 ::view-transition-group(shared-1), ::view-transition-group(shared-2) { z-index: 5; animation-duration: .5s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
 ::view-transition-old(shared-1), ::view-transition-old(shared-2), ::view-transition-new(shared-1), ::view-transition-new(shared-2) { height: 100%; object-fit: contain; }
 

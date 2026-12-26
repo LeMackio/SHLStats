@@ -329,6 +329,12 @@ a.tv:hover { color: var(--text); text-decoration: none; }
   .ref .ref-big { gap: 6px; margin: 14px 0; }
   .ref .ref-big > div { min-width: 0; padding: 9px 11px 10px; border-radius: 12px; }
   .ref .ref-stats + .tabs { margin-top: 12px; }
+  /* The player stands on the dark band: the season's numbers, or the tabs for a player without any */
+  .ref .ref-stats { margin-top: 0; }
+  .ref:has(> .ref-photo:not(.ref-logo)):not(:has(> .ref-stats))::after { content: ""; display: block; position: static; z-index: 0; grid-row: 3; grid-column: 1; background: color-mix(in oklab, var(--tc, #333) 62%, #000); }
+  .ref:has(> .ref-photo:not(.ref-logo)):not(:has(> .ref-stats)) > .tabs { grid-column: 1; z-index: 1; margin-top: 12px; }
+  /* What a sideways swipe moves (lib/swipeTabs.ts) never widens the page */
+  main { overflow-x: clip; }
   .grow { grid-template-columns: 66px minmax(0, 1fr) auto; gap: 6px; padding: 12px 10px; }
   .grow .gr-day { font-size: 12.5px; letter-spacing: -.01em; }
   .grow .tv { display: none; }
@@ -417,7 +423,7 @@ a.tv:hover { color: var(--text); text-decoration: none; }
 @media (max-width: 700px) {
   .app, .app body { height: 100dvh; overflow: hidden; }
   .app body { padding: 0; }
-  .app #root { height: 100%; overflow: hidden auto; overscroll-behavior-y: none; scrollbar-width: none; }
+  .app #root { height: 100%; overflow: hidden auto; overscroll-behavior: none; scrollbar-width: none; }
   .app #root::before { content: ""; display: block; height: env(safe-area-inset-top, 0px); }
   .app #root::after { content: ""; display: block; height: calc(96px + env(safe-area-inset-bottom, 0px)); }
 }
@@ -430,9 +436,10 @@ a.tv:hover { color: var(--text); text-decoration: none; }
   .top-in { padding-right: calc(12px + var(--strip)); }
   main > .page-head, main > .seg-wrap, main > .stat-tabs { margin-right: var(--strip); }
   .datetabs { margin-right: calc(var(--strip) - 12px); }
-  .ref .ref-action { right: calc(14px + var(--strip)); }
+  .ref .ref-action { right: max(14px, var(--strip)); }
   .ref .ref-photo.ref-logo { right: calc(18px + var(--strip)); }
-  .ref-photo:not(.ref-logo) { transform: translateX(calc(var(--strip) * -.8)); }
+  .ref-photo:not(.ref-logo) { transform: translateX(calc(var(--strip) * -.8));
+    mask-image: linear-gradient(to right, transparent 0%, #000 26%, #000 calc(100% - var(--strip) * .7), transparent 100%); }
 }
 
 /* ---------- Phones: what you press answers at once, and the news follow the finger ---------- */

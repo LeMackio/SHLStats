@@ -13,6 +13,7 @@ import { loadGame } from '@/data/games'
 import { playersFile, teamsFile } from '@/data/loaders'
 import { useAppMode, useBodyClass, useCompactNav, usePullToRefresh } from '@/lib/appHooks'
 import { restoreSpot } from '@/lib/scroller'
+import { useSwipeBetweenTabs } from '@/lib/swipeTabs'
 import { usePageName } from '@/lib/pageTitle'
 import { onPreload, segOf, SUB_PAGES, TITLES, usePath } from '@/lib/router'
 import { NotFound } from '@/pages/NotFound'
@@ -95,6 +96,7 @@ function Site() {
   useBodyClass('is-sub', SUB_PAGES.includes(seg))
   useCompactNav()
   usePullToRefresh()
+  useSwipeBetweenTabs()
   useAppMode(core.updated)
   useScrollOnNavigate(path)
 

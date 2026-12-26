@@ -27,7 +27,7 @@ export const WORDS: Record<string, string> = {
   'Föregående lag': 'Previous team', 'Nästa lag': 'Next team', 'Inga nyheter just nu.': 'No news right now.', 'Senaste nyheterna från SHL': 'The latest news from the SHL', 'Föregående nyhet': 'Previous story', 'Nästa nyhet': 'Next story', Matchrapport: 'Game report',
   'Nyheten finns inte längre bland de senaste nyheterna.': 'This story is no longer among the latest news.', 'Läs på shl.se': 'Read on shl.se', 'Fler nyheter': 'More news',
   'Tidigare matcher': 'Earlier games', 'Senare matcher': 'Later games', 'Hoppa till dagens matcher': 'Jump to today’s games', Tabellplats: 'Place in the standings', 'Målskyttarna visas efter nästa uppdatering.': 'The scorers appear after the next update.', 'Inga mål ännu.': 'No goals yet.', 'Inga matcher än': 'No games yet',
-  Följ: 'Follow', Följer: 'Following', 'Följ laget': 'Follow the team',
+  Följ: 'Follow', Följer: 'Following',
   // Teams
   'Laget hittades inte.': 'The team wasn’t found.', Översikt: 'Overview', Trupp: 'Roster', Historia: 'History', Placering: 'Place', Arenor: 'Arenas', Poäng: 'Points', Mål: 'Goals', Assist: 'Assists', Skott: 'Shots', Räddningar: 'Saves', Målvakter: 'Goalies', Backar: 'Defenders', Backpar: 'Defence pair', Kedja: 'Line',
   'Spelade matcher': 'Games played', Spelade: 'Played', Kommande: 'Upcoming', Alla: 'All', 'Alla lag': 'All teams', 'Istid per match': 'Ice time per game', Säsongsstatistik: 'Season stats', 'Lagets spelare': 'Team leaders', 'Visa topp 8': 'Show top 8', 'Slutspel och prognos': 'Playoffs and forecast', Slutspel: 'Playoffs', 'Topp 6': 'Top 6', 'Topp 10': 'Top 10',

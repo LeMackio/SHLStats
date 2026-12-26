@@ -61,7 +61,7 @@ function Media({ M, E, want }: { M: MediaData; E: Edge; want: string }) {
   const hls = M.highlights.filter((h) => inRange(h) && (range !== 'lag' || h.home === fav || h.away === fav)).slice(0, 12)
   return (
     <>
-      <PageHead title="Media"><Seg className="media-tabs" id="media-range" fill label="Visa" value={range} onChange={(r) => go(r === 'vecka' ? '/media' : `/media/${r}`)}
+      <PageHead title="Media"><Seg className="media-tabs" id="media-range" fill swipe label="Visa" value={range} onChange={(r) => go(r === 'vecka' ? '/media' : `/media/${r}`)}
         options={[['dag', 'Matchdag'], ['vecka', 'Vecka'], ['sasong', 'Säsong'], ...(fav ? [['lag', <><TeamBadge code={fav} />{fav}</>] as [Range, React.ReactNode]] : [])]} /></PageHead>
       <Stage key={`${range}|${list}`} videos={shown} list={list} setList={setList} />
       {hls.length > 0 && (

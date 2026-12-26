@@ -57,6 +57,9 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - Page changes go through `lib/pageTransition.ts`: the clicked crest or news photo flies to the new page's header (player
   portraits don't: the owner turned that down). A new
   page with a big header picture gets an entry in `inHeader` / `inLink` there, and in `PAGES` in `App.tsx`.
+- On phones a page inside another (`SUB_PAGES`) slides in from the right, and out again on the way back (no flying picture there); the
+  menu's pages fade. A sideways swipe opens the tab beside the open one (`lib/swipeTabs.ts`): `RouteTabs` and `PageSwitch` have it,
+  a `Seg` that switches a page's view gets `swipe`. Things that use sideways movement themselves need `touch-action` or to scroll.
 - Icons (`Icon.tsx`) each have a small movement of their own; a new icon gets one of the `i-` classes.
 - A chosen chip, row or option is solid (`--solid`), never outlined. Fields and chips are `--tile` slabs without borders.
 - One solid accent pill marks the main action (follow a team, a game's highlights).

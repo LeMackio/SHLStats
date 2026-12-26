@@ -1901,7 +1901,7 @@ footer#foot p { margin: 0; }
 /* Pull to refresh (phones) */
 .ptr { display: none; }
 @media (max-width: 700px) {
-  html, body { overscroll-behavior-y: none; } /* our own pull instead of the browser's */
+  html, body { overscroll-behavior: none; } /* our own pull instead of the browser's */
   .ptr { display: grid; place-items: center; position: fixed; z-index: 60; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 8px); width: 40px; height: 40px; border-radius: 50%;
     background: var(--panel); color: var(--muted); box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgba(0, 0, 0, .25); opacity: 0; transform: translate(-50%, 0); pointer-events: none; }
   .ptr svg { width: 20px; height: 20px; transition: color .15s; }

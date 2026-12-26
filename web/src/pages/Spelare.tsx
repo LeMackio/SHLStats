@@ -64,7 +64,7 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
   ]
   const cells = (p: Skater | Goalie): [string, ReactNode][] => gk
     ? [['SM', (p as Goalie).gpi], ['V', (p as Goalie).w_ ?? '–'], ['Rädd%', dec((p as Goalie).svp, 2)], ['GAA', dec((p as Goalie).gaa, 2)], ['Nollor', (p as Goalie).so], ['Räddn.', (p as Goalie).sv], ['GSAA', dec(gsaa(p as Goalie, season))]]
-    : [['SM', (p as Skater).gp], ['M', (p as Skater).g], ['A', (p as Skater).a], ['P', (p as Skater).pts], ['P/M', dec((p as Skater).gp ? (p as Skater).pts / (p as Skater).gp : 0, 2)], ['+/-', signed((p as Skater).pm)], ['Utv', (p as Skater).pim], ['Skott', (p as Skater).sog], ['Istid', mmss((p as Skater).toi)]]
+    : [['SM', (p as Skater).gp], [pick('M', 'G'), (p as Skater).g], ['A', (p as Skater).a], ['P', (p as Skater).pts], ['P/M', dec((p as Skater).gp ? (p as Skater).pts / (p as Skater).gp : 0, 2)], ['+/-', signed((p as Skater).pm)], ['Utv', (p as Skater).pim], ['Skott', (p as Skater).sog], ['Istid', mmss((p as Skater).toi)]]
 
   const hero = (
     <RefHero bg={teams[team]?.logo} mark={team} tc={vivid(teamHue(team))} photo={headshots[id]?.[1]} first={first} last={rest.join(' ')}
@@ -98,7 +98,7 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
             </table>
           ) : (
             <table className="t">
-              <thead><tr><th className="l">Datum</th><th className="l">Motstånd</th><th className="l">Resultat</th><th>M</th><th>A</th><th>P</th><th>+/-</th><th>Skott</th><th>Utv</th><th>Istid</th><th>Tackl.</th><th>Block</th></tr></thead>
+              <thead><tr><th className="l">Datum</th><th className="l">Motstånd</th><th className="l">Resultat</th><th>{pick('M', 'G')}</th><th>A</th><th>P</th><th>+/-</th><th>Skott</th><th>Utv</th><th>Istid</th><th>Tackl.</th><th>Block</th></tr></thead>
               <tbody>{[...log].reverse().map((r) => (
                 <tr key={r[0]}><td className="l">{gdate(r[0] as string)}</td><td className="l">{r[3] ? 'mot' : 'på'} <TeamLink code={r[2] as string} name /></td><td className="l">{res(r[0] as string, r[1] as string)}</td>
                   <td>{r[4]}</td><td>{r[5]}</td><td className="hl">{n(r[4]) + n(r[5])}</td><td>{signed(n(r[6]))}</td><td>{r[8]}</td><td>{r[9]}</td><td>{mmss(n(r[7]))}</td><td>{r[10]}</td><td>{r[11]}</td></tr>
@@ -135,7 +135,7 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
           <Panel key="games" title="Senaste matcherna" more={{ href: `/spelare/${encodeURIComponent(id)}/matchlogg`, label: 'Hela loggen' }}>
             <div className="tscroll">
               <table className="t">
-                <thead><tr><th className="l">Datum</th><th className="l">Motstånd</th>{gk ? <th>Rädd%</th> : <><th>M</th><th>A</th><th>+/-</th></>}</tr></thead>
+                <thead><tr><th className="l">Datum</th><th className="l">Motstånd</th>{gk ? <th>Rädd%</th> : <><th>{pick('M', 'G')}</th><th>A</th><th>+/-</th></>}</tr></thead>
                 <tbody>{last5.map((r) => (
                   <tr key={r[0]}><td className="l">{gdate(r[0] as string)}</td><td className="l"><TeamLink code={r[2] as string} name /></td>
                     {gk ? <td className="hl">{svPct(r)}</td> : <><td>{r[4]}</td><td>{r[5]}</td><td>{signed(n(r[6]))}</td></>}</tr>
@@ -252,7 +252,7 @@ function Career({ rows, gk }: { rows: Row[]; gk: boolean }) {
     const b = { gp: bestOf(2), g: bestOf(3), a: bestOf(4), p: bestOf(5), pm: bestOf(6), sog: bestOf(8), ppg: bestOf(10) }
     table = (
       <table className="t career-t codes">
-        <thead><tr><th className="l">Säsong</th><th className="l">Lag</th><th>SM</th><th>M</th><th>A</th><th>P</th><th className="ph-x">P/M</th><th className="ph-x">+/-</th><th className="ph-x">Utv</th><th className="ph-x">PPM</th><th className="ph-x">Skott</th><th className="ph-x">Istid</th></tr></thead>
+        <thead><tr><th className="l">Säsong</th><th className="l">Lag</th><th>SM</th><th>{pick('M', 'G')}</th><th>A</th><th>P</th><th className="ph-x">P/M</th><th className="ph-x">+/-</th><th className="ph-x">Utv</th><th className="ph-x">PPM</th><th className="ph-x">Skott</th><th className="ph-x">Istid</th></tr></thead>
         <tbody>
           {rows.map((r, k) => (
             <tr key={k}><td className="l">{r[0]}</td><td className="l"><TeamLink code={r[1] as string} name /></td>

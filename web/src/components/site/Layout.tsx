@@ -1,5 +1,6 @@
 import { Children, useLayoutEffect, useRef, type ReactNode } from 'react'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
+import { useSwipeTabs } from '@/lib/swipeTabs'
 import { go } from '@/lib/router'
 import { Icon } from './Icon'
 import switchStyles from './Switch.module.css'
@@ -66,6 +67,7 @@ export function RouteTabs({ base, tabs, active }: { base: string; tabs: TabDef[]
     const t = ref.current, on = t?.querySelector<HTMLElement>('a.on')
     if (t && on && t.scrollWidth > t.clientWidth) t.scrollLeft = on.offsetLeft - (t.clientWidth - on.offsetWidth) / 2
   }, [active])
+  useSwipeTabs(ref, tabs.map((t) => t.key), active, (k) => go(`${base}${k ? '/' + k : ''}`))
   return (
     <nav className="tabs has-ind" aria-label="Flikar" ref={ref}>
       <SlideIndicator kind="pill" active=".on" groupKey={`tabs${base}`} dep={active} />
@@ -80,9 +82,11 @@ export function RouteTabs({ base, tabs, active }: { base: string; tabs: TabDef[]
 
 // A page's views (/tabell, #/tabell/odds …) as Arc's segmented control: full width on phones
 export function PageSwitch({ base, tabs, active, label = 'Visa' }: { base: string; tabs: { key: string; label: string }[]; active: string; label?: string }) {
+  const ref = useRef<HTMLDivElement>(null), open = (k: string) => go(`${base}${k ? '/' + k : ''}`)
+  useSwipeTabs(ref, tabs.map((t) => t.key), active, open)
   return (
-    <div className="page-switch">
-      <SegmentedControl className={switchStyles.fill} label={label} value={active} onValueChange={(k) => go(`${base}${k ? '/' + k : ''}`)}
+    <div className="page-switch" ref={ref}>
+      <SegmentedControl className={switchStyles.fill} label={label} value={active} onValueChange={open}
         options={tabs.map((t) => ({ value: t.key, label: t.label }))} />
     </div>
   )
@@ -101,7 +105,7 @@ export function SegLinks({ base, tabs, active }: { base: string; tabs: TabDef[];
 }
 
 // A pill toggle of buttons: Arc's segmented control (a label that isn't plain text, such as a badge, goes after it)
-export function Seg<T extends string>({ options, value, onChange, className = '', id, label, fill = false }: {
+export function Seg<T extends string>({ options, value, onChange, className = '', id, label, fill = false, swipe = false }: {
   options: [T, ReactNode][]
   value: T
   onChange: (v: T) => void
@@ -109,9 +113,12 @@ export function Seg<T extends string>({ options, value, onChange, className = ''
   id?: string
   label?: string
   fill?: boolean // phones: the full width, split evenly
+  swipe?: boolean // phones: it holds the page's views, so a sideways swipe on the page changes it too
 }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useSwipeTabs(ref, options.map(([v]) => v), value, (v) => onChange(v as T), swipe)
   return (
-    <div className={`seg-wrap ${className}`} id={id}>
+    <div className={`seg-wrap ${className}`} id={id} ref={ref}>
       <SegmentedControl className={fill ? switchStyles.fill : undefined} label={label} value={value} onValueChange={(v) => onChange(v as T)}
         options={options.map(([v, l]) => (typeof l === 'string' ? { value: v, label: l } : { value: v, label: '', accessory: l }))} />
     </div>

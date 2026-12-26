@@ -71,7 +71,7 @@ export function StatistikPage() {
       <PageHead title="Statistik" />
       {/* Phones: one leader section at a time, picked with tabs at the top */}
       {narrow && (
-        <Seg className="stat-tabs" id="stat-tabs" fill label="Topplista" value={sec} onChange={setSec}
+        <Seg className="stat-tabs" id="stat-tabs" fill swipe label="Topplista" value={sec} onChange={setSec}
           options={SECTION_ORDER_PHONE.map((id) => sections.find((s) => s.id === id)!).map((s) => [s.id, s.title])} />
       )}
       <div className="lsec-row">
@@ -122,7 +122,7 @@ function AllPlayers() {
   }
   const d2 = (v: number) => dec(v, 2)
   const skCols: Col<SkRow>[] = [nameCol as Col<SkRow>,
-    { k: 'gp', label: 'SM', title: 'Spelade matcher' }, { k: 'g', label: 'M', title: 'Mål' }, { k: 'a', label: 'A', title: 'Assist' }, { k: 'pts', label: 'P', title: 'Poäng' },
+    { k: 'gp', label: 'SM', title: 'Spelade matcher' }, { k: 'g', label: pick('M', 'G'), title: 'Mål' }, { k: 'a', label: 'A', title: 'Assist' }, { k: 'pts', label: 'P', title: 'Poäng' },
     { k: 'ppgp', label: 'P/M', title: 'Poäng per match', f: d2 }, { k: 'pm', label: '+/-', f: signed }, { k: 'pim', label: 'Utv', title: 'Utvisningsminuter' },
     { k: 'ppg', label: 'PPM', title: 'Powerplaymål' }, { k: 'gwg', label: 'GWG', title: 'Matchvinnande mål' }, { k: 'sog', label: 'Skott' },
     { k: 'shp', label: 'Sk%', title: 'Skotteffektivitet', f: (v: number) => dec(v * 100, 1) }, { k: 'toi', label: 'Istid', title: 'Istid per match', f: mmss },

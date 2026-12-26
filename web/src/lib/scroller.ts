@@ -10,12 +10,15 @@ const KEY = 'shlstats-scroll'
 const spots = new Map<string, number>((() => { try { return JSON.parse(sessionStorage.getItem(KEY) || '[]') } catch { return [] } })())
 const newId = () => Math.random().toString(36).slice(2)
 let here = ''
-// Call when the address has changed: which entry of the history we are at
+let depth = 0
+// Call when the address has changed: which entry of the history we are at. Tells how many steps that is (back is below 0).
 export function enterEntry() {
-  here = (history.state as { id?: string } | null)?.id ?? ''
-  if (!here) { here = newId(); history.replaceState({ id: here }, '') }
+  const was = depth, s = history.state as { id?: string; depth?: number } | null
+  here = s?.id ?? ''; depth = s?.depth ?? 0
+  if (!here) { here = newId(); history.replaceState({ id: here, depth }, '') }
+  return depth - was
 }
-export const newEntry = () => ({ id: newId() })
+export const newEntry = () => ({ id: newId(), depth: depth + 1 })
 export const rememberSpot = () => { spots.set(here, scroller().scrollTop) }
 history.scrollRestoration = 'manual'
 enterEntry()

@@ -99,7 +99,7 @@ function Overview({ code, teamGames, logs }: { code: string; teamGames: Game[]; 
   const narrow = useNarrow()
   const skCols: Col<Skater>[] = [
     { k: 'name', label: 'Spelare', l: true, asc: true, w: narrow ? undefined : 200, h: (p) => <div className="pcell"><Avatar id={p.id} name={p.name} team={code} /><div><PlayerLink id={p.id} name={p.name} /><br /><small>{p.num ? `#${p.num} · ` : ''}{POS_SHORT[p.pos] || 'F'}</small></div></div> },
-    { k: 'gp', label: 'SM', title: 'Spelade matcher' }, { k: 'g', label: 'M', title: 'Mål' }, { k: 'a', label: 'A', title: 'Assist' }, { k: 'pts', label: 'P', title: 'Poäng' },
+    { k: 'gp', label: 'SM', title: 'Spelade matcher' }, { k: 'g', label: pick('M', 'G'), title: 'Mål' }, { k: 'a', label: 'A', title: 'Assist' }, { k: 'pts', label: 'P', title: 'Poäng' },
     { k: 'pm', label: '+/-', f: signed, wide: true }, { k: 'toi', label: 'Istid', title: 'Istid per match', f: mmss, wide: true },
   ]
   const next = teamGames.filter((g) => !isFinal(g)).slice(0, 3), last = teamGames.filter(isFinal).slice(-3).reverse()
@@ -369,7 +369,7 @@ function Roster({ code }: { code: string }) {
       <Panel title={`${title} (${list.length})`}>
         <div className="tscroll">
           <table className="t stick">
-            <thead><tr><th className="l">Spelare</th>{pos === 'GK' ? <><th>SM</th><th>Rädd%</th><th>GAA</th><th className="ph-x">Nollor</th></> : <><th>SM</th><th>M</th><th>A</th><th>P</th><th className="ph-x">+/-</th><th className="ph-x">Istid</th></>}</tr></thead>
+            <thead><tr><th className="l">Spelare</th>{pos === 'GK' ? <><th>SM</th><th>Rädd%</th><th>GAA</th><th className="ph-x">Nollor</th></> : <><th>SM</th><th>{pick('M', 'G')}</th><th>A</th><th>P</th><th className="ph-x">+/-</th><th className="ph-x">Istid</th></>}</tr></thead>
             <tbody>
               {[...list].sort((a, b) => val(b.id) - val(a.id)).map((p) => {
                 const g = gkStats.get(p.id), s = skStats.get(p.id)
@@ -457,7 +457,7 @@ function History({ H, names }: { H?: ClubHistory; names: Record<string, string> 
         <Panel title="Poängliga genom tiderna">
           <div className="tscroll">
             <table className="t">
-              <thead><tr><th className="rank">#</th><th className="l">Spelare</th><th className="ph-x">Säs.</th><th>SM</th><th>M</th><th>A</th><th>P</th></tr></thead>
+              <thead><tr><th className="rank">#</th><th className="l">Spelare</th><th className="ph-x">Säs.</th><th>SM</th><th>{pick('M', 'G')}</th><th>A</th><th>P</th></tr></thead>
               <tbody>{H.leaders.slice(0, nLeaders).map((r, i) => <tr key={r[1] + i}><td className="rank">{i + 1}</td><td className="l">{r[0] ? <PlayerLink id={r[0]} name={r[1]} /> : r[1]}</td><td className="ph-x">{r[6]}</td><td>{r[2]}</td><td>{r[3]}</td><td>{r[4]}</td><td className="hl">{r[5]}</td></tr>)}</tbody>
             </table>
           </div>
