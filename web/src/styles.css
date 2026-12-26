@@ -192,7 +192,7 @@ main { max-width: 1320px; margin: 0 auto; padding: 22px 16px 64px; display: grid
 
 /* Masonry board: panels pack into the shortest column instead of leaving holes.
    Each item's row span is set from its measured height in app.js (layoutBoards). */
-.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--col, 440px)), 1fr)); grid-auto-rows: 4px; column-gap: 20px; align-items: start; }
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--col, 500px)), 1fr)); grid-auto-rows: 4px; column-gap: 20px; align-items: start; }
 .board > * { margin-bottom: 20px; min-width: 0; }
 .board > .wide { grid-column: 1 / -1; }
 .board.narrow { --col: 280px; }

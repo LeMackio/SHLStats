@@ -5,6 +5,7 @@ import { TeamBadge } from '@/components/site/TeamBadge'
 import { useData } from '@/data/context'
 import { liveClock, PERIOD_NAME, type LiveEvent } from '@/data/live'
 import { OFFENCE } from '@/lib/match'
+import { useNarrow } from '@/lib/useNarrow'
 import { pairColors, teamHue, vivid } from '@/lib/teams'
 import type { GameDetails } from '@/lib/types'
 
@@ -98,10 +99,10 @@ function FeedList({ d, list }: { d: GameDetails; list: LiveEvent[] }) {
 
 // The card at the top of a live game: the latest events. The round arrow opens the whole feed
 export function FeedCard({ d }: { d: GameDetails }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false), narrow = useNarrow()
   return (
-    <Panel className="wide feed-card" title={<><i className="live-dot" />Live-flöde</>} extra={<RoundButton icon="open" label="Öppna hela live-flödet" onClick={() => setOpen(true)} />}>
-      <FeedList d={d} list={feedEvents(d).slice(0, 6)} />
+    <Panel className="feed-card" title={<><i className="live-dot" />Live-flöde</>} extra={<RoundButton icon="open" label="Öppna hela live-flödet" onClick={() => setOpen(true)} />}>
+      <FeedList d={d} list={feedEvents(d).slice(0, narrow ? 4 : 6)} />
       {open && <FeedDialog d={d} onClose={() => setOpen(false)} />}
     </Panel>
   )

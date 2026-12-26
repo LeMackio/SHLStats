@@ -74,7 +74,8 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 
 ## Screen sizes
 
-- `--page` (width) and `--z` (zoom) at the top of `look.css` let the page grow with the screen. Charts are drawn at the width
+- `--page` (width) and `--z` (zoom) at the top of `look.css` fit the page to the window. A bigger monitor gets a wider page, not
+  a larger one: the owner's is 2560 x 1440 without scaling, and enlarging everything there felt zoomed in. Charts are drawn at the width
   they get with `<Fit>`, never at a fixed one. Cards that change with their own width use container queries.
 
 ## Layout

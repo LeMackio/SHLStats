@@ -16,13 +16,13 @@ ol.lb .v, .kpi b, .score, .gr-num, .gr-time, .gr-rank, .tile .v, .ref .num, .pk-
 .ref-last { font-weight: 700; letter-spacing: -.035em; }
 .mpanel .mscore .sc { font-weight: 600; letter-spacing: -.05em; }
 
-/* ---------- The page grows with the screen: first wider, then (from a 1440p monitor up) everything in it larger. --z is that
-   enlargement; dialogs and menus sit outside it. ---------- */
-body { --page: 1440px; --z: 1; }
-@media (min-width: 1560px) { body { --page: min(1880px, 100vw); } }
-@media (min-width: 2200px) { body { --page: 1880px; --z: 1.24; } }
-@media (min-width: 2900px) { body { --z: 1.5; } }
-@media (min-width: 3500px) { body { --z: 1.9; } }
+/* ---------- The page follows the window: --page is its width and --z the size of everything in it (dialogs and menus sit
+   outside it). A small computer window shrinks it a little, so more fits; a monitor makes it wider, not larger, and only a 4K
+   screen without scaling in the system enlarges it. Touch screens keep full size. ---------- */
+body { --page: min(2080px, calc(100vw / var(--z))); --z: 1; }
+@media (min-width: 701px) and (max-width: 1559px) and (hover: hover) and (pointer: fine) { body { --z: .9; } }
+@media (min-width: 2900px) { body { --z: 1.2; } }
+@media (min-width: 3500px) { body { --z: 1.5; } }
 main, header.top, #foot, .rail { zoom: var(--z); }
 
 /* ---------- Round buttons ---------- */
@@ -275,6 +275,14 @@ a.lu-p:hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); }
 .fd-sides { font-family: var(--body); letter-spacing: 0; text-transform: none; }
 .fd-ic, .fd-goal .fd-ic, .fd-pill { box-shadow: none; }
 .fd-list { overflow: hidden; }
+/* The card on the match page is small; the whole feed opens from its arrow */
+.feed-card .fd { grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); gap: 10px; min-height: 40px; padding: 2px 0; }
+.feed-card .fd-mid { min-height: 34px; }
+.feed-card .fd-ic, .feed-card .fd-goal .fd-ic { width: 28px; height: 28px; }
+.feed-card .fd-ic svg, .feed-card .fd-goal .fd-ic svg { width: 15px; height: 15px; }
+.feed-card :is(.fd-t, .fd-txt b, .fd-goal .fd-txt b) { font-size: 14px; }
+.feed-card .fd-txt small { font-size: 12px; }
+.feed-card .fd-pill { padding: 4px 11px; font-size: 11.5px; }
 .fd-band { position: absolute; inset: 2px 0; z-index: 2; display: grid; place-items: center; border-radius: 14px; background: var(--fb); color: #fff; font: 700 24px/1 var(--display); pointer-events: none; }
 .fd-penalty .fd-band { background: var(--gold); }
 
