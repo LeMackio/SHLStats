@@ -81,28 +81,36 @@ button.gm:hover .gm-eyes { animation: blink .22s ease-in-out .1s; }
 button.gm:is(:active, :focus-visible) .gm-shell { fill: var(--brand); }
 button.gm:is(:active, :focus-visible) { color: var(--brand-ink); }
 
-/* ---------- Live: events played on the rink, goals in the header, reactions ---------- */
-@keyframes sg-go { from { transform: translate(var(--dx), var(--dy)); } }
-@keyframes sg-ring { from { opacity: 1; transform: scale(.2); } }
-@keyframes sg-wave { from { opacity: 1; transform: scale(.2); } to { opacity: 0; transform: scale(3.4); } }
-@keyframes sg-flood { from { opacity: .85; transform: scale(0); } 55% { opacity: .85; } to { opacity: 0; transform: scale(1); } }
-.sg-ring, .sg-flood, .sg-sign { transform-box: fill-box; transform-origin: center; }
-.sg-from { transform-box: fill-box; transform-origin: center; animation: i-pop .3s var(--ease-standard); }
-.sg-trail { animation: i-draw .45s cubic-bezier(.5, 0, .9, .6) .25s backwards; }
-.sg-puck { animation: sg-go .45s cubic-bezier(.5, 0, .9, .6) .25s backwards; }
-.sg-ring { animation: sg-ring .4s var(--ease-standard) .68s backwards; }
-.sg-goal .sg-ring { animation: sg-wave .9s ease-out calc(.68s + var(--n) * .16s); }
-.sg-flood { animation: sg-flood 1.3s cubic-bezier(.2, .7, .3, 1) .68s; }
-.sg-sign { animation: i-pop .5s var(--ease-standard); }
-.sg-sign svg { transform-box: fill-box; transform-origin: center; animation: i-tilt .6s var(--ease-standard) .35s; }
-@keyframes cheer { from { transform: scale(.6); } 55% { transform: scale(1.08); } }
-.mscore .st.cheer { animation: cheer .45s var(--ease-standard); }
-@keyframes rea-up { 0% { opacity: 1; transform: scale(.4); } 60% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1.1); } }
-.rea-up i { animation: rea-up .9s cubic-bezier(.2, .7, .4, 1) calc(var(--n) * 45ms); }
-.rea button:active .mask { transform: scale(.85); }
-.rea button > .mask { transition: transform .2s var(--ease-standard); }
-@media (hover: hover) { .rea button:hover > .mask { transform: translateY(-2px) rotate(-6deg); } }
-.rea button[aria-pressed="true"] > .mask, .fd-my { animation: i-pop .4s var(--ease-standard); }
+/* ---------- Live: a new event in the feed and in the match header ----------
+   The row makes room, a band in the club's colour sweeps through it from the team's side (a goal holds it for a moment),
+   and then the icon does its own thing. --in is when the band covers the row. */
+.fd.new { --in: .26s; --out: .32s; animation: fd-room .3s var(--ease-standard); }
+.fd.new.fd-goal { --out: 1.2s; }
+@keyframes fd-room { from { margin-top: -54px; } }
+@keyframes fd-show { from { visibility: hidden; } to { visibility: hidden; } }
+.fd.new > :not(.fd-band, .fd-pill) { animation: fd-show var(--in) backwards; }
+/* Wiped with a clip, so the word in a goal's band keeps its shape. --a is the side it comes from, --b the side it leaves by */
+.fd-home .fd-band { --a: inset(0 100% 0 0 round 14px); --b: inset(0 0 0 100% round 14px); }
+.fd-away .fd-band { --a: inset(0 0 0 100% round 14px); --b: inset(0 100% 0 0 round 14px); }
+.fd-band { clip-path: var(--b); animation: fd-band .68s cubic-bezier(.6, 0, .2, 1); }
+.fd-goal .fd-band { animation: fd-band-goal 1.55s; }
+@keyframes fd-band { from { clip-path: var(--a); } 40%, 48% { clip-path: inset(0 round 14px); } to { clip-path: var(--b); } }
+@keyframes fd-band-goal { from { clip-path: var(--a); animation-timing-function: cubic-bezier(.6, 0, .2, 1); } 17%, 77% { clip-path: inset(0 round 14px); animation-timing-function: cubic-bezier(.6, 0, .2, 1); } to { clip-path: var(--b); } }
+.fd.new .fd-ic svg, .fd.new .fd-pill svg { animation: .6s var(--ease-standard) calc(var(--out) + .16s) backwards; }
+@keyframes fd-lamp { 20%, 60% { transform: rotate(-16deg) scale(1.3); } 40%, 80% { transform: rotate(16deg) scale(1.3); } }
+@keyframes fd-hit { from { transform: scale(2.6); opacity: 0; } 60% { transform: scale(.8); opacity: 1; } }
+@keyframes fd-miss { from { transform: translateX(-26px) rotate(-240deg); opacity: 0; } 60% { transform: translateX(5px); opacity: 1; } }
+@keyframes fd-block { 30% { transform: translateX(6px) scale(1.25); } 60% { transform: translateX(-3px); } }
+.fd.new.fd-goal .fd-ic svg { animation-name: fd-lamp; animation-duration: .9s; }
+.fd.new:is(.fd-shot, .fd-so) .fd-ic svg { animation-name: fd-hit; }
+.fd.new.fd-miss .fd-ic svg { animation-name: fd-miss; }
+.fd.new.fd-block .fd-ic svg { animation-name: fd-block; }
+.fd.new.fd-penalty .fd-ic svg { animation-name: i-turn; animation-duration: .8s; }
+.fd.new.fd-gk .fd-ic svg { animation-name: i-lift; }
+.fd.new.fd-period .fd-pill { animation: moment .45s var(--ease-standard); }
+.fd.new.fd-period .fd-pill svg { animation-name: i-tilt; }
+@keyframes moment { from { transform: scale(.6); } 55% { transform: scale(1.08); } }
+.mscore .st.moment { animation: moment .45s var(--ease-standard); }
 
 /* ---------- Between pages (lib/pageTransition.ts). The menus stay put; shared pictures fly ---------- */
 .page-move .rail { view-transition-name: rail; }
@@ -117,6 +125,6 @@ button.gm:is(:active, :focus-visible) { color: var(--brand-ink); }
 ::view-transition-old(shared-1), ::view-transition-old(shared-2), ::view-transition-new(shared-1), ::view-transition-new(shared-2) { height: 100%; object-fit: contain; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ic *, a.round:hover svg, .wt .wt-c, .ref-mark-svg.draw *, .ref-plan * , .gm-eyes, .sg-rink *, .mscore .st, .rea * { animation: none !important; }
+  .ic *, a.round:hover svg, .wt .wt-c, .ref-mark-svg.draw *, .ref-plan * , .gm-eyes, .fd.new, .fd.new *, .mscore .st { animation: none !important; }
   .roll-d > span, .wt-c, .theme-btn svg { transition: none !important; }
 }

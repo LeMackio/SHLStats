@@ -37,8 +37,8 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - One material: flat slabs. Cards have a large radius (`--soft-radius`) and no border, shadow or rim; surfaces are told
   apart by colour alone (page, card, and smaller slabs inside a card: chips, tiles, game rows, the table-place chip,
   `--tile`). The rim and shadow tokens exist but are set to none, so depth comes back by changing one value.
-- The palette is a grey page, light slabs, black and one lime. `--brand` is always the lime; `--accent` is the same fill
-  but a team page points it at the club colour. Lime never carries text or thin lines on a light card: use
+- The palette is a grey page, light slabs, black and one accent (ice blue). `--brand` is always that colour; `--accent` is the same fill
+  but a team page points it at the club colour. The accent never carries text or thin lines on a light card: use
   `--accent-line` for strokes and `--solid` / `--on-solid` for the strongest slab (black on light, white on dark).
 - Headings, names and figures are Space Grotesk in sentence case; other text is Inter. Archivo is only the logo.
 - "More" is a round arrow in the card's corner (`Panel`'s `more`, `ArrowLink`), never a text link. Its label is required.
@@ -84,8 +84,9 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - The match page builds a live game from the relay's events (`liveDetails` / `liveBox` in `web/src/data/games.ts`), and uses the
   same data after the final whistle until the site's own file for the game exists. `/box/<id>` adds ice time, plus/minus and
   the like; without it those columns are hidden.
-- Goals flood the match header (`useSeam`'s `flood`), and every event plays once on the rink in the feed (`Stage` in `Feed.tsx`).
-  Reactions are kept in the visitor's browser only; there is no shared count.
+- What happens is shown by movement only: in the match header (`useMoments`: a shot makes the club's colour surge, a goal floods
+  it) and in the feed (a band in the club's colour sweeps through the new row). The owner turned down a rink that replays
+  events and reactions to choose from.
 - Where games are shown (TV4 Play) is one constant in `web/src/components/site/Tv.tsx`.
 - shl.se sends no CORS headers, so live scores go through a Cloudflare Worker,
   https://shlstats-live.marcuskbroman.workers.dev. Its code is in `live-relay/worker.js`, and the owner pastes it into

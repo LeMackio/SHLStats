@@ -373,13 +373,13 @@ export function MatchEvents({ d }: { d: GameDetails }) {
 }
 
 // Shot map: a 60 × 30 m rink in 0.1 m units; x in the data is the distance from the attacked goal line
-// The rink with its lines. Home attacks right, away left; rinkSpot turns an event's place into the drawing's units
-const W = 600, H = 300, GL = 40
-export const RINK = { W, H, GL }
-export const rinkSpot = (s: string, e: { x?: number; y?: number }) => s === 'home' ? [W - GL - e.x!, H / 2 - e.y!] : [GL + e.x!, H / 2 + e.y!]
-export function RinkSvg({ d, children }: { d: GameDetails; children: ReactNode }) {
+function Rink({ d }: { d: GameDetails }) {
   const { tName, teams } = useData()
+  const W = 600, H = 300, GL = 40
+  const [hc, ac] = pairColors(d.home, d.away), col = (s: string) => s === 'home' ? hc : ac
+  const pt = (s: string, e: { x?: number; y?: number }) => s === 'home' ? [W - GL - e.x!, H / 2 - e.y!] : [GL + e.x!, H / 2 + e.y!]
   return (
+    <>
       <svg viewBox={`-4 -4 ${W + 8} ${H + 8}`} role="img" aria-label={`Skottkarta: ${tName(d.home)} anfaller åt höger, ${tName(d.away)} åt vänster`}>
         <rect x="0" y="0" width={W} height={H} rx="84" style={{ fill: 'var(--panel-2)', stroke: 'var(--line)' }} strokeWidth="2" />
         <line x1={W / 2} x2={W / 2} y1="0" y2={H} style={{ stroke: 'color-mix(in srgb, var(--bad) 55%, transparent)' }} strokeWidth="4" />
@@ -394,20 +394,12 @@ export function RinkSvg({ d, children }: { d: GameDetails; children: ReactNode }
         {/* Each team's logo in the zone it attacks, so the map reads without a caption: away attacks left, home right */}
         {teams[d.away]?.logo && <image href={teams[d.away].logo} x={W / 2 - 71 - 150} y={H / 2 - 60} width="120" height="120" opacity="0.12" />}
         {teams[d.home]?.logo && <image href={teams[d.home].logo} x={W / 2 + 71 + 30} y={H / 2 - 60} width="120" height="120" opacity="0.12" />}
-        {children}
-      </svg>
-  )
-}
-
-function Rink({ d }: { d: GameDetails }) {
-  const [hc, ac] = pairColors(d.home, d.away), col = (s: string) => s === 'home' ? hc : ac, pt = rinkSpot
-  return (
-    <RinkSvg d={d}>
         {d.shots.filter((s) => s.x != null).map((s, i) => { const [x, y] = pt(s.team, s); return <circle key={`s${i}`} cx={x} cy={y} r="5" style={{ fill: col(s.team), opacity: 0.6, stroke: 'var(--panel)' }} strokeWidth="1" /> })}
         {d.goals.filter((g) => g.x != null).map((g, i) => {
           const [x, y] = pt(g.team, g)
           return <g key={`g${i}`} transform={`translate(${x} ${y})`}><circle r="9" style={{ fill: col(g.team), stroke: 'var(--text)' }} strokeWidth="2" /><title>{`Mål: ${g.scorer?.name || ''} (${g.t})`}</title></g>
         })}
-    </RinkSvg>
+      </svg>
+    </>
   )
 }

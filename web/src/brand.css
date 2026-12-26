@@ -20,7 +20,7 @@
   --border-subtle: color-mix(in oklab, var(--line) 60%, transparent);
   --border-strong: color-mix(in oklab, var(--text) 28%, var(--line));
 
-  /* The accent: lime, with Arc's stronger and tinted variants derived from it */
+  /* The accent, with Arc's stronger and tinted variants derived from it */
   --accent-strong: color-mix(in oklab, var(--accent) 72%, var(--text));
   --accent-subtle: color-mix(in oklab, var(--accent) 16%, transparent);
   --accent-foreground: var(--accent-ink);
@@ -355,13 +355,13 @@ ol.lb .v { min-width: 2.6em; font-variant-numeric: tabular-nums; text-align: rig
   --float: #1b1b1b;
   --float-shadow: 0 0 0 transparent;
   --pill-dark: #0a0a0a;
-  /* The palette: grey page, slightly lighter slabs, black and one lime. Dark first; light below.
-     --accent is a fill (dark text on it); a team page points it at the club colour, --brand always stays lime.
-     --accent-line is for thin strokes, where lime would vanish on a light card. --solid is the strongest slab: black on
+  /* The palette: grey page, slightly lighter slabs, black and one accent, an ice blue. Dark first; light below.
+     --accent is a fill (dark text on it); a team page points it at the club colour, --brand never changes.
+     --accent-line is for thin strokes, where the accent would vanish on a light card. --solid is the strongest slab: black on
      light, white on dark. */
   --bg: #0c0c0c; --bg-2: #0c0c0c; --panel: #1b1b1b; --panel-2: #272727; --line: #303030;
   --text: #f2f2f2; --muted: #a6a6a6; --faint: #8a8a8a; --good: #4fb37f; --bad: #e8606f; --gold: #e3b75a;
-  --brand: #bfff68; --brand-ink: #0a0a0a; --accent: var(--brand); --accent-ink: var(--brand-ink); --accent-line: var(--accent);
+  --brand: #9bd4ff; --brand-ink: #0a0a0a; --accent: var(--brand); --accent-ink: var(--brand-ink); --accent-line: var(--accent);
   --solid: var(--text); --on-solid: var(--bg); --round-line: #3d3d3d; --rail: #1b1b1b; --brand-ink-mark: #fff; --ice-blue: #5b8fd6;
 }
 @media (prefers-color-scheme: light) {

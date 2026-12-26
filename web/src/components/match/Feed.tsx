@@ -1,15 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Seg } from '@/components/site/Layout'
 import { Empty, Panel, RoundButton } from '@/components/site/Panel'
-import { Avatar, TeamBadge } from '@/components/site/TeamBadge'
+import { TeamBadge } from '@/components/site/TeamBadge'
 import { useData } from '@/data/context'
 import { liveClock, PERIOD_NAME, type LiveEvent } from '@/data/live'
-import { normName } from '@/lib/format'
 import { OFFENCE } from '@/lib/match'
-import { pairColors } from '@/lib/teams'
+import { pairColors, teamHue, vivid } from '@/lib/teams'
 import type { GameDetails } from '@/lib/types'
-import { RINK, RinkSvg, rinkSpot } from './MatchParts'
-import { Mask, Reactions, reactionTo } from './Reactions'
 
 // Live feed: every shot, block, miss, penalty, goal and goalie change, newest first
 const ICON: Record<string, ReactNode> = {
@@ -24,8 +21,7 @@ const ICON: Record<string, ReactNode> = {
   so: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="8" /><path d="M12 8v8M8 12h8" /></svg>,
 }
 const GROUP: Record<string, string> = { goal: 'goal', shot: 'shot', miss: 'shot', block: 'shot', so: 'shot', penalty: 'pen' }
-const keyOf = (e: LiveEvent) => e.id != null ? `e${e.id}` : `${e.type}|${e.p}|${e.t}|${e.started ? 1 : 0}${e.finished ? 1 : 0}`
-const seenByGame = new Map<string, Set<string>>() // events already shown per game, so only new ones slide in
+export const keyOf = (e: LiveEvent) => e.id != null ? `e${e.id}` : `${e.type}|${e.p}|${e.t}|${e.started ? 1 : 0}${e.finished ? 1 : 0}`
 
 function feedEvents(d: GameDetails): LiveEvent[] {
   const sec = (e: LiveEvent) => e.type === 'period' ? (e.finished ? 1e5 : -1) : (([m, s]) => (m || 0) * 60 + (s || 0))(String(e.t || '0:0').split(':').map(Number))
@@ -59,119 +55,53 @@ function describe(e: LiveEvent, d: GameDetails, tName: (c: string) => string): {
 
 // One event on the timeline: the icon sits on the centre line, the home team's events to the left and the
 // away team's to the right, with the time on the other side of the icon. Period starts and ends sit on the line.
-// Choosing an event plays it on the rink (Stage).
-function FeedRow({ e, d, isNew, on, onPick }: { e: LiveEvent; d: GameDetails; isNew: boolean; on: boolean; onPick: () => void }) {
+// A new event is announced by a band in the club's colour that sweeps in from its side and off the other, leaving the row behind.
+function FeedRow({ e, d, isNew }: { e: LiveEvent; d: GameDetails; isNew: boolean }) {
   const { tName } = useData()
   const { main, sub, when } = describe(e, d, tName)
   if (e.type === 'period' || !e.side) return <li className={`fd fd-mid fd-${e.type} ${isNew ? 'new' : ''}`}><span className="fd-pill">{ICON[e.type]}{main}</span></li>
-  const mine = reactionTo(`${d.id}|${keyOf(e)}`)
   const txt = <span className="fd-txt"><b>{main}</b>{sub && <small>{sub}</small>}</span>, time = <span className="fd-t num">{when}</span>
-  const icon = <span className="fd-ic">{ICON[e.type]}{mine && <span className="fd-my"><Mask kind={mine} /></span>}</span>
+  const icon = <span className="fd-ic">{ICON[e.type]}</span>
   return (
-    <li className={`fd fd-${e.type} fd-${e.side} ${isNew ? 'new' : ''} ${on ? 'on' : ''}`} style={{ '--fc': pairColors(d.home, d.away)[e.side === 'home' ? 0 : 1] } as React.CSSProperties}>
+    <li className={`fd fd-${e.type} fd-${e.side} ${isNew ? 'new' : ''}`} style={{ '--fc': pairColors(d.home, d.away)[e.side === 'home' ? 0 : 1], '--fb': vivid(teamHue(d[e.side])) } as React.CSSProperties}>
       {e.side === 'home' ? <>{txt}{icon}{time}</> : <>{time}{icon}{txt}</>}
-      <button className="fd-hit" aria-pressed={on} aria-label={`Visa ${e.type === 'goal' ? 'målet' : 'händelsen'} ${when} ${String(e.player || '')}`} onClick={onPick} />
+      {isNew && <span className="fd-band" aria-hidden="true">{e.type === 'goal' && 'Mål!'}</span>}
     </li>
   )
 }
 
-// Events not seen before slide in (but not on the first draw of a game's feed). They count as new until the
-// feed next changes, so other redraws in between keep them marked.
-const freshByList = new Map<string, { sig: string; fresh: Set<string> }>()
-function freshKeys(gameId: string, listId: string, list: LiveEvent[]) {
-  const keys = list.map(keyOf), sig = keys.join(','), id = `${gameId}|${listId}`, last = freshByList.get(id)
-  if (last?.sig === sig) return last.fresh
-  const seen = seenByGame.get(gameId), fresh = new Set(seen ? keys.filter((k) => !seen.has(k)) : [])
-  const all = seen || new Set<string>()
-  for (const k of keys) all.add(k)
-  seenByGame.set(gameId, all)
-  freshByList.set(id, { sig, fresh })
-  return fresh
+// The events that arrived while this list is on screen. They count as new only while their animation plays, so a list that
+// is drawn again (another tab, another filter) never replays it.
+function useFresh(events: LiveEvent[]) {
+  const keys = events.map(keyOf), sig = keys.join(',')
+  const [s, set] = useState({ sig, seen: new Set(keys), fresh: new Set<string>() })
+  if (s.sig !== sig) set({ sig, seen: new Set([...s.seen, ...keys]), fresh: new Set(keys.filter((k) => !s.seen.has(k) || s.fresh.has(k))) })
+  useEffect(() => {
+    if (!s.fresh.size) return
+    const t = setTimeout(() => set((x) => ({ ...x, fresh: new Set() })), 2500)
+    return () => clearTimeout(t)
+  }, [s.fresh])
+  return s.fresh
 }
 
-function FeedList({ d, list, listId, on, onPick }: { d: GameDetails; list: LiveEvent[]; listId: string; on: string | null; onPick: (key: string) => void }) {
+function FeedList({ d, list }: { d: GameDetails; list: LiveEvent[] }) {
   const { tName } = useData()
-  const fresh = freshKeys(d.id, listId, list)
+  const fresh = useFresh(d.live?.events ?? [])
   if (!list.length) return <Empty>Inget har hänt ännu.</Empty>
   return (
     <>
       <div className="fd-sides"><span><TeamBadge code={d.home} />{tName(d.home)}</span><span>{tName(d.away)}<TeamBadge code={d.away} /></span></div>
-      <ol className="fd-list">{list.map((e) => { const k = keyOf(e); return <FeedRow key={k} e={e} d={d} isNew={fresh.has(k)} on={on === k} onPick={() => onPick(k)} /> })}</ol>
+      <ol className="fd-list">{list.map((e) => { const k = keyOf(e); return <FeedRow key={k} e={e} d={d} isNew={fresh.has(k)} /> })}</ol>
     </>
   )
 }
 
-/* The event on the rink, played once: the puck goes from where the shot was taken into the net, into the goalie, wide of the
-   goal or into a defender. Events without a place (penalties, goalie changes, periods) show their icon at the centre spot. */
-function Stage({ e, d, onReact }: { e: LiveEvent; d: GameDetails; onReact: () => void }) {
-  const { tName } = useData()
-  const [again, setAgain] = useState(0)
-  const { main, sub, when } = describe(e, d, tName), side = e.side, code = side ? d[side] : null
-  const color = side ? pairColors(d.home, d.away)[side === 'home' ? 0 : 1] : 'var(--solid)'
-  const goalX = side === 'home' ? RINK.W - RINK.GL : RINK.GL, dir = side === 'home' ? 1 : -1, mid = RINK.H / 2
-  const so = e.type === 'so', scored = e.type === 'goal' || (so && !!e.goal)
-  const from = so ? [RINK.W / 2, mid] : side && typeof e.x === 'number' && typeof e.y === 'number' ? rinkSpot(side, { x: e.x, y: e.y }) : null
-  let body: ReactNode
-  if (from && ['goal', 'shot', 'miss', 'block', 'so'].includes(e.type)) {
-    const [x0, y0] = from, off = y0 > mid ? 1 : -1
-    const [x1, y1] = scored ? [goalX + dir * 9, mid + off * 5] : e.type === 'miss' ? [goalX + dir * 30, mid + off * 34]
-      : e.type === 'block' ? [x0 + (goalX - x0) * 0.45, y0 + (mid - y0) * 0.45] : [goalX - dir * 14, mid + off * 4]
-    body = <>
-      {scored && <g clipPath="url(#sg-ice)"><circle className="sg-flood" cx={goalX} cy={mid} r={RINK.W} /></g>}
-      <line className="sg-trail" pathLength={1} x1={x0} y1={y0} x2={x1} y2={y1} />
-      <circle className="sg-from" cx={x0} cy={y0} r="9" />
-      {[0, 1, 2].slice(0, scored ? 3 : 1).map((i) => <circle key={i} className="sg-ring" style={{ '--n': i } as React.CSSProperties} cx={x1} cy={y1} r={scored ? 26 : 17} />)}
-      <circle className="sg-puck" cx={x1} cy={y1} r="7" style={{ '--dx': `${x0 - x1}px`, '--dy': `${y0 - y1}px` } as React.CSSProperties} />
-    </>
-  } else body = <g className="sg-sign"><circle cx={RINK.W / 2} cy={mid} r="44" /><svg x={RINK.W / 2 - 24} y={mid - 24} width="48" height="48">{ICON[e.type]}</svg></g>
-  // The player's portrait and page, when the season's lists know the name
-  const p = useFeedPlayer(e, code)
-  return (
-    <div className="sg" style={{ '--fc': color } as React.CSSProperties}>
-      <button className="sg-rink" type="button" aria-label="Spela upp igen" title="Spela upp igen" onClick={() => setAgain(again + 1)}>
-        <RinkSvg d={d}>
-          <clipPath id="sg-ice"><rect width={RINK.W} height={RINK.H} rx="84" /></clipPath>
-          <g key={`${keyOf(e)}|${again}`} className={`sg-${scored ? 'goal' : e.type}`}>{body}</g>
-        </RinkSvg>
-      </button>
-      <div className="sg-cap">
-        {e.player && code ? <Avatar key={String(e.player)} id={p} name={String(e.player)} team={code} size="md" eager /> : code ? <TeamBadge code={code} size="md" /> : <span className="fd-ic">{ICON[e.type]}</span>}
-        <span className="fd-txt"><b>{p ? <a href={`#/spelare/${encodeURIComponent(p)}`}>{main}</a> : main}</b>{sub && <small>{sub}</small>}</span>
-        <span className="fd-t num">{e.type === 'period' ? '' : when}</span>
-      </div>
-      <Reactions key={keyOf(e)} id={`${d.id}|${keyOf(e)}`} onChange={onReact} />
-    </div>
-  )
-}
-function useFeedPlayer(e: LiveEvent, code: string | null) {
-  const { core, cur } = useData()
-  if (!e.player || !code) return null
-  const n = normName(String(e.player)), s = core.seasons[cur]
-  return [...s.skaters, ...s.goalies].find((x) => x.team === code && normName(x.name) === n)?.id ?? null
-}
-
-// The event on the rink: the one chosen in the list, otherwise always the latest. Choosing the same one again lets go of it.
-function useStage(d: GameDetails) {
-  const events = feedEvents(d)
-  const [picked, setPicked] = useState<string | null>(null), [, redraw] = useState(0)
-  const e = events.find((x) => keyOf(x) === picked) ?? events[0]
-  return {
-    events, on: e ? keyOf(e) : null,
-    pick: (k: string) => setPicked(k === picked ? null : k),
-    stage: e ? <Stage e={e} d={d} onReact={() => redraw((n) => n + 1)} /> : null,
-  }
-}
-
-// The card at the top of a live game: the latest event on the rink beside the list. The round arrow opens the whole feed
+// The card at the top of a live game: the latest events. The round arrow opens the whole feed
 export function FeedCard({ d }: { d: GameDetails }) {
   const [open, setOpen] = useState(false)
-  const { events, on, pick, stage } = useStage(d)
   return (
     <Panel className="wide feed-card" title={<><i className="live-dot" />Live-flöde</>} extra={<RoundButton icon="open" label="Öppna hela live-flödet" onClick={() => setOpen(true)} />}>
-      <div className="fd-live">
-        {stage}
-        <div className="fd-latest"><FeedList d={d} list={events.slice(0, 6)} listId="peek" on={on} onPick={pick} /></div>
-      </div>
+      <FeedList d={d} list={feedEvents(d).slice(0, 6)} />
       {open && <FeedDialog d={d} onClose={() => setOpen(false)} />}
     </Panel>
   )
@@ -181,16 +111,13 @@ export function FeedCard({ d }: { d: GameDetails }) {
 function FeedDialog({ d, onClose }: { d: GameDetails; onClose: () => void }) {
   const dlg = useRef<HTMLDialogElement>(null), body = useRef<HTMLDivElement>(null)
   const [filter, setFilter] = useState<'all' | 'goal' | 'shot' | 'pen'>('all')
-  // Everything already in the feed counts as seen, so only events arriving while it is open slide in
-  useState(() => { const s = seenByGame.get(d.id) || new Set<string>(); for (const e of d.live?.events || []) s.add(keyOf(e)); seenByGame.set(d.id, s) })
   useEffect(() => { dlg.current?.showModal() }, [])
   // Every way of closing tells the card directly (a dialog's close event can't be relied on to arrive)
   const close = () => { dlg.current?.close(); onClose() }
   // Live updates redraw the list without moving the scroll position
   const top = useRef(0)
   useLayoutEffect(() => { if (body.current) body.current.scrollTop = top.current })
-  const { events: ev, on, pick, stage } = useStage(d)
-  const cnt = (types: string[], side: string) => ev.filter((e) => types.includes(e.type) && e.side === side).length
+  const ev = feedEvents(d), cnt = (types: string[], side: string) => ev.filter((e) => types.includes(e.type) && e.side === side).length
   const stat = (label: string, types: string[]) => <div><b className="num">{cnt(types, 'home')}–{cnt(types, 'away')}</b><span>{label}</span></div>
   const shown = ev.filter((e) => filter === 'all' || GROUP[e.type] === filter)
   return (
@@ -203,10 +130,9 @@ function FeedDialog({ d, onClose }: { d: GameDetails; onClose: () => void }) {
           <span className="fd-tm"><TeamBadge code={d.away} size="lg" /><small>{d.away}</small></span>
         </div>
       </div>
-      {stage}
       <div className="fd-stats">{stat('Skott på mål', ['shot', 'goal'])}{stat('Utanför', ['miss'])}{stat('Blockerade', ['block'])}{stat('Utvisningar', ['penalty'])}</div>
       <Seg className="fd-filter" id="fd-filter" value={filter} onChange={setFilter} options={[['all', 'Allt'], ['goal', 'Mål'], ['shot', 'Skott'], ['pen', 'Utvisningar']]} />
-      <div className="fd-body" ref={body} onScroll={(e) => { top.current = e.currentTarget.scrollTop }}><FeedList d={d} list={shown} listId={`dlg-${filter}`} on={on} onPick={pick} /></div>
+      <div className="fd-body" ref={body} onScroll={(e) => { top.current = e.currentTarget.scrollTop }}><FeedList d={d} list={shown} /></div>
     </dialog>
   )
 }

@@ -26,7 +26,7 @@ const score = (): [number, number] => {
   const so = s.phase === 'ended' && s.p === 5 ? Math.sign(lead()) : 0
   return [count('goal', 'home') + (so > 0 ? 1 : 0), count('goal', 'away') + (so < 0 ? 1 : 0)]
 }
-const add = (type: string, side?: Side, more: object = {}) => s.events.push({ type, side, p: s.p, t: clock(s.sec), id: s.events.length + 1, ...more })
+const add = (type: string, side?: Side, more: object = {}) => s.events.push({ type, side, p: s.p, t: clock(s.sec), id: Date.now() + s.events.length, ...more })
 const length = () => (s.p === 4 ? 300 : 1200)
 const pass = (n: number) => { if (s.p < 5) s.sec = Math.min(length() - 1, s.sec + n) }
 
@@ -136,6 +136,12 @@ window.fetch = async (input, init) => {
 /* ---------- the buttons ---------- */
 let playing: ReturnType<typeof setInterval> | undefined
 
+// Accent colours to try on the whole site; the choice is remembered in this browser while testing
+const COLOURS = { Isblå: '#9bd4ff', Orange: '#ff8f45', Gul: '#ffd23f', Korall: '#ff7a6b', Lila: '#c6b5ff' }
+const COLOUR = 'shlstats-test-colour'
+const paint = (c: string) => { localStorage.setItem(COLOUR, c); document.documentElement.style.setProperty('--brand', c) }
+if (localStorage.getItem(COLOUR)) paint(localStorage.getItem(COLOUR)!)
+
 function Buttons() {
   const [, redraw] = useState(0)
   const [open, setOpen] = useState(false)
@@ -180,6 +186,9 @@ function Buttons() {
           <button disabled={s.phase === 'ended'} aria-pressed={!!playing} onClick={play}>{playing ? 'Pausa' : 'Spela själv'}</button>
           <button disabled={!past.length} onClick={() => back(past.pop()!)}>Ångra</button>
           <button onClick={() => { stop(); past = []; back(fresh()) }}>Börja om</button>
+        </div>
+        <div className="tm-colours">
+          {Object.entries(COLOURS).map(([name, c]) => <button key={name} title={name} aria-label={name} aria-pressed={(localStorage.getItem(COLOUR) ?? COLOURS.Isblå) === c} style={{ background: c }} onClick={() => { paint(c); redraw((n) => n + 1) }} />)}
         </div>
       </div>
     </aside>

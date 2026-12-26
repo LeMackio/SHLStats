@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { FeedCard } from '@/components/match/Feed'
+import { FeedCard, keyOf } from '@/components/match/Feed'
 import { Cmp, CmpRow, GoalList, MatchEvents, MatchPlayers, MatchVideo, Momentum, Recap, TeamCompare, WinChart } from '@/components/match/MatchParts'
 import { Board, RouteTabs, type TabDef } from '@/components/site/Layout'
 import { Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
@@ -13,7 +13,7 @@ import { useTeamSide } from '@/lib/pageState'
 import { useData } from '@/data/context'
 import { hasGame, liveDetails, loadGame, peekGame, type Lineups } from '@/data/games'
 import { useOfficialLineup } from '@/data/lineups'
-import { LIVE_API, liveClock, loadBox, loadLive, pollLive, type LiveBox, type LiveData } from '@/data/live'
+import { LIVE_API, liveClock, loadBox, loadLive, pollLive, type LiveBox, type LiveData, type LiveEvent } from '@/data/live'
 import { dateParts, dec, fmtDate, fmtDay, fmtTime, oddsTxt, pctTxt, sum } from '@/lib/format'
 import { statusTxt } from '@/lib/game'
 import { expectedGoals } from '@/lib/match'
@@ -58,26 +58,29 @@ function useMatchData(g: Game, lineups: Lineups) {
   return { ready: base.ready && (!follow || live$.tried), d }
 }
 
-// A goal while the page is open: the scoring club's colour floods the header, and the scorer takes the clock's place for a while
-function useGoalCheer(id: string, d: GameDetails | null, flood: (side: 'home' | 'away') => void) {
-  const [cheer, setCheer] = useState<GameDetails['goals'][number] | null>(null)
-  const seen = useRef<{ id: string; n: number } | null>(null)
-  const n = d?.goals.length
+// What happens while the page is open shows in the header: a shot makes the club's colour surge, a goal floods it, and the
+// scorer or the penalised player takes the clock's place for a while
+type Moment = { e: LiveEvent; key: string }
+function useMoments(id: string, L: LiveData | null | undefined, push: ReturnType<typeof useSeam>[1]) {
+  const [now, setNow] = useState<Moment | null>(null)
+  const seen = useRef<{ id: string; keys: Set<string> } | null>(null)
   useEffect(() => {
-    if (!d || n == null) return
-    const before = seen.current
-    seen.current = { id, n }
-    if (before?.id !== id || n <= before.n) return
-    const goal = d.goals[n - 1]
-    flood(goal.team)
-    setCheer(goal)
-  }, [id, n]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (!L) return
+    const before = seen.current, keys = new Set(L.events.map(keyOf))
+    seen.current = { id, keys }
+    if (before?.id !== id) return
+    const fresh = L.events.filter((e) => e.side && !before.keys.has(keyOf(e)))
+    const e = ['goal', 'penalty', 'shot'].map((t) => fresh.findLast((x) => x.type === t)).find(Boolean)
+    if (!e) return
+    if (e.type !== 'penalty') push(e.side!, e.type === 'goal' ? 'goal' : 'shot')
+    if (e.type !== 'shot') setNow({ e, key: keyOf(e) })
+  }, [id, L, push])
   useEffect(() => {
-    if (!cheer) return
-    const t = setTimeout(() => setCheer(null), 5000)
+    if (!now) return
+    const t = setTimeout(() => setNow(null), 5000)
     return () => clearTimeout(t)
-  }, [cheer])
-  return cheer
+  }, [now])
+  return now
 }
 
 function Match({ g, want }: { g: Game; want: string }) {
@@ -86,8 +89,8 @@ function Match({ g, want }: { g: Game; want: string }) {
   const official = useOfficialLineup(g, core.seasons[cur], live || (!done && want === 'uppstallning'))
   const { ready, d } = useMatchData(g, official)
 
-  const [band, flood] = useSeam(ready)
-  const cheer = useGoalCheer(g.id, live ? d : null, flood)
+  const [band, push] = useSeam(ready)
+  const moment = useMoments(g.id, d?.live, push)
 
   if (!ready) return <Skeleton kind="match" />
   // During a game the score comes from the live data
@@ -130,8 +133,8 @@ function Match({ g, want }: { g: Game; want: string }) {
             {team(g.home)}
             <div className="mscore">
               {done || live ? <div className="sc"><RollNumber id={`${g.id}h`} value={hs ?? 0} />–<RollNumber id={`${g.id}a`} value={as ?? 0} /></div> : <div className="sc sm">{fmtTime(g.start)}</div>}
-              <div className={`st ${cheer ? 'cheer' : live ? 'live' : ''}`} aria-live={live ? 'polite' : undefined} key={cheer ? 'goal' : 'status'}>
-                {cheer ? <>Mål! <b>{shortName(cheer.scorer?.name)}</b></> : done ? statusTxt(g) : live ? <><i className="live-dot" />{liveClock(d?.live ?? null)}</> : fmtDay(g.start)}
+              <div className={`st ${moment ? `moment m-${moment.e.type}` : live ? 'live' : ''}`} aria-live={live ? 'polite' : undefined} key={moment?.key ?? 'status'}>
+                {moment ? <>{moment.e.type === 'goal' ? 'Mål!' : `${parseInt(String(moment.e.desc)) || 2} min`} <b>{shortName(String(moment.e.player || '')) || moment.e.side && d![moment.e.side]}</b></> : done ? statusTxt(g) : live ? <><i className="live-dot" />{liveClock(d?.live ?? null)}</> : fmtDay(g.start)}
               </div>
             </div>
             {team(g.away)}

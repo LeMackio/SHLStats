@@ -1914,21 +1914,11 @@ footer#foot p { margin: 0; }
 .fd-pill { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 999px;
   background: var(--panel-2); box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 90%, transparent); font: 700 12px var(--display); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
 .fd-pill svg { width: 14px; height: 14px; color: var(--accent); }
-/* New events slide in from their team's side */
-.fd.new { animation: fdIn .5s cubic-bezier(.2, .8, .3, 1) both; }
-.fd-home.new { --fd-from: -14px; }
-.fd-away.new { --fd-from: 14px; }
-.fd.new .fd-ic { animation: fdPop .9s ease-out; }
-@keyframes fdIn { from { opacity: 0; transform: translateX(var(--fd-from, 0)); } }
-@keyframes fdPop { 0% { transform: scale(.6); } 40% { transform: scale(1.15); box-shadow: 0 0 0 6px color-mix(in srgb, var(--fc, var(--accent)) 35%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .fd.new, .fd.new .fd-ic { animation: none; } }
 @media (max-width: 700px) {
   .fd { gap: 10px; grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr); }
   .fd-ic { width: 34px; height: 34px; }
   .fd-txt b { font-size: 14.5px; } .fd-txt small { font-size: 12.5px; }
 }
-/* The card: always the same height, newest on top, fading out at the bottom; the whole card opens the full feed */
-
 /* Full-screen feed: a large window on computers, the whole screen on phones */
 .feed-dlg { width: min(760px, 94vw); height: 88vh; max-height: 88vh; padding: 0; border: 0; border-radius: var(--radius); background: var(--panel); color: var(--text);
   box-shadow: 0 30px 80px rgba(0, 0, 0, .45); display: none; flex-direction: column; overflow: hidden; }
