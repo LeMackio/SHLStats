@@ -55,5 +55,5 @@
 .own .big b { font-size: clamp(46px, 14cqi, 66px); }
 .own .photo { width: 60%; height: 84%; }
 .own :global(.ref-mark-svg) { height: 120%; left: 74%; }
-@container (max-width: 470px) { .own .big { display: grid; } .own .big small { order: -1; } }
+@container (max-width: 500px) { .own .big { display: grid; } .own .big small { order: -1; } }
 @media (prefers-reduced-motion: reduce) { .photo > :global(.portrait) { animation: none; } }
