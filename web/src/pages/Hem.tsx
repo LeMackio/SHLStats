@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { GameCard, GameRow } from '@/components/site/Games'
-import { PlayerFeature } from '@/components/site/Leaders'
+import { Hottest } from '@/components/site/Leaders'
 import { PageHead, Seg } from '@/components/site/Layout'
 import { PlayoffLine } from '@/components/site/PlayoffLine'
 import { ResultRow } from '@/components/site/ResultRow'
@@ -46,8 +46,6 @@ function Overview() {
 
   // Key figures by the title: the leader and the top scorer
   const first = core.standings[0], scorer = [...season.skaters].sort((a, b) => b.pts - a.pts || b.g - a.g)[0]
-  // The best Game Score over the last five games
-  const hot = [...season.skaters].filter((p) => core.form?.[p.id]).sort((a, b) => core.form![b.id][2] - core.form![a.id][2])[0]
 
   const anyLive = games.some(isLive)
   const [skStat, setSkStat] = useState<'pts' | 'g' | 'a' | 'form'>('pts')
@@ -80,7 +78,7 @@ function Overview() {
         <Panel title="Senaste resultat" more={{ href: '/matcher/spelade', label: 'Alla resultat' }}>
           {lastGames.length ? <ResultRow games={lastGames} /> : <Empty>Inga spelade matcher ännu.</Empty>}
         </Panel>
-        {hot && <PlayerFeature title="Hetast just nu" p={hot} value={`${core.form![hot.id][0]}+${core.form![hot.id][1]}`} label="på 5 matcher" />}
+        <Hottest title="Hetast just nu" />
       </div>
       {/* Rows of cards; cards in the same row always share the same height */}
       <div className="ov-row r-leaders">

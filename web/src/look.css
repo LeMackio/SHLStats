@@ -175,7 +175,9 @@ ol.lb li.fav { border-radius: 10px; border-color: transparent; background: color
 .gk-row dt { color: var(--muted); font-size: 12.5px; }
 .gk-row dd { margin: 0; font: 600 16px/1 var(--display); letter-spacing: -.02em; }
 .gk-row dl div:last-child dd { font-size: 24px; letter-spacing: -.04em; }
-ol.rstars li { min-height: 68px; }
+/* The second and third star, on the band of the first one's card */
+ol.rstars li, .rstars li:first-child { grid-template-columns: auto minmax(0, 1fr); background: rgba(0, 0, 0, .2); color: #fff; }
+.rstars :is(a, b) { color: #fff; } .rstars small { color: rgba(255, 255, 255, .78); }
 /* Head to head: the totals beside the meetings */
 .h2h { display: grid; gap: 14px; }
 @media (min-width: 1000px) { .h2h { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 28px; } .h2h .tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }

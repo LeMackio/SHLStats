@@ -5,6 +5,7 @@ import { Board, Col, Cols, RouteTabs, type TabDef } from '@/components/site/Layo
 import { locale } from '@/i18n'
 import { Momentum, WinChart } from '@/components/match/LiveCharts'
 import { Form } from '@/components/site/Form'
+import { Hottest } from '@/components/site/Leaders'
 import { Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
 import { ClipCard, LineupGrid, OutlineLogo } from '@/components/site/Pieces'
 import { RollNumber } from '@/components/site/RollNumber'
@@ -199,7 +200,7 @@ function LineupTab({ g, official }: { g: Game; official: { home: import('@/lib/t
 }
 
 function Preview({ g }: { g: Game }) {
-  const { core, cur } = useData()
+  const { core, tName, cur } = useData()
   const ph = g.ph ?? 0.5
   const [lh, la] = expectedGoals(core.model, g.home, g.away)
   const pmf = (l: number) => { const o: number[] = []; let p = Math.exp(-l); for (let k = 0; k < 10; k++) { o.push(p); p *= l / (k + 1) } return o }
@@ -266,6 +267,7 @@ function Preview({ g }: { g: Game }) {
       <Panel title="Form och poängbästa"><div className="hots">{hot(g.home)}{hot(g.away)}</div></Panel>
       </Col>
     </Cols>
+    <Cols w="minmax(0, 1fr) minmax(0, 1fr)">{[g.home, g.away].map((c) => <Col key={c}><Hottest team={c} title={`Hetast i ${tName(c)}`} /></Col>)}</Cols>
     <H2H g={g} />
     </>
   )

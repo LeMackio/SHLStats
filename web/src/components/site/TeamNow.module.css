@@ -1,11 +1,10 @@
-/* The followed team's card on Hem: all of it in the club's colour, one flat surface with the crest's outline and dark
+/* The followed team's card on Hem: all of it in the club's colour, one flat surface with the crest and dark
    see-through slabs. It fills the height the row gives it. */
 .card { position: relative; z-index: 0; display: flex; flex-direction: column; gap: 14px; height: 100%; padding: 22px 20px 20px; overflow: hidden; background: color-mix(in oklab, var(--tc) 84%, #000); color: #fff;
   --slab: rgba(0, 0, 0, .24); --slab-hover: rgba(0, 0, 0, .36); --dim: rgba(255, 255, 255, .74); --form-bg: var(--slab); --form-hover: var(--slab-hover); }
-/* The crest stays behind the name, clear of everything that is read */
-.mark { position: absolute; z-index: -1; top: 0; right: 0; width: 180px; height: 92px; overflow: hidden; }
-.mark :global(.ref-mark-svg) { top: 62%; left: 58%; height: 190px; opacity: .34; }
-.name { font: 600 clamp(24px, 9cqi, 32px)/1.02 var(--display); letter-spacing: -.04em; color: #fff; text-decoration: none !important; text-wrap: balance; max-width: 78%; min-height: 1.35em; }
+/* The name with the club's own crest across from it */
+.name { display: flex; align-items: center; justify-content: space-between; gap: 14px; font: 600 clamp(24px, 9cqi, 32px)/1.02 var(--display); letter-spacing: -.04em; color: #fff; text-decoration: none !important; text-wrap: balance; }
+.name :global(.tb) { width: 64px; height: 64px; }
 .card { container-type: inline-size; }
 .stand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
 .stand > div { display: grid; gap: 8px; padding: 12px 14px 13px; border-radius: 14px; background: var(--slab); }
@@ -22,6 +21,16 @@
 .chance { display: grid; gap: 3px; justify-items: end; font: 600 22px/1 var(--display); letter-spacing: -.04em; white-space: nowrap; }
 .chance small { font: 500 12.5px/1 var(--body); letter-spacing: 0; }
 .score { font: 600 26px/1 var(--display); letter-spacing: -.04em; white-space: nowrap; }
+/* The latest result: the two teams on a line each */
+.result { display: grid; gap: 8px; padding: 12px 14px 13px; border-radius: 14px; background: var(--slab); color: #fff; text-decoration: none !important; }
+.result small { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; }
+.result small b { margin-left: auto; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .16); color: #fff; font: 600 12.5px/1 var(--display); }
+.result small .won { background: #fff; color: #0a0a0a; }
+.result > span { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.result > span :global(.tb) { width: 26px; height: 26px; }
+.result > span b { overflow: hidden; font: 600 16px/1.2 var(--display); letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+.result > span b:last-child { font-size: 24px; line-height: 1; letter-spacing: -.04em; }
+.lost { opacity: .55; }
 .games { display: grid; gap: 8px; }
 
 .top { display: grid; flex: 1; align-content: space-evenly; gap: 2px; margin: 0; padding: 0; list-style: none; }
@@ -30,7 +39,7 @@
 .top b { overflow: hidden; font: 600 15px/1.2 var(--display); letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
 .top span:last-child { font: 600 20px/1 var(--display); letter-spacing: -.03em; }
 @media (hover: hover) and (pointer: fine) {
-  .game:hover { background: var(--slab-hover); }
+  .game:hover, .result:hover { background: var(--slab-hover); }
   .top a:hover b, .name:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 }
 /* Wide (a tablet, the unfolded phone): the games beside the players */

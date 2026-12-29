@@ -2,6 +2,7 @@ import { pick } from '@/i18n'
 import type { ReactNode } from 'react'
 import { Board } from '@/components/site/Layout'
 import { Empty, Panel } from '@/components/site/Panel'
+import { PlayerFeature } from '@/components/site/Leaders'
 import { ClipCard, LineupGrid } from '@/components/site/Pieces'
 import { SortableTable, type Col } from '@/components/site/SortableTable'
 import { Avatar, PlayerLink, TeamBadge, TeamLink } from '@/components/site/TeamBadge'
@@ -124,18 +125,22 @@ export function Report({ d }: { d: GameDetails }) {
 
 export function Stars({ d }: { d: GameDetails }) {
   const stars = d.goals.length && d.hs !== d.as ? threeStars(recapFacts(d)) : []
+  const { core, cur } = useData()
   if (!stars.length) return null
+  // The first star large, the other two on the card's band
+  const [one, ...rest] = stars, S = core.seasons[cur]
+  const who = [...S.skaters, ...S.goalies].find((p) => p.id === one.id)
   return (
-    <Panel title="Matchens tre stjärnor">
+    <PlayerFeature title="Matchens tre stjärnor" p={{ id: one.id || '', name: one.name, team: one.team, pos: who?.pos || '', num: who?.num }} value={one.value} label={one.label}>
       <ol className="rstars">
-        {stars.map((r, i) => (
+        {rest.map((r, i) => (
           <li key={i}>
-            <span className="rs-n">{'★'.repeat(3 - i)}</span><Avatar id={r.id} name={r.name} team={r.team} size="md" />
+            <Avatar id={r.id} name={r.name} team={r.team} size="md" />
             <div className="rs-who">{r.id ? <PlayerLink id={r.id} name={r.name} /> : <b>{r.name}</b>}<small><TeamBadge code={r.team} />{r.line}</small></div>
           </li>
         ))}
       </ol>
-    </Panel>
+    </PlayerFeature>
   )
 }
 

@@ -55,7 +55,9 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   container queries. `Board` packs cards of unknown heights and leaves ragged ends; use it only where that is fine.
 - Following a team never changes what a page holds, only what is marked: the team's games come first (`favFirst`), its rows are filled
   with `--brand` or a tint of it, and Hem gets its card. The home page has no calendar: the strip already has every game.
-- `PlayerFeature` (`Leaders.tsx`) is the card for one highlighted player, in top lists and on Hem.
+- `PlayerFeature` (`Leaders.tsx`) is the card for one highlighted player: club colour, crest outline, a big number and the photo. The
+  owner calls it perfect, so use it wherever one player is put forward (top lists, `Hottest`, the three stars) instead of a new design.
+  `Portrait` cuts its photos by head size, so every player is as large as the others.
 - `PageHead` holds the page's title with its controls or key figures beside it. On phones only the controls show.
 - From 701 px a rail (`Rail`) on the left, light or dark with the theme, is the only menu: search, the pages and the followed team
   last. The top row holds the logo, the strip's controls (`StripControls`), language and theme. The score strip is a row of its own

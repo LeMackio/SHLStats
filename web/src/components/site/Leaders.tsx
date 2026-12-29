@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { useData } from '@/data/context'
 import { POS_SHORT } from '@/lib/format'
 import { teamHue, vivid } from '@/lib/teams'
@@ -70,10 +70,18 @@ export function LeaderSection({ sec, hidden = false }: { sec: LeaderSectionDef; 
   )
 }
 
+// The skater with the best Game Score over the last five games, in the league or in one team, on a card of their own
+export function Hottest({ team, title }: { team?: string; title: string }) {
+  const { core, cur } = useData()
+  const form = core.form || {}
+  const p = core.seasons[cur].skaters.filter((x) => form[x.id] && (!team || x.team === team)).sort((a, b) => form[b.id][2] - form[a.id][2])[0]
+  return p ? <PlayerFeature title={title} p={p} value={`${form[p.id][0]}+${form[p.id][1]}`} label="på 5 matcher" /> : null
+}
+
 // A player on a card in the club's colour: the name, one big number, and the photo standing on a darker band with the season's
 // other numbers (or on the card's edge), over the club's crest, which draws itself like in a page header. With a title it is a
 // card of its own on the page.
-export function PlayerFeature({ p, value, label, facts, title, seen = true }: { p: LeaderRow; value: string; label: string; facts?: [string, string | number][]; title?: string; seen?: boolean }) {
+export function PlayerFeature({ p, value, label, facts, title, seen = true, children }: { p: LeaderRow; value: string; label: string; children?: ReactNode; facts?: [string, string | number][]; title?: string; seen?: boolean }) {
   const { teams } = useData()
   const [first, ...rest] = p.name.split(' ')
   return (
@@ -82,11 +90,12 @@ export function PlayerFeature({ p, value, label, facts, title, seen = true }: { 
         {seen && <OutlineLogo key={p.team} code={p.team} fallback={teams[p.team]?.logo} always />}
         {title && <h2>{title}</h2>}
         <a className={styles.name} href={`/spelare/${encodeURIComponent(p.id)}`}><span>{first}</span>{rest.join(' ')}</a>
-        <span className={styles.meta}><TeamBadge code={p.team} />{p.team} · #{p.num ?? '–'} · {POS_SHORT[p.pos] || 'F'}</span>
+        <span className={styles.meta}><TeamBadge code={p.team} />{p.team}{p.num ? ` · #${p.num}` : ''} · {POS_SHORT[p.pos] || 'F'}</span>
         <span className={styles.big}><b className="num"><CountUp text={value} dur={450} /></b><small>{label}</small></span>
         <div className={styles.photo}><Portrait id={p.id} name={p.name} team={p.team} size="feat" /></div>
       </div>
       {!!facts?.length && <dl className={styles.facts}>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="num">{v}</dd></div>)}</dl>}
+      {children && <div className={styles.band}>{children}</div>}
     </section>
   )
 }

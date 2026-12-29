@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { GameRow } from '@/components/site/Games'
 import { Board, Col, Cols, RouteTabs, Seg, type TabDef } from '@/components/site/Layout'
 import { Form } from '@/components/site/Form'
+import { Hottest } from '@/components/site/Leaders'
 import { Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
 import { ClipCard, FavButton, LeaderList, LineupGrid, RefHero, TeamNewsCards } from '@/components/site/Pieces'
 import { SortableTable, type Col as Column } from '@/components/site/SortableTable'
@@ -137,7 +138,8 @@ function Overview({ code, teamGames, logs }: { code: string; teamGames: Game[]; 
   const results = S && <GameByGame S={S} code={code} />
   const outlook = <Panel title="Slutspel och prognos"><Outlook code={code} /></Panel>
   const odds = <Panel title="Oddsen över tid"><OddsHistory code={code} /></Panel>
-  if (narrow) return <Cols><Col>{coming}{results}{numbers}{scorers}{outlook}{odds}{S && <HomeAway S={S} />}</Col></Cols>
+  const hot = <Hottest team={code} title="Hetast just nu" />
+  if (narrow) return <Cols><Col>{coming}{results}{numbers}{scorers}{hot}{outlook}{odds}{S && <HomeAway S={S} />}</Col></Cols>
   return (
     <>
       <Cols>
@@ -145,7 +147,7 @@ function Overview({ code, teamGames, logs }: { code: string; teamGames: Game[]; 
         <Col>{results}{outlook}</Col>
         <Col>{numbers}{odds}</Col>
       </Cols>
-      {S && <HomeAway S={S} />}
+      <Cols w="minmax(0, 2fr) minmax(0, 1fr)"><Col>{S && <HomeAway S={S} />}</Col><Col>{hot}</Col></Cols>
     </>
   )
 }

@@ -87,6 +87,7 @@ export function threeStars(F: Facts) {
   ].filter((r) => r.name).sort((a, b) => b.score - a.score)
   return rated.slice(0, 3).map((r) => ({
     id: r.id, name: r.name, team: r.team,
+    value: r.kind === 'gk' ? dec(r.svs / r.soga * 100, 1) : `${r.g}+${r.a}`, label: r.kind === 'gk' ? 'Rädd%' : 'mål och assist',
     line: r.kind === 'gk'
       ? `${r.svs} räddningar · ${dec(r.svs / r.soga * 100, 1)} %${r.ga === 0 ? ' · nolla' : ''}`
       : [r.g ? countTxt(r.g, 'mål', 'mål') : '', r.a ? countTxt(r.a, 'assist', 'assist') : ''].filter(Boolean).join(', ') || `${r.sog || 0} skott, ${signed(r.pm || 0)}`,

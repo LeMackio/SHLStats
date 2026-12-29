@@ -7,7 +7,6 @@ import { liveTable } from '@/lib/liveTable'
 import { teamHue, vivid } from '@/lib/teams'
 import { isFinal, isLive, type Game } from '@/lib/types'
 import { Form } from './Form'
-import { OutlineLogo } from './Pieces'
 import { RollNumber } from './RollNumber'
 import { Avatar, TeamBadge } from './TeamBadge'
 import styles from './TeamNow.module.css'
@@ -20,7 +19,7 @@ const dayTxt = (g: Game) => {
 // The followed team on Hem, on computers and phones: name, place, points and playoff chance, the last five games, the next game
 // with the chance of winning it (or the one being played), the latest result, and the team's top scorers.
 export function TeamNow({ f }: { f: string }) {
-  const { core, cur, games, tName, teams } = useData()
+  const { core, cur, games, tName } = useData()
   const me = useMemo(() => liveTable(core, games), [core, games]).find((r) => r.code === f)
   const mine = (g: Game) => g.home === f || g.away === f
   const live = games.find((g) => isLive(g) && mine(g))
@@ -50,10 +49,21 @@ export function TeamNow({ f }: { f: string }) {
       </a>
     )
   }
+  // The latest result with both teams, the winner in white and the loser stepped back, and what it was for the followed team
+  const result = (g: Game) => {
+    const home = g.home === f, us = (home ? g.hs : g.as) ?? 0, them = (home ? g.as : g.hs) ?? 0, won = us > them
+    return (
+      <a key={g.id} className={styles.result} href={`/match/${g.id}`}>
+        <small><span>{dayTxt(g)}</span><span>{home ? 'Hemma' : 'Borta'}</span><b className={won ? styles.won : undefined}>{won ? 'Vinst' : 'Förlust'}{(g.ot || g.so) && ' ÖT'}</b></small>
+        {[[f, us, won] as const, [home ? g.away : g.home, them, !won] as const].map(([c, n, w]) => (
+          <span key={c} className={w ? undefined : styles.lost}><TeamBadge code={c} /><b>{tName(c)}</b><b className="num">{n}</b></span>
+        ))}
+      </a>
+    )
+  }
   return (
     <div className={styles.card} style={{ '--tc': vivid(teamHue(f)) } as CSSProperties}>
-      <div className={styles.mark}><OutlineLogo code={f} fallback={teams[f]?.logo} /></div>
-      <a className={styles.name} href={`/lag/${f}`}>{tName(f)}</a>
+      <a className={styles.name} href={`/lag/${f}`}>{tName(f)}<TeamBadge code={f} size="xl" /></a>
       {me && (
         <dl className={styles.stand}>
           <div><dt>Placering</dt><dd>{ordinal(me.rank)}</dd></div>
@@ -63,7 +73,7 @@ export function TeamNow({ f }: { f: string }) {
       )}
       <Form code={f} />
       <div className={styles.split}>
-        <div className={styles.games}>{next && row(next)}{last && row(last)}</div>
+        <div className={styles.games}>{next && row(next)}{last && result(last)}</div>
         <ol className={styles.top}>
           {top.map((p) => <li key={p.id}><a href={`/spelare/${encodeURIComponent(p.id)}`}><Avatar id={p.id} name={p.name} team={f} eager /><b>{p.name}</b><span className="num">{p.pts}</span></a></li>)}
         </ol>

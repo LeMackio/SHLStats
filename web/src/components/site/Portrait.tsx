@@ -56,6 +56,31 @@ function cleanPortrait(img: HTMLImageElement, url: string): string {
   return cv.toDataURL('image/png')
 }
 
+// The photos show anything from a face to the whole upper body. On the cards every player should be as large as the others, so the
+// photo is cut under the chest, measured in head widths. Halfway down a head its height so far is about 0.65 of its width, which
+// finds the head in any cut-out. The right side ends at the card's edge, so it can be cut there too; the left arm is kept.
+const FRAMED = new Map<string, string>()
+function frame(img: HTMLImageElement): string | null {
+  const W = img.naturalWidth, H = img.naturalHeight, k = Math.min(1, 200 / W), w = Math.round(W * k), h = Math.round(H * k)
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h
+  const cx = cv.getContext('2d', { willReadFrequently: true })!
+  cx.drawImage(img, 0, 0, w, h)
+  const d = cx.getImageData(0, 0, w, h).data
+  const span = (y: number) => { let a = -1, b = -1; for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 128) { if (a < 0) a = x; b = x } return a < 0 ? null : [a, b + 1] }
+  let top = 0
+  while (top < h && !((span(top)?.[1] ?? 0) - (span(top)?.[0] ?? 0) > 5)) top++
+  let y = top, s = span(y)
+  while (y < h && !(s && y - top >= (s[1] - s[0]) * 0.65)) s = span(++y)
+  if (!s || y >= h || s[1] - s[0] > w * 0.7) return null // no head to measure: a photo that still has its background
+  const head = s[1] - s[0], mid = (s[0] + s[1]) / 2, bottom = Math.min(h, top + head * 2.65)
+  let left = w
+  for (let r = top; r < bottom; r++) { const x = span(Math.floor(r)); if (x) left = Math.min(left, x[0]) }
+  const right = Math.min(w, mid + head * 1.5), x0 = left / k, y0 = top / k, cw = (right - left) / k, ch = (bottom - top) / k
+  const out = document.createElement('canvas'); out.width = Math.round(cw); out.height = Math.round(ch)
+  out.getContext('2d')!.drawImage(img, x0, y0, cw, ch, 0, 0, out.width, out.height)
+  return out.toDataURL('image/png')
+}
+
 // A photo with its studio background removed once it has loaded (the phone profile card)
 export function CleanImg({ src, className }: { src: string; className: string }) {
   const [shown, setShown] = useState(() => CLEAN.get(src) || src)
@@ -83,7 +108,7 @@ function PortraitImg({ id, name, team, size = '' }: PortraitProps) {
   const { headshots } = useData()
   const orig = id ? headshots[id]?.[1] : undefined
   const feat = size === 'feat'
-  const [src, setSrc] = useState(() => (orig && feat ? CLEAN.get(orig) || orig : orig))
+  const [src, setSrc] = useState(() => (orig && feat ? FRAMED.get(orig) || CLEAN.get(orig) || orig : orig))
   const [shown, setShown] = useState(false)
   const [broken, setBroken] = useState(false)
 
@@ -93,6 +118,12 @@ function PortraitImg({ id, name, team, size = '' }: PortraitProps) {
       try { out = cleanPortrait(e.currentTarget, orig) } catch { /* a photo the browser won't let us read: keep it */ }
       CLEAN.set(orig, out)
       if (out !== orig) { setSrc(out); return } // loads again, now cleaned
+    }
+    if (feat && orig && !FRAMED.has(orig)) {
+      let out: string | null = null
+      try { out = frame(e.currentTarget) } catch { /* unreadable: shown whole */ }
+      FRAMED.set(orig, out || CLEAN.get(orig) || orig)
+      if (out) { setSrc(out); return }
     }
     setShown(true)
   }

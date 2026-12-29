@@ -12,7 +12,7 @@
 .big b { font: 600 clamp(52px, 23cqi, 92px)/.8 var(--display); letter-spacing: -.06em; white-space: nowrap; }
 .big small { color: rgba(255, 255, 255, .82); font-size: 13.5px; }
 /* The photo stands on the band (or the card's edge) and is cut off by it, never floating */
-.photo { position: absolute; z-index: -1; right: 0; bottom: 0; width: min(88%, 330px); height: 56%; }
+.photo { position: absolute; z-index: -1; right: 0; bottom: 0; width: 94%; height: 60%; }
 .photo > :global(.portrait) { position: absolute; inset: 0; width: auto; height: auto; aspect-ratio: auto; border-radius: 0; background: none; box-shadow: none; animation: step .32s var(--ease-standard); }
 .photo :global(.portrait) img { left: auto; right: 0; bottom: 0; width: auto; height: 100%; max-width: none; translate: 0; filter: none; object-fit: contain; object-position: right bottom; -webkit-mask-image: none; mask-image: none; }
 .photo :global(.portrait .ini) { inset: auto 24px 18px auto; color: rgba(255, 255, 255, .35); font-size: 72px; }
@@ -21,6 +21,9 @@
 .facts div { display: grid; gap: 5px; }
 .facts dt { color: rgba(255, 255, 255, .74); font-size: 12.5px; }
 .facts dd { margin: 0; font: 600 20px/1 var(--display); letter-spacing: -.03em; }
+
+/* More players on the same card, on the darker band */
+.band { padding: 8px 10px 10px; background: color-mix(in oklab, var(--tc) 62%, #000); }
 
 .list { position: relative; display: grid; grid-auto-rows: minmax(46px, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
 .list li { position: relative; z-index: 1; display: grid; grid-template-columns: 34px 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 0 16px 0 10px; border-radius: 12px; background: var(--tile); cursor: pointer; }
@@ -42,7 +45,7 @@
   .feat:not(.own) .name { max-width: 58%; font-size: 27px; }
   .feat:not(.own) .big { margin: auto 0 18px; }
   .feat:not(.own) .big b { font-size: 60px; }
-  .photo { width: 56%; height: 90%; }
+  .photo { width: 62%; height: 90%; }
 }
 /* A card of its own (Hem): low and wide, so the photo has the right half and the number the bottom */
 .own { border-radius: var(--soft-radius); }
@@ -52,5 +55,5 @@
 .own .big b { font-size: clamp(46px, 14cqi, 66px); }
 .own .photo { width: 60%; height: 84%; }
 .own :global(.ref-mark-svg) { height: 120%; left: 74%; }
-@container (max-width: 420px) { .own .big { display: grid; } .own .big small { order: -1; } }
+@container (max-width: 470px) { .own .big { display: grid; } .own .big small { order: -1; } }
 @media (prefers-reduced-motion: reduce) { .photo > :global(.portrait) { animation: none; } }

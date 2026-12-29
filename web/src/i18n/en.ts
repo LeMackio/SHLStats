@@ -2,7 +2,7 @@
 // around it. The same word with a small or capital first letter only needs one entry. `npm run i18n` lists what is missing.
 
 export const WORDS: Record<string, string> = {
-  'Hetast just nu': 'Hottest right now', 'på 5 matcher': 'in 5 games',
+  'Hetast just nu': 'Hottest right now', 'på 5 matcher': 'in 5 games', 'mål och assist': 'goals and assists',
   // The odds over time, what a game means, and shot profiles
   'Oddsen över tid': 'The odds over time', 'Välj lag': 'Pick a team', 'Det här står på spel': 'What’s at stake', 'Matcherna som betyder mest': 'The games that matter most', 'Vid förlust och vid vinst': 'With a loss and with a win',
   Ändring: 'Change', 'Slutspelschansen mot förra matchdagen, i procentenheter': 'The playoff chance against the previous game day, in percentage points',
@@ -101,7 +101,7 @@ export const WORDS: Record<string, string> = {
 // Sentences with something in them. {a}, {b} … take any text, which is translated too; {n}, {n2} … only numbers. The first that
 // fits is used, so a longer one goes before a shorter. "goal(s)" gets its s from the number before it.
 export const PATTERNS: Record<string, string> = {
-  '{a}: {b}, ligan {c} ({d} skott)': '{a}: {b}, league {c} ({d} shots)', '{a} i SHL': '{a} in SHL', 'sedan {a}': 'since {a}',
+  '{a}: {b}, ligan {c} ({d} skott)': '{a}: {b}, league {c} ({d} shots)', '{a} i SHL': '{a} in SHL', 'sedan {a}': 'since {a}', 'Hetast i {a}': 'Hottest on {a}',
   // The game report
   '{a} vann hemma mot {c} med {d} efter {e}.': '{a} beat {c} {d} at home after {e}.', '{a} vann borta mot {c} med {d} efter {e}.': '{a} beat {c} {d} away after {e}.',
   '{a} tog en klar hemmaseger mot {c} och vann med {d}.': '{a} cruised past {c} at home, {d}.', '{a} tog en klar bortaseger mot {c} och vann med {d}.': '{a} cruised past {c} away, {d}.',
