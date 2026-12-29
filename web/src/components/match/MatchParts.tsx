@@ -175,7 +175,7 @@ export function MatchVideo({ d }: { d: GameDetails }) {
         <Panel title="Alla mål" className="wide">
           <div className="clips">
             {clips.map((x, i) => (
-              <ClipCard key={i} c={x.clip} title={`${x.scorer?.name || 'Mål'} ${x.score[0]}–${x.score[1]}`}
+              <ClipCard key={i} c={x.clip} title={`${x.scorer?.name || 'Mål'} ${x.score[0]}\u2060–\u2060${x.score[1]}`}
                 sub={`${d[x.team]} · ${x.p <= 3 ? 'period ' + x.p : x.p === 4 ? 'övertid' : 'straffar'} ${x.t}${strengthTag(x) ? ' · ' + strengthTag(x) : ''}`} />
             ))}
           </div>
@@ -294,8 +294,8 @@ export function MatchEvents({ d }: { d: GameDetails }) {
             {d.pens.map((x, i) => (
               <div className="ev" key={i}>
                 <span className="t">P{x.p} {x.t}</span><TeamBadge code={d[x.team]} />
-                <div className="who">{x.player ? <PlayerLink id={x.player.id} name={x.player.name} /> : 'Bench minor'}<small>{OFFENCE[x.off || ''] || x.off}</small></div>
-                <span className="muted">{x.desc.replace('Team Penalty', 'Bench minor')}</span>
+                <div className="who">{x.player ? <PlayerLink id={x.player.id} name={x.player.name} /> : 'Lagstraff'}<small>{OFFENCE[x.off || ''] || x.off}</small></div>
+                <span className="muted">{x.desc.replace(/\(?Team Penalty\)?/, '').replace(/\bGM\b|Game Misconduct/, 'Game misconduct').trim()}</span>
               </div>
             ))}
           </div>

@@ -63,6 +63,12 @@ main, header.top, #foot, .rail { zoom: var(--z); }
 
 /* Your own team: an accent edge, no tinted text */
 table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--panel)); }
+ol.lb li { position: relative; }
+ol.lb .n a::after { position: absolute; inset: 0; content: ""; } /* the whole row opens the player */
+@media (hover: hover) and (pointer: fine) {
+  ol.lb li:hover { border-radius: 10px; background: color-mix(in srgb, var(--text) 7%, transparent); }
+  ol.lb li.fav:hover { background: color-mix(in srgb, var(--accent) 32%, var(--panel)); }
+}
 ol.lb li.fav { border-radius: 10px; border-color: transparent; background: color-mix(in srgb, var(--accent) 22%, var(--panel)); }
 .ov-row .grow.fav { background: var(--brand); color: var(--brand-ink); }
 .ov-row .grow.fav :is(.gr-day, .gr-time, .gr-t b, .gr-end, .tv, .chev) { color: inherit; }
@@ -188,7 +194,7 @@ ol.rstars li, .rstars li:first-child { grid-template-columns: auto minmax(0, 1fr
 /* Cards in a column fit their content to the card's own width */
 .col .p-body { container-type: inline-size; }
 @container (max-width: 480px) {
-  .grow .tv, .col .tf-xg { display: none; }
+  .grow .tv { display: none; }
   .col .tf-row { grid-template-columns: 74px minmax(0, 1fr) 68px; gap: 8px; }
   .col .tf-res { padding-inline: 0; white-space: nowrap; }
   .col .tf-date { white-space: nowrap; }
@@ -260,13 +266,16 @@ ol.rstars li, .rstars li:first-child { grid-template-columns: auto minmax(0, 1fr
 .skel-hero { background: var(--panel); }
 @media (min-width: 701px) {
   .ref .ref-main { min-height: 330px; padding: 34px 36px 24px; }
+  .ref:has(> .ref-logo) .ref-main { min-height: 236px; }
   .ref .ref-stats { margin-top: 0; padding: 6px 36px 10px; }
   /* The photo's box is the top row, so it stands on the figures below */
   .ref { display: grid; grid-template-columns: minmax(0, 1fr); }
   .ref > .ref-main, .ref > .ref-photo { grid-row: 1; grid-column: 1; }
   .ref .ref-photo.ref-logo { bottom: 12%; height: 74%; }
   .ref .tabs { margin: 0 32px 24px; }
-  .ref .ref-stats ~ .tabs { width: auto; max-width: none; margin: 0; padding: 8px 32px 20px; border-radius: 0; background: color-mix(in oklab, var(--tc, #333) 62%, #000); }
+  /* Under a player's figures the tray lies on the same darker band, drawn by ::after in the tabs' row */
+  .ref .ref-stats ~ .tabs { grid-row: 3; grid-column: 1; margin: 10px 32px 22px; }
+  .ref:has(> .ref-stats)::after { display: block; position: static; z-index: 0; grid-row: 3; grid-column: 1; background: color-mix(in oklab, var(--tc, #333) 62%, #000); content: ""; }
   .mpanel .mhead { padding-bottom: 28px; }
 }
 
@@ -324,7 +333,7 @@ a.lu-p:hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); }
 .gl-sc b.on { color: var(--text); }
 
 /* Match by match on a team page: the opponent's name over home or away, so the whole name fits */
-.tf-row { grid-template-columns: 76px minmax(0, 1fr) 92px minmax(80px, 130px); }
+.tf-row { grid-template-columns: 76px minmax(0, 1fr) 92px; }
 .tf-opp { grid-template-columns: 26px minmax(0, 1fr); gap: 0 10px; }
 .tf-opp .tb { grid-row: 1 / 3; width: 26px; height: 26px; }
 .tf-opp b { grid-row: 1; grid-column: 2; }
@@ -386,6 +395,7 @@ a.tv:hover { color: var(--text); text-decoration: none; }
   .tabs { max-width: calc(100% - 24px); margin: 0 12px 12px; }
   .tabs a, .tabs a.on { min-height: 42px; padding: 0 14px; }
   .ref .ref-first { font-size: 18px; }
+  .ref[style*="--tc"]:has(> .ref-logo) .ref-main { min-height: 0; }
   .ref .ref-big { gap: 6px; margin: 14px 0; }
   .ref .ref-big > div { min-width: 0; padding: 9px 11px 10px; border-radius: 12px; }
   .ref .ref-stats + .tabs { margin-top: 12px; }

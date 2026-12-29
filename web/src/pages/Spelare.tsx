@@ -88,7 +88,7 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
   if (tab === 'karriar') body = <Career rows={careerRows} gk={gk} />
   else if (tab === 'matchlogg') {
     body = (
-      <Panel title={`Matchlogg ${cur}`}>
+      <Panel title={`Matchlogg ${cur.replace('-', '/')}`}>
         <div className="tscroll">
           {!log.length ? <Empty>Inga matcher den här säsongen.</Empty> : gk ? (
             <table className="t">
@@ -111,7 +111,7 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
     )
   } else if (tab === 'mal') {
     body = (
-      <Panel title={`Målvideor ${cur}`}>
+      <Panel title={`Målvideor ${cur.replace('-', '/')}`}>
         <div className="clips">{[...clips].reverse().map(([, cid, thumb, embed, date, opp]) => <ClipCard key={cid} c={{ id: cid, thumb, embed }} title={`Mot ${tName(opp)}`} sub={fmtDay(date)} />)}</div>
       </Panel>
     )

@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { GameRow } from '@/components/site/Games'
 import { Board, Col, Cols, RouteTabs, Seg, type TabDef } from '@/components/site/Layout'
-import { Form } from '@/components/site/Form'
 import { Hottest } from '@/components/site/Leaders'
 import { Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
 import { ClipCard, FavButton, LeaderList, LineupGrid, RefHero, TeamNewsCards } from '@/components/site/Pieces'
@@ -68,7 +67,6 @@ export function LagPage({ code, tab: want }: { code: string; tab: string }) {
         // tab the header shows the club's titles instead of this season.
         big={hh ? hh.big : [['Placering', ordinal(rank)], ['Poäng', r.pts], ['Matcher', r.gp]]}
         facts={hh ? hh.facts : [
-          ['Form', <Form key="form" code={code} />],
           ...(arenas.length ? [[arenas.length > 1 ? 'Arenor' : 'Arena', arenas.join(', ')] as [string, string]] : []),
         ]}
         tabs={<RouteTabs base={`/lag/${code}`} tabs={tabs} active={tab} />} />
@@ -89,9 +87,8 @@ const LEADER_STATS: { k: string; label: string; v: (p: Skater) => number; tie: (
   { k: 'pm', label: '+/-', v: (p) => p.pm, tie: (p) => p.pts, sub: (p) => `${p.gp} matcher`, f: signed },
 ]
 
-// Översikt: everything about the team's season on one page, a column for each question: who plays (the coming games and the
-// players), how it is going (the latest results and where it ends), and how good the team is (the numbers and the odds over
-// time). Home against away at the bottom.
+// Översikt: the team's season in two even rows, so the cards line up: the games and the hottest player, then the players, the
+// team's numbers and where it ends. Home against away at the bottom. What the league pages show better isn't repeated here.
 function Overview({ code, teamGames, logs }: { code: string; teamGames: Game[]; logs: (string | number | null)[][] }) {
   const { core, cur } = useData()
   const [stat, setStat] = useState('pts')
@@ -132,7 +129,7 @@ function Overview({ code, teamGames, logs }: { code: string; teamGames: Game[]; 
   )
   const numbers = (
       <Panel title="Säsongsstatistik">
-        <SeasonStats code={code} xgp={S?.all.xgp ?? null} gax={S && S.all.xgp != null ? S.all.gf - S.all.xgf : null} />
+        <SeasonStats code={code} />
       </Panel>
   )
   const results = S && <GameByGame S={S} code={code} />
@@ -142,12 +139,9 @@ function Overview({ code, teamGames, logs }: { code: string; teamGames: Game[]; 
   if (narrow) return <Cols><Col>{coming}{results}{numbers}{scorers}{hot}{outlook}{odds}{S && <HomeAway S={S} />}</Col></Cols>
   return (
     <>
-      <Cols>
-        <Col>{coming}{scorers}</Col>
-        <Col>{results}{outlook}</Col>
-        <Col>{numbers}{odds}</Col>
-      </Cols>
-      <Cols w="minmax(0, 2fr) minmax(0, 1fr)"><Col>{S && <HomeAway S={S} />}</Col><Col>{hot}</Col></Cols>
+      <Cols><Col>{coming}</Col><Col>{results}</Col><Col>{hot}</Col></Cols>
+      <Cols><Col>{scorers}</Col><Col>{numbers}</Col><Col>{outlook}{odds}</Col></Cols>
+      {S && <HomeAway S={S} />}
     </>
   )
 }
@@ -185,33 +179,18 @@ function BarRow({ label, p, max = 1, value, color }: { label: ReactNode; p: numb
   )
 }
 
-// The playoff outlook in one card: the chance of each step, the most likely final places and the likely
-// quarter-final opponents, all as the same bar rows
+// The playoff outlook: the chance of each step, as bar rows
 function Outlook({ code }: { code: string }) {
-  const { core, tName } = useData()
+  const { core } = useData()
   const s = core.sim[code]
-  const places = s.rank.map((p, i) => ({ place: i + 1, p })).sort((a, b) => b.p - a.p).slice(0, 3).sort((a, b) => a.place - b.place)
-  const qf = Object.entries(s.qf || {}).map(([c, p]) => ({ c, p: p / Math.max(0.001, s.top10) })).sort((a, b) => b.p - a.p).slice(0, 3)
   return (
     <div className={season.outlook}>
       <div className={season.group}>
         <BarRow label="Slutspel" p={s.top10} value={oddsTxt(s.top10)} />
         <BarRow label="Topp 6" p={s.top6} value={oddsTxt(s.top6)} />
-        <BarRow label="Semifinal" p={s.semi} value={oddsTxt(s.semi)} />
-        <BarRow label="Final" p={s.final} value={oddsTxt(s.final)} />
         <BarRow label="SM-guld" p={s.gold} value={oddsTxt(s.gold)} color="var(--gold)" />
         <BarRow label="SHL-kval" p={s.rel} value={oddsTxt(s.rel)} color="var(--bad)" />
       </div>
-      <div className={season.group}>
-        <h3 className={season.groupTitle}>Trolig slutplacering <span>Prognos {dec(s.proj, 0)} poäng</span></h3>
-        {places.map((x) => <BarRow key={x.place} label={`${ordinal(x.place)} plats`} p={x.p} max={places[0] ? Math.max(...places.map((y) => y.p)) : 1} value={pctTxt(x.p)} />)}
-      </div>
-      {qf.length > 0 && (
-        <div className={season.group}>
-          <h3 className={season.groupTitle}>Trolig kvartsfinalmotståndare</h3>
-          {qf.map((x) => <BarRow key={x.c} label={<><TeamBadge code={x.c} />{tName(x.c)}</>} p={x.p} value={pctTxt(x.p)} />)}
-        </div>
-      )}
     </div>
   )
 }
@@ -298,23 +277,20 @@ function HomeAway({ S }: { S: SeasonLog }) {
   )
 }
 
-// Senaste resultat: one row per game, newest first: when, where, who, the result, and how the chances (xG) were split
+// Senaste resultat: one row per game, newest first: when, where, who and the result
 function GameByGame({ S, code }: { S: SeasonLog; code: string }) {
   const { tName } = useData()
   const [all, setAll] = useState(false) // the 5 latest games, the rest behind a button
-  const RES_TXT = { V: 'Vinst', ÖV: 'Vinst ÖT', ÖF: 'Förlust ÖT', F: 'Förlust' }, RES_CLS = { V: 'w', ÖV: 'o', ÖF: 'ol', F: 'l' }
-  const hasXg = S.rows.some((r) => r.xgf != null)
+  const RES_CLS = { V: 'w', ÖV: 'o', ÖF: 'ol', F: 'l' }
   return (
     <Panel title="Senaste resultat" more={{ href: `/lag/${code}/schema`, label: 'Alla resultat' }}>
       <div className="tf-list">
         {[...S.rows].reverse().slice(0, all ? undefined : 5).map((r) => {
-          const share = r.xgf != null && r.xgf + (r.xga ?? 0) > 0 ? r.xgf / (r.xgf + (r.xga ?? 0)) : null
           return (
             <a key={r.id} className="tf-row" href={`/match/${r.id}`}>
               <span className="tf-date">{fmtDay(r.g.start)}</span>
               <span className="tf-opp"><small>{r.home ? 'Hemma' : 'Borta'}</small><TeamBadge code={r.opp} /><b>{tName(r.opp)}</b></span>
-              <span className={`tf-res fm-${RES_CLS[r.res]}`}><b className="num">{r.gf}–{r.ga}</b><small>{RES_TXT[r.res]}</small></span>
-              {hasXg && <span className="tf-xg">{share == null ? <small>–</small> : <><small className="num">xG {dec(r.xgf, 1)}–{dec(r.xga, 1)}</small><span className="tf-xgbar"><i style={{ width: `${share * 100}%` }} /></span></>}</span>}
+              <span className={`tf-res fm-${RES_CLS[r.res]}`}><b className="num">{r.gf}–{r.ga}</b>{r.res.length > 1 && <small>{r.g.so ? 'Straffar' : 'Övertid'}</small>}</span>
             </a>
           )
         })}
@@ -325,7 +301,7 @@ function GameByGame({ S, code }: { S: SeasonLog; code: string }) {
 }
 
 // The season's numbers as one list: value, league rank and a bar for the rank (full = best in SHL)
-function SeasonStats({ code, xgp, gax }: { code: string; xgp: number | null; gax: number | null }) {
+function SeasonStats({ code }: { code: string }) {
   const { core, codes } = useData()
   const ts = (c: string) => (core.teamStats[c] || {}) as unknown as Record<string, number>
   const row = (c: string) => core.standings.find((t) => t.code === c)
@@ -361,8 +337,6 @@ function SeasonStats({ code, xgp, gax }: { code: string; xgp: number | null; gax
           </div>
         )
       })}
-      {xgp != null && <div className={season.stat}><span className={season.statK}>Andel av chanserna (xG)</span><b className="num">{pctTxt(xgp, 1)}</b><span /><span /></div>}
-      {gax != null && <div className={season.stat}><span className={season.statK}>Mål över förväntat (xG)</span><b className="num">{(gax > 0 ? '+' : '') + dec(gax, 1)}</b><span /><span /></div>}
     </div>
   )
 }
@@ -439,12 +413,12 @@ function History({ H, names }: { H?: ClubHistory; names: Record<string, string> 
   const { cur, teams } = useData()
   const [nSeasons, moreSeasons] = useExpand(10, H?.seasons.length || 0)
   const [nLeaders, moreLeaders] = useExpand(5, H?.leaders.length || 0)
-  const [nVs, moreVs] = useExpand(8, H?.vs.length || 0)
+  const [nVs, moreVs] = useExpand(14, H?.vs.length || 0)
   if (!H || !H.seasons.length) return <PageState icon="later" title="Ingen historik ännu" description="Historiken visas efter nästa datauppdatering." />
   const oppName = (c: string) => teams[c]?.name || names[c] || c
 
   return (
-    <Board>
+    <>
       <Panel title="Alla säsonger i SHL" className="wide">
         <div className="tscroll">
           <table className="t">
@@ -465,6 +439,7 @@ function History({ H, names }: { H?: ClubHistory; names: Record<string, string> 
         </div>
         {moreSeasons}
       </Panel>
+      <Cols><Col>
       {H.leaders.length > 0 && (
         <Panel title="Poängliga genom tiderna">
           <div className="tscroll">
@@ -486,6 +461,7 @@ function History({ H, names }: { H?: ClubHistory; names: Record<string, string> 
           </div>
         </Panel>
       )}
+      </Col><Col>
       <Panel title="Mot varje motståndare">
         <div className={hist.vs}>
           {H.vs.slice(0, nVs).map(([o, gp, w, , gf, ga]) => (
@@ -499,6 +475,7 @@ function History({ H, names }: { H?: ClubHistory; names: Record<string, string> 
         </div>
         {moreVs}
       </Panel>
-    </Board>
+      </Col></Cols>
+    </>
   )
 }

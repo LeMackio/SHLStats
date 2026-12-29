@@ -24,8 +24,6 @@
 /* The latest result: the two teams on a line each */
 .result { display: grid; gap: 8px; padding: 12px 14px 13px; border-radius: 14px; background: var(--slab); color: #fff; text-decoration: none !important; }
 .result small { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; }
-.result small b { margin-left: auto; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .16); color: #fff; font: 600 12.5px/1 var(--display); }
-.result small .won { background: #fff; color: #0a0a0a; }
 .result > span { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
 .result > span :global(.tb) { width: 26px; height: 26px; }
 .result > span b { overflow: hidden; font: 600 16px/1.2 var(--display); letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }

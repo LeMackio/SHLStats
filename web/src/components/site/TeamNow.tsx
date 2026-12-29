@@ -49,12 +49,12 @@ export function TeamNow({ f }: { f: string }) {
       </a>
     )
   }
-  // The latest result with both teams, the winner in white and the loser stepped back, and what it was for the followed team
+  // The latest result with both teams, the winner in white and the loser stepped back
   const result = (g: Game) => {
     const home = g.home === f, us = (home ? g.hs : g.as) ?? 0, them = (home ? g.as : g.hs) ?? 0, won = us > them
     return (
       <a key={g.id} className={styles.result} href={`/match/${g.id}`}>
-        <small><span>{dayTxt(g)}</span><span>{home ? 'Hemma' : 'Borta'}</span><b className={won ? styles.won : undefined}>{won ? 'Vinst' : 'Förlust'}{(g.ot || g.so) && ' ÖT'}</b></small>
+        <small><span>{dayTxt(g)}</span><span>{home ? 'Hemma' : 'Borta'}</span>{(g.ot || g.so) && <span>{g.so ? 'Straffar' : 'Övertid'}</span>}</small>
         {[[f, us, won] as const, [home ? g.away : g.home, them, !won] as const].map(([c, n, w]) => (
           <span key={c} className={w ? undefined : styles.lost}><TeamBadge code={c} /><b>{tName(c)}</b><b className="num">{n}</b></span>
         ))}

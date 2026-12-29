@@ -166,4 +166,6 @@ export const OFFENCE: Record<string, string> = {
   UNSP: 'Unsportsmanlike conduct', 'UN-SP': 'Unsportsmanlike conduct', FIGHT: 'Fighting', KNEE: 'Kneeing', 'HE-CO': 'Check to the head',
   'CH-HE': 'Check to the head', 'CH-BE': 'Checking from behind', SPEAR: 'Spearing', KICK: 'Kicking', 'IL-EQ': 'Illegal equipment',
   'BR-ST': 'Broken stick', THROW: 'Throwing the stick', 'CL-FA': 'Closing hand on puck', 'HA-PA': 'Hand pass', 'LE-BE': 'Leaving the bench',
+  ABUSE: 'Abuse of officials', 'P-SHOT': 'Penalty shot', 'GK-INTRF': 'Goaltender interference', SLEW: 'Slew-footing', 'IL-HEAD': 'Check to the head',
+  DANGER: 'Dangerous play', 'IL-HANDL': 'Handling the puck', 'CHE-B': 'Checking from behind', CLOSE: 'Closing hand on puck',
 }

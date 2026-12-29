@@ -76,6 +76,13 @@ export function pairColors(h: string, a: string): [string, string] {
   }
   return [hc, ac]
 }
+// The same for the two halves of a match header, where white text stands on them
+export function pairFills(h: string, a: string): [string, string] {
+  const hf = vivid(teamHue(h)), af = vivid(teamHue(a)), alt = (TC[a] || [])[1]
+  if (colorDist(hf, af) >= 150) return [hf, af]
+  const second = alt && hasHue(toHsl(alt)) ? vivid(alt) : null
+  return [hf, second && colorDist(hf, second) >= 150 ? second : '#4b5563']
+}
 // The club colour as an accent, with the colour of text on it. on: the surface it must read on (default: the theme's cards)
 export function teamAccent(code: string, on?: string) {
   if (!TC[code]) return null

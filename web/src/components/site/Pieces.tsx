@@ -96,7 +96,7 @@ export function RefHero({ bg, mark, tc, photo, photoCls = '', first, last, badge
             <feComposite in2="all" operator="in" />
           </filter>
         </svg>
-        {mark ? <OutlineLogo code={mark} fallback={bg} plan /> : <img className="ref-mark" src={bg} alt="" />}
+        {mark ? <OutlineLogo code={mark} fallback={bg} /> : <img className="ref-mark" src={bg} alt="" />}
       </>}
       {/* Phones: a player's studio background is removed so the player stands on the card */}
       {photo && <RefPhoto src={photo} cls={photoCls} clean={narrow && !photoCls} />}

@@ -55,5 +55,15 @@
 .own .big b { font-size: clamp(46px, 14cqi, 66px); }
 .own .photo { width: 60%; height: 84%; }
 .own :global(.ref-mark-svg) { height: 120%; left: 74%; }
-@container (max-width: 500px) { .own .big { display: grid; } .own .big small { order: -1; } }
+/* Low (two of them side by side above other cards): the number stands beside the name */
+.small .main { display: grid; min-height: 164px; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; gap: 0 28px; padding: 18px 20px; }
+.small .main h2 { grid-column: 1 / -1; }
+.small .name { grid-row: 2; align-self: end; font-size: clamp(22px, 5cqi, 30px); }
+.small .meta { grid-row: 3; margin-top: 8px; }
+.small .big { display: grid; grid-row: 2 / 4; grid-column: 2; align-self: end; gap: 10px; margin: 0; }
+.small .big small { order: -1; }
+.small .big b { font-size: clamp(38px, 8.4cqi, 54px); }
+.small .photo { width: 40%; height: 92%; }
+.small :global(.ref-mark-svg) { height: 170%; }
+@container (max-width: 500px) { .own:not(.small) .big { display: grid; } .own .big small { order: -1; } .small .main { gap: 0 16px; } .small .photo { width: 36%; } }
 @media (prefers-reduced-motion: reduce) { .photo > :global(.portrait) { animation: none; } }

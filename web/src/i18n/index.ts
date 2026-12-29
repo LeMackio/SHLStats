@@ -68,7 +68,7 @@ export function t(s: string): string {
   const core = s.trim()
   let out = s
   if (core && /\p{L}/u.test(core)) { const f = find(core.replace(/\s+/g, ' ')); if (f !== undefined) out = s.replace(core, () => f) }
-  out = out.replace(/(\d) %/g, '$1%')
+  out = out.replace(/(\d) %/g, '$1%').replace(/^ %$/, '%')
   if (cache.size > 5000) cache.clear()
   cache.set(s, out)
   return out

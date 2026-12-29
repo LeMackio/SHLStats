@@ -20,7 +20,7 @@
 .team > span { display: flex; align-items: center; gap: 9px; font: 600 16px/1 var(--display); }
 .team > span b { margin-left: auto; font: 600 19px/1 var(--display); letter-spacing: -.03em; }
 .team :global(.tb) { width: 26px; height: 26px; }
-.games { display: flex; height: 60px; gap: 3px; background: linear-gradient(var(--panel), var(--panel)) center / 100% 2px no-repeat; }
+.team > .games { display: flex; height: 60px; align-items: stretch; gap: 3px; background: linear-gradient(var(--panel), var(--panel)) center / 100% 2px no-repeat; }
 .games i { position: relative; flex: 1; max-width: 18px; }
 .games i::before { position: absolute; right: 0; left: 0; height: var(--h); border-radius: 3px; background: color-mix(in srgb, var(--text) 28%, transparent); content: ""; top: calc(50% + 1px); }
 .games i.up::before { top: auto; bottom: calc(50% + 1px); background: color-mix(in srgb, var(--text) 78%, transparent); }

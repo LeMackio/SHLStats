@@ -10,7 +10,7 @@
 .key i { width: 20px; height: 11px; border-radius: 4px; background: color-mix(in srgb, var(--text) 6%, var(--tile)); }
 .key i:nth-of-type(2) { background: color-mix(in srgb, var(--text) 28%, var(--tile)); } .key i:nth-of-type(3) { background: color-mix(in srgb, var(--text) 58%, var(--tile)); } .key i:nth-of-type(4) { background: color-mix(in srgb, var(--text) 90%, var(--tile)); }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; }
-.stats div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 9px 8px; padding: 13px 14px; border-radius: 14px; background: var(--tile); }
+.stats div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; align-content: space-between; gap: 9px 8px; padding: 13px 14px; border-radius: 14px; background: var(--tile); }
 .stats dt { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
 .stats dd { margin: 0; font: 600 23px/1 var(--display); letter-spacing: -.035em; }
 .stats .place { color: var(--muted); font: 500 13px/1.1 var(--body); letter-spacing: 0; }

@@ -1,7 +1,8 @@
 // Number, date and name formatting in the site's language
 import { isEn, pick, t } from '@/i18n'
 
-export const dec = (x: number | null | undefined, n = 1) => (x == null || !isFinite(x)) ? '–' : isEn() ? x.toFixed(n) : x.toFixed(n).replace('.', ',')
+const fixed = (x: number, n: number) => { const s = x.toFixed(n); return Number(s) === 0 ? s.replace('-', '') : s } // never -0.0
+export const dec = (x: number | null | undefined, n = 1) => (x == null || !isFinite(x)) ? '–' : isEn() ? fixed(x, n) : fixed(x, n).replace('.', ',')
 export const pctTxt = (p: number | null | undefined, n = 0) => (p == null || !isFinite(p)) ? '–' : dec(p * 100, n) + pick(' %', '%')
 export const oddsTxt = (p: number | null | undefined) =>
   p == null || p <= 0 ? '–' : (p >= 0.995 ? '>99' : p < 0.005 ? '<1' : Math.round(p * 100)) + pick(' %', '%')

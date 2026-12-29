@@ -71,21 +71,21 @@ export function LeaderSection({ sec, hidden = false }: { sec: LeaderSectionDef; 
 }
 
 // The skater with the best Game Score over the last five games, in the league or in one team, on a card of their own
-export function Hottest({ team, title }: { team?: string; title: string }) {
+export function Hottest({ team, title, small }: { team?: string; title: string; small?: boolean }) {
   const { core, cur } = useData()
   const form = core.form || {}
   const p = core.seasons[cur].skaters.filter((x) => form[x.id] && (!team || x.team === team)).sort((a, b) => form[b.id][2] - form[a.id][2])[0]
-  return p ? <PlayerFeature title={title} p={p} value={`${form[p.id][0]}+${form[p.id][1]}`} label="på 5 matcher" /> : null
+  return p ? <PlayerFeature title={title} p={p} value={`${form[p.id][0]}+${form[p.id][1]}`} label="på 5 matcher" small={small} /> : null
 }
 
 // A player on a card in the club's colour: the name, one big number, and the photo standing on a darker band with the season's
 // other numbers (or on the card's edge), over the club's crest, which draws itself like in a page header. With a title it is a
-// card of its own on the page.
-export function PlayerFeature({ p, value, label, facts, title, seen = true, children }: { p: LeaderRow; value: string; label: string; children?: ReactNode; facts?: [string, string | number][]; title?: string; seen?: boolean }) {
+// card of its own on the page; small is a lower one, with the number beside the name.
+export function PlayerFeature({ p, value, label, facts, title, seen = true, small = false, children }: { small?: boolean; p: LeaderRow; value: string; label: string; children?: ReactNode; facts?: [string, string | number][]; title?: string; seen?: boolean }) {
   const { teams } = useData()
   const [first, ...rest] = p.name.split(' ')
   return (
-    <section className={`${styles.feat} ${title ? `panel ${styles.own}` : ''}`} style={{ '--tc': vivid(teamHue(p.team)) } as CSSProperties}>
+    <section className={`${styles.feat} ${title ? `panel ${styles.own} ${small ? styles.small : ''}` : ''}`} style={{ '--tc': vivid(teamHue(p.team)) } as CSSProperties}>
       <div className={styles.main}>
         {seen && <OutlineLogo key={p.team} code={p.team} fallback={teams[p.team]?.logo} always />}
         {title && <h2>{title}</h2>}
