@@ -19,13 +19,14 @@ export interface LeaderSectionDef {
   note?: string
   rows: LeaderRow[]
   stats: LeaderStat[]
+  facts?: (p: never) => [string, string | number][] // the chosen player's other numbers, on the card
   rowsFor?: (stat: LeaderStat) => LeaderRow[] // some stats only rank part of the rows (Nexus)
 }
 
-// A leader section: tabs for each stat, the leader with a full headshot, and the top 10 below.
+// A leader section: tabs for each stat, the chosen player as a tall card and the top 10 as one column beside it.
 // Hovering (or tapping) a row in the top 10 shows that player in the big card.
 export function LeaderSection({ sec, hidden = false }: { sec: LeaderSectionDef; hidden?: boolean }) {
-  const { headshots } = useData()
+  const { headshots, fav } = useData()
   const [statKey, setStatKey] = useState(sec.stats[0].k)
   const [on, setOn] = useState(0)
   const stat = sec.stats.find((s) => s.k === statKey)!
@@ -50,11 +51,11 @@ export function LeaderSection({ sec, hidden = false }: { sec: LeaderSectionDef; 
       <div className="p-body" id={`lb-${sec.id}`}>
         {!top.length ? <Empty>Ingen statistik ännu.</Empty> : (
           <div className={styles.wrap}>
-            <Feature p={sel} value={shown[on] ?? shown[0]} seen={!hidden} />
-            <ol className={styles.list} style={{ '--rows': Math.ceil(top.length / 2) } as CSSProperties}>
+            <PlayerFeature p={sel} value={shown[on] ?? shown[0]} label={stat.label} facts={sec.facts?.(sel as never)} seen={!hidden} />
+            <ol className={styles.list}>
               <SlideIndicator kind="pill" active="[data-on]" groupKey={`ltop10-${sec.id}`} dep={`${on}|${statKey}|${hidden}`} />
               {top.map((p, i) => (
-                <li key={p.id} className={i === on ? styles.on : undefined} data-on={i === on || undefined}
+                <li key={p.id} className={i === on ? styles.on : p.team === fav ? 'fav' : undefined} data-on={i === on || undefined}
                   onMouseOver={() => setOn(i)} onFocus={() => setOn(i)}
                   onClick={(e) => { if (!(e.target as Element).closest('a')) setOn(i) }}>
                   <span className={`${styles.r} num`}>{tied(i) ? 'T' : ''}{rankOf(i)}</span>
@@ -69,21 +70,23 @@ export function LeaderSection({ sec, hidden = false }: { sec: LeaderSectionDef; 
   )
 }
 
-// The chosen player: who, the number, and the photo standing on the banner's edge, over the club's crest, which draws itself like
-// in a page header (again when the club changes or a hidden section is shown)
-function Feature({ p, value, seen }: { p: LeaderRow; value: string; seen: boolean }) {
+// A player on a card in the club's colour: the name, one big number, and the photo standing on a darker band with the season's
+// other numbers (or on the card's edge), over the club's crest, which draws itself like in a page header. With a title it is a
+// card of its own on the page.
+export function PlayerFeature({ p, value, label, facts, title, seen = true }: { p: LeaderRow; value: string; label: string; facts?: [string, string | number][]; title?: string; seen?: boolean }) {
   const { teams } = useData()
+  const [first, ...rest] = p.name.split(' ')
   return (
-    <div className={styles.feat} style={{ '--tc': vivid(teamHue(p.team)) } as CSSProperties}>
-      {seen && <OutlineLogo key={p.team} code={p.team} fallback={teams[p.team]?.logo} plan always />}
-      <div className={styles.info}>
-        <div className={styles.who}>
-          <a className={styles.name} href={`/spelare/${encodeURIComponent(p.id)}`}>{p.name}</a>
-          <span className={styles.meta}><TeamBadge code={p.team} />{p.team} · #{p.num ?? '–'} · {POS_SHORT[p.pos] || 'F'}</span>
-        </div>
-        <span className={`${styles.value} num`}><CountUp text={value} dur={450} /></span>
+    <section className={`${styles.feat} ${title ? `panel ${styles.own}` : ''}`} style={{ '--tc': vivid(teamHue(p.team)) } as CSSProperties}>
+      <div className={styles.main}>
+        {seen && <OutlineLogo key={p.team} code={p.team} fallback={teams[p.team]?.logo} always />}
+        {title && <h2>{title}</h2>}
+        <a className={styles.name} href={`/spelare/${encodeURIComponent(p.id)}`}><span>{first}</span>{rest.join(' ')}</a>
+        <span className={styles.meta}><TeamBadge code={p.team} />{p.team} · #{p.num ?? '–'} · {POS_SHORT[p.pos] || 'F'}</span>
+        <span className={styles.big}><b className="num"><CountUp text={value} dur={450} /></b><small>{label}</small></span>
+        <div className={styles.photo}><Portrait id={p.id} name={p.name} team={p.team} size="feat" /></div>
       </div>
-      <div className={styles.photo}><Portrait id={p.id} name={p.name} team={p.team} size="feat" /></div>
-    </div>
+      {!!facts?.length && <dl className={styles.facts}>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="num">{v}</dd></div>)}</dl>}
+    </section>
   )
 }

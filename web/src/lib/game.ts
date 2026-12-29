@@ -5,6 +5,12 @@ import { isFinal, isLive, type Game } from './types'
 // "Slut", "Slut/ÖT", "Live" or the face-off time
 export const statusTxt = (g: Game) => isFinal(g) ? (g.so ? 'Slut/str' : g.ot ? 'Slut/ÖT' : 'Slut') : isLive(g) ? 'Live' : fmtTime(g.start)
 
+// Games in the order they start, but your team's first
+export const favFirst = (fav?: string | null) => (a: Game, b: Game) => {
+  const mine = (g: Game) => +(!!fav && (g.home === fav || g.away === fav))
+  return mine(b) - mine(a) || a.start.localeCompare(b.start)
+}
+
 // Result for a team in a finished game: v (win), ov (OT/SO win), of (OT/SO loss), f (loss)
 export const resultFor = (g: Game, code: string) => {
   const home = g.home === code, mine = (home ? g.hs : g.as)!, theirs = (home ? g.as : g.hs)!, extra = g.ot || g.so

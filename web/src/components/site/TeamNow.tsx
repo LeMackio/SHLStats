@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useData } from '@/data/context'
 import { liveClock, loadLive, pollLive, type LiveData } from '@/data/live'
-import { fmtDay, fmtTime, todayStr } from '@/lib/format'
+import { fmtDay, fmtTime, oddsTxt, pctTxt, todayStr } from '@/lib/format'
 import { ordinal } from '@/lib/game'
 import { liveTable } from '@/lib/liveTable'
 import { teamHue, vivid } from '@/lib/teams'
@@ -11,15 +11,14 @@ import { OutlineLogo } from './Pieces'
 import { RollNumber } from './RollNumber'
 import { Avatar, TeamBadge } from './TeamBadge'
 import styles from './TeamNow.module.css'
-import { Tv } from './Tv'
 
 const dayTxt = (g: Game) => {
   const d = g.start.slice(0, 10), diff = Math.round((Date.parse(d) - Date.parse(todayStr())) / 864e5)
   return diff === 0 ? 'Idag' : diff === 1 ? 'I morgon' : diff === -1 ? 'Igår' : fmtDay(d)
 }
 
-// The followed team on Hem, on computers and phones: name, place and points, the last five games, the next game (or the one
-// being played), the latest result, and the team's top scorers.
+// The followed team on Hem, on computers and phones: name, place, points and playoff chance, the last five games, the next game
+// with the chance of winning it (or the one being played), the latest result, and the team's top scorers.
 export function TeamNow({ f }: { f: string }) {
   const { core, cur, games, tName, teams } = useData()
   const me = useMemo(() => liveTable(core, games), [core, games]).find((r) => r.code === f)
@@ -47,15 +46,21 @@ export function TeamNow({ f }: { f: string }) {
           <b>{tName(opp)}</b>
           <small>{on ? <><i className="live-dot" />{liveClock(L)}</> : <><span>{dayTxt(g)}</span>{!played && <span>{fmtTime(g.start)}</span>}</>}<span>{home ? 'Hemma' : 'Borta'}</span></small>
         </span>
-        {on || played ? <span className={`${styles.score} num`}>{home ? `${g.hs ?? 0}–${g.as ?? 0}` : `${g.as ?? 0}–${g.hs ?? 0}`}</span> : <Tv g={g} />}
+        {on || played ? <span className={`${styles.score} num`}>{home ? `${g.hs ?? 0}–${g.as ?? 0}` : `${g.as ?? 0}–${g.hs ?? 0}`}</span> : g.ph != null && <span className={`${styles.chance} num`}><small>Vinst</small>{pctTxt(home ? g.ph : 1 - g.ph)}</span>}
       </a>
     )
   }
   return (
     <div className={styles.card} style={{ '--tc': vivid(teamHue(f)) } as CSSProperties}>
-      <OutlineLogo code={f} fallback={teams[f]?.logo} />
+      <div className={styles.mark}><OutlineLogo code={f} fallback={teams[f]?.logo} /></div>
       <a className={styles.name} href={`/lag/${f}`}>{tName(f)}</a>
-      {me && <div className={styles.stand}><b>{ordinal(me.rank)}</b><span><RollNumber id={`tn-${f}`} value={me.pts} /> poäng</span></div>}
+      {me && (
+        <dl className={styles.stand}>
+          <div><dt>Placering</dt><dd>{ordinal(me.rank)}</dd></div>
+          <div><dt>Poäng</dt><dd><RollNumber id={`tn-${f}`} value={me.pts} /></dd></div>
+          <div><dt>Slutspel</dt><dd>{oddsTxt(core.sim[f].top10)}</dd></div>
+        </dl>
+      )}
       <Form code={f} />
       <div className={styles.split}>
         <div className={styles.games}>{next && row(next)}{last && row(last)}</div>

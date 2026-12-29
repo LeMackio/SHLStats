@@ -2,7 +2,7 @@ import { pick } from '@/i18n'
 import { useState, type ReactNode } from 'react'
 import { Bars } from '@/components/charts/Bars'
 import { LineChart } from '@/components/charts/Basic'
-import { Board, RouteTabs, type TabDef } from '@/components/site/Layout'
+import { Board, Col, Cols, RouteTabs, type TabDef } from '@/components/site/Layout'
 import { Empty, Panel, Skeleton } from '@/components/site/Panel'
 import { ClipCard, PlayerCardCompact, RefHero } from '@/components/site/Pieces'
 import { ShotProfile } from '@/components/site/ShotProfile'
@@ -119,22 +119,20 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
     // Phones: this season only (no points chart or videos), and the games as rows that open the game
     const card = playerCards(core).get(id)
     let trend: ReactNode = null
-    if (!gk && log.length >= 1) trend = <Panel title="Poängutveckling"><PointsByGame log={log} /></Panel>
+    if (!gk && log.length >= 1) trend = <Panel title="Poängutveckling" className="grow-card"><PointsByGame log={log} /></Panel>
     const recent = narrow ? [] : clips.slice(-3).reverse()
     const last5 = [...log].slice(-5).reverse()
-    const parts = [
-      narrow && curP ? <SeasonCard key="season" p={curP} gk={gk} team={team} /> : null,
-      card ? <Panel key="card" title="Spelarkort"><PlayerCardCompact x={card} /></Panel> : null,
-      trend,
-      <ShotProfile key="shots" id={id} />,
-      recent.length ? (
-        <Panel key="clips" title="Senaste målen" more={clips.length > 3 ? { href: `/spelare/${encodeURIComponent(id)}/mal`, label: 'Alla mål' } : undefined}>
+    const seasonCard = narrow && curP ? <SeasonCard p={curP} gk={gk} team={team} /> : null
+    const pcard = card ? <Panel title="Spelarkort"><PlayerCardCompact x={card} /></Panel> : null
+    const shots = <ShotProfile id={id} />
+    const goals = recent.length ? (
+        <Panel title="Senaste målen" more={clips.length > 3 ? { href: `/spelare/${encodeURIComponent(id)}/mal`, label: 'Alla mål' } : undefined}>
           <div className="clips">{recent.map(([, cid, thumb, embed, date, opp]) => <ClipCard key={cid} c={{ id: cid, thumb, embed }} title={`Mot ${tName(opp)}`} sub={fmtDay(date)} />)}</div>
         </Panel>
-      ) : null,
-      narrow ? (log.length ? <Panel key="games" title="Senaste matcherna"><GameRows log={log} gk={gk} /></Panel> : null)
+      ) : null
+    const latest = narrow ? (log.length ? <Panel title="Senaste matcherna"><GameRows log={log} gk={gk} /></Panel> : null)
         : last5.length ? (
-          <Panel key="games" title="Senaste matcherna" more={{ href: `/spelare/${encodeURIComponent(id)}/matchlogg`, label: 'Hela loggen' }}>
+          <Panel title="Senaste matcherna" more={{ href: `/spelare/${encodeURIComponent(id)}/matchlogg`, label: 'Hela loggen' }}>
             <div className="tscroll">
               <table className="t">
                 <thead><tr><th className="l">Datum</th><th className="l">Motstånd</th>{gk ? <th>Rädd%</th> : <><th>{pick('M', 'G')}</th><th>A</th><th>+/-</th></>}</tr></thead>
@@ -145,10 +143,11 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
               </table>
             </div>
           </Panel>
-        ) : null,
-    ].filter(Boolean)
+        ) : null
     body = card || trend || recent.length || log.length
-      ? <Board>{parts}</Board>
+      // The player's level and latest games, the points and the goals, and where the shots go. A goalie has no points or goals.
+      ? narrow ? <Cols><Col>{seasonCard}{pcard}{trend}{shots}{latest}</Col></Cols>
+        : <Cols><Col>{pcard}{latest}</Col><Col>{trend}{goals}</Col><Col>{shots}</Col></Cols>
       : <Panel><Empty>Ingen statistik den här säsongen ännu.</Empty></Panel>
   }
   return <>{hero}{body}</>

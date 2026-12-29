@@ -35,12 +35,14 @@ function useSections(): Section[] {
       { k: 'pm', label: '+/-', v: (p: Skater) => p.pm, tie: (p: Skater) => p.pts, f: signed },
       { k: 'form', label: 'Form', v: (p: Skater) => core.form![p.id][2], f: (x) => dec(x, 2) },
     ]
+    const facts = (p: Skater): [string, string | number][] => [['SM', p.gp], [pick('M', 'G'), p.g], ['A', p.a], ['+/-', signed(p.pm)], ['Skott', p.sog]]
     const form = (rows: Skater[]) => (st: Stat) => st.k === 'form' ? rows.filter((p) => core.form?.[p.id]) : rows
     const dfs = sk.filter((p) => posGroup(p.pos) === 'D'), jrs = sk.filter((p) => p.jr)
     return [
-      { id: 'sk', title: 'Spelare', rows: sk, rowsFor: form(sk), stats: skStats },
+      { id: 'sk', title: 'Spelare', facts, rows: sk, rowsFor: form(sk), stats: skStats },
       {
         id: 'gk', title: 'Målvakter', note: `Minst ${gmin} ${gmin === 1 ? 'match' : 'matcher'}`, rows: season.goalies.filter((g) => g.gpi >= gmin),
+        facts: (g: Goalie) => [['SM', g.gpi], ['V', g.w_ ?? '–'], ['Räddn.', g.sv], ['GAA', dec(g.gaa, 2)]],
         stats: [
           { k: 'svp', label: 'Rädd%', v: (g: Goalie) => g.svp, f: (x) => dec(x, 2) },
           { k: 'gaa', label: 'GAA', v: (g: Goalie) => g.gaa, asc: true, f: (x) => dec(x, 2) },
@@ -48,9 +50,9 @@ function useSections(): Section[] {
           { k: 'gsaa', label: 'GSAA', v: (g: Goalie) => gsaa(g, season), f: (x) => (x > 0 ? '+' : '') + dec(x) },
         ],
       },
-      { id: 'df', title: 'Backar', rows: dfs, rowsFor: form(dfs), stats: skStats },
+      { id: 'df', title: 'Backar', facts, rows: dfs, rowsFor: form(dfs), stats: skStats },
       // Juniors as shl.se counts them: at most 20 in the year the season ends
-      { id: 'jr', title: 'Juniorer', note: `Födda ${2000 + Number(cur.slice(3)) - 20} eller senare`, rows: jrs, rowsFor: form(jrs), stats: skStats },
+      { id: 'jr', title: 'Juniorer', note: `Födda ${2000 + Number(cur.slice(3)) - 20} eller senare`, facts, rows: jrs, rowsFor: form(jrs), stats: skStats },
     ]
   }, [core, cur])
 }

@@ -63,6 +63,10 @@ main, header.top, #foot, .rail { zoom: var(--z); }
 
 /* Your own team: an accent edge, no tinted text */
 table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--panel)); }
+ol.lb li.fav { border-radius: 10px; border-color: transparent; background: color-mix(in srgb, var(--accent) 22%, var(--panel)); }
+.ov-row .grow.fav { background: var(--brand); color: var(--brand-ink); }
+.ov-row .grow.fav :is(.gr-day, .gr-time, .gr-t b, .gr-end, .tv, .chev) { color: inherit; }
+.ov-row .grow.fav .gr-rank { background: rgba(0, 0, 0, .22); color: inherit; }
 .s-game.fav { box-shadow: inset 0 0 0 2px var(--accent-line); }
 
 /* ---------- Page heads ---------- */
@@ -89,32 +93,35 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
   main { gap: 18px; padding-top: 18px; }
 
   header.top { position: relative; top: 0; border: 0; background: none; backdrop-filter: none; }
-  .top-in { display: flex; min-height: 0; align-items: center; gap: 24px; padding-top: 18px; }
+  .top-in { display: flex; min-height: 0; align-items: center; gap: 10px; padding-top: 18px; }
+  .top-in .brand { margin-right: auto; }
   header [class*="_trigger_"] { display: none !important; }
-  .theme-btn { width: 42px; height: 42px; border: 1px solid var(--round-line) !important; background: none !important; }
+  .theme-btn { width: 42px; height: 42px; border: 0 !important; background: var(--panel) !important; }
+  .theme-btn:hover { background: var(--solid) !important; color: var(--on-solid) !important; }
   /* A gap in the page's colour keeps the menu apart from the cards behind it */
   .theme-menu .theme-toggle { box-shadow: 0 0 0 6px var(--bg); }
 
-  .strip { flex: 1; min-width: 0; padding: 0; border: 0; background: none; }
-  .strip-track { gap: 8px; padding: 2px 0; -webkit-mask-image: none; mask-image: none; }
+  /* From one edge of the window to the other, resting in line with the page: the games slide out past the window's edge */
+  .strip { display: block; margin-top: 14px; padding: 0; border: 0; background: none; }
+  .strip-track { --in: calc(max(0px, (100% - var(--page)) / 2) + var(--edge)); gap: 8px; padding: 0 24px 0 var(--in); -webkit-mask-image: none; mask-image: none; }
   .s-game { border-radius: 14px; background: var(--panel); box-shadow: none; }
   .s-game:hover { background: var(--float); }
   .s-rank { background: var(--tile); }
   .s-row .code, .s-game .score { font-family: var(--display); font-weight: 600; }
-  .s-date { width: 48px; min-width: 48px; margin-left: 4px; }
-  .strip-ctrl { background: none; }
-  .strip-btn { border: 1px solid var(--round-line); }
-  .strip-btn:hover { border-color: transparent; background: var(--solid); color: var(--on-solid); }
-  .strip-today:hover { background: var(--panel); }
+  .s-date { width: 48px; min-width: 48px; margin: 0 2px 0 10px; }
+  .strip-ctrl { height: 42px; gap: 0; padding: 4px; background: var(--panel); }
+  .strip-btn { width: 34px; height: 34px; color: var(--text); }
+  .strip-today { height: 34px; padding: 0 12px; color: var(--text); font: 600 13.5px/1 var(--display); }
+  .strip-btn:hover, .strip-today:hover { background: var(--solid); color: var(--on-solid); }
 
-  .rail { --i: 42px; position: fixed; z-index: 30; top: 50%; left: max(20px, calc((100vw / var(--z) - var(--page)) / 2 + 20px)); display: grid; gap: 6px; padding: 7px; border-radius: 999px; background: var(--rail); transform: translateY(-50%); }
-  .rail-i { position: relative; display: grid; width: var(--i); height: var(--i); place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: #f2f2f2; cursor: pointer; text-decoration: none !important; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+  .rail { --i: 42px; --half: calc(var(--i) * 4 + 28px); position: fixed; z-index: 30; top: max(50%, min(174px + var(--half), 100% - var(--half) - 8px)); left: max(20px, calc((100vw / var(--z) - var(--page)) / 2 + 20px)); display: grid; gap: 6px; padding: 7px; border-radius: 999px; background: var(--rail); transform: translateY(-50%); }
+  .rail-i { position: relative; display: grid; width: var(--i); height: var(--i); place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--rail-ink); cursor: pointer; text-decoration: none !important; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
   .rail-i .ic { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .rail-i .tb, .rail-i .tb img { width: 26px; height: 26px; }
-  .rail-i:hover, .rail-i:focus-visible { background: #333; }
-  .rail-i.on { background: var(--mark); color: var(--mark-ink); }
-  .rail-i:focus-visible { outline: 2px solid var(--mark); outline-offset: 1px; }
-  .rail-t { position: absolute; top: 50%; left: calc(100% + 14px); padding: 8px 12px; border-radius: 10px; background: var(--rail); color: #f2f2f2; font: 500 13px/1 var(--body); opacity: 0; pointer-events: none; transform: translate(-4px, -50%); transition: opacity var(--duration-fast), transform var(--duration-fast) var(--ease-standard); white-space: nowrap; }
+  .rail-i:hover, .rail-i:focus-visible { background: var(--rail-hover); }
+  .rail-i.on { background: var(--brand); color: var(--brand-ink); }
+  .rail-i:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .rail-t { position: absolute; top: 50%; left: calc(100% + 14px); padding: 8px 12px; border-radius: 10px; background: var(--rail); color: var(--rail-ink); font: 500 13px/1 var(--body); opacity: 0; pointer-events: none; transform: translate(-4px, -50%); transition: opacity var(--duration-fast), transform var(--duration-fast) var(--ease-standard); white-space: nowrap; }
   .rail-i:hover .rail-t, .rail-i:focus-visible .rail-t { opacity: 1; transform: translate(0, -50%); }
 }
 @media (min-width: 701px) and (max-width: 1100px) {
@@ -129,21 +136,74 @@ table.t tr.fav td { background: color-mix(in srgb, var(--accent) 22%, var(--pane
 .ov-row { gap: 18px; }
 .r-top, .r-news { grid-template-columns: minmax(0, 2.42fr) minmax(0, .95fr); }
 .myteam-card { overflow: hidden; }
-.pick-side { display: grid; gap: 16px; padding: 22px 20px; }
+.pick-side { display: grid; height: 100%; grid-template-rows: auto 1fr; gap: 16px; padding: 22px 20px; }
 .pick-side h2 { margin: 0; font: 600 18px/1.2 var(--display); letter-spacing: -.02em; }
 .pick-side .pickteams.sm { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .pick-side .pickteams button { min-height: 62px; place-content: center; border-radius: 14px; background: var(--tile); }
 .pick-side .pickteams button:hover { background: var(--brand); box-shadow: none; }
 .news-card { overflow: hidden; }
-.news-card .news { height: 100%; min-height: 290px; border-radius: 0; }
-.news-card .nslide-text { padding: 18px 18px 58px; }
-.news-card .nslide-text b { font: 600 20px/1.2 var(--display); letter-spacing: -.02em; }
-.news-card .nslide-intro { display: none; }
+.news-card .news { height: 100%; min-height: 540px; border-radius: 0; }
+.news-card .nslide-text { padding: 26px 26px 72px; }
+.news-card .nslide-text b { font: 600 clamp(26px, 2.5vw, 42px)/1.08 var(--display); letter-spacing: -.035em; }
+.news-card .nctrl { left: 26px; bottom: 24px; }
 .news .ndot.on { background: var(--mark); }
 @media (min-width: 701px) and (max-width: 1100px) {
   .r-top .pick-side .pickteams.sm { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .r-top, .r-news { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Columns whose bottoms meet (Cols in Layout.tsx) ---------- */
+.cols { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 18px; }
+.col { display: flex; min-width: 0; flex-direction: column; gap: 18px; }
+.col:empty { display: none; }
+/* The last card, or the one with grow-card, takes the height that is left, and its content spreads out in it */
+.col > :is(:last-child, .grow-card) { display: flex; flex: 1 0 auto; flex-direction: column; }
+.col:has(> .grow-card) > :last-child:not(.grow-card) { flex: none; }
+.col > :is(:last-child, .grow-card) > .p-body { display: flex; flex: 1; flex-direction: column; }
+.col > :is(:last-child, .grow-card) > .p-body > :only-child { flex: 1; }
+.col > :last-child > .p-body > :is(.cmp, .glist) { align-content: space-between; }
+/* Each team's form and top scorers, sharing the card's height */
+.hots { display: grid; grid-auto-rows: 1fr; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.hot { display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.col .tscroll:only-child { display: grid; }
+.col .tscroll:only-child > table { height: 100%; }
+/* Goalies as rows: who, then the numbers with the last one large */
+.gks, ol.rstars { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.gk-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 14px; background: var(--tile); }
+.gk-row dl { display: flex; align-items: flex-end; gap: 16px; margin: 0; text-align: right; }
+.gk-row dl div { display: grid; gap: 6px; }
+.gk-row dt { color: var(--muted); font-size: 12.5px; }
+.gk-row dd { margin: 0; font: 600 16px/1 var(--display); letter-spacing: -.02em; }
+.gk-row dl div:last-child dd { font-size: 24px; letter-spacing: -.04em; }
+ol.rstars li { min-height: 68px; }
+/* Head to head: the totals beside the meetings */
+.h2h { display: grid; gap: 14px; }
+@media (min-width: 1000px) { .h2h { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 28px; } .h2h .tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .h2h .tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 4px 12px; padding: 14px 20px; }
+  .h2h .tile .v { grid-row: 1 / 3; grid-column: 2; align-self: center; font-size: 40px; } }
+.clip.big { max-width: none; }
+.col .p-body > .clip.big { flex: none; }
+/* Cards in a column fit their content to the card's own width */
+.col .p-body { container-type: inline-size; }
+@container (max-width: 480px) {
+  .grow .tv, .col .tf-xg { display: none; }
+  .col .tf-row { grid-template-columns: 74px minmax(0, 1fr) 68px; gap: 8px; }
+  .col .tf-res { padding-inline: 0; white-space: nowrap; }
+  .col .tf-date { white-space: nowrap; }
+  .col .clips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .col .clips > :nth-child(3) { display: none; }
+  .rx-sub { display: grid; grid-template-columns: 1fr auto; } .rx-sub span:nth-child(2) { grid-row: 2; grid-column: 1 / -1; }
+}
+@container (max-width: 360px) { .gk-row dl div:first-child { display: none; } }
+.pertab { height: 100%; }
+@media (min-width: 701px) and (max-width: 1240px) {
+  .cols:has(> :nth-child(3)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols > :nth-child(3) { flex-direction: row; grid-column: 1 / -1; }
+  .cols > :nth-child(3) > * { min-width: 0; flex: 1; }
+}
+@media (min-width: 1000px) { .cols[style*="--w"] { grid-auto-flow: row; grid-template-columns: var(--w); } }
+@media (min-width: 701px) and (max-width: 999px) { .cols[style*="--w"] { grid-auto-flow: row; } }
+@media (max-width: 700px) { .cols { grid-auto-flow: row; } }
 
 /* ---------- Matcher on computers: the calendar stays beside the list ---------- */
 .with-side { display: grid; grid-template-columns: 340px minmax(0, 1fr); align-items: start; gap: 18px; }
@@ -262,13 +322,11 @@ a.lu-p:hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); }
 .gl-sc b.on { color: var(--text); }
 
 /* Match by match on a team page: the opponent's name over home or away, so the whole name fits */
-@media (min-width: 701px) {
-  .tf-row { grid-template-columns: 76px minmax(0, 1fr) 92px minmax(80px, 130px); }
-  .tf-opp { grid-template-columns: 26px minmax(0, 1fr); gap: 0 10px; }
-  .tf-opp .tb { grid-row: 1 / 3; width: 26px; height: 26px; }
-  .tf-opp b { grid-row: 1; grid-column: 2; }
-  .tf-opp small { grid-row: 2; grid-column: 2; }
-}
+.tf-row { grid-template-columns: 76px minmax(0, 1fr) 92px minmax(80px, 130px); }
+.tf-opp { grid-template-columns: 26px minmax(0, 1fr); gap: 0 10px; }
+.tf-opp .tb { grid-row: 1 / 3; width: 26px; height: 26px; }
+.tf-opp b { grid-row: 1; grid-column: 2; }
+.tf-opp small { grid-row: 2; grid-column: 2; }
 
 /* ---------- Live feed (Feed.tsx) ---------- */
 .feed-card .p-head h2 { display: flex; align-items: center; gap: 9px; }
@@ -470,3 +528,6 @@ a.tv:hover { color: var(--text); text-decoration: none; }
 .brand .logo { width: auto; height: 48px; }
 .foot-sig .logo { height: 40px; margin-top: 12px; }
 @media (max-width: 700px) { .brand .logo { height: 40px; } }
+table.t td > .teamlink { vertical-align: middle; }
+@media (max-width: 700px) { .strip-ctrl { display: none; } }
+.chart.mid { display: grid; align-content: center; }

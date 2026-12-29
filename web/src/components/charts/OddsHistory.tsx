@@ -39,7 +39,7 @@ export function OddsHistory({ code }: { code?: string }) {
       </div>
       <Fit>
         {(W) => {
-          const H = Math.max(200, Math.min(320, W * 0.4)), R = 44, B = 24, T = 8
+          const H = Math.max(200, Math.min(320, W * (code ? 0.5 : 0.4))), R = 44, B = 24, T = 8
           const X = (k: number) => 4 + (ms[k] - ms[0]) / span * (W - R - 4), Y = (v: number) => T + (1 - (v - low) / (top - low)) * (H - B - T)
           const line = (x: string) => days.map((d, k) => `${k ? 'L' : 'M'}${X(k).toFixed(1)} ${Y(val(d, x)).toFixed(1)}`).join('')
           const near = (e: React.PointerEvent<SVGSVGElement>) => {

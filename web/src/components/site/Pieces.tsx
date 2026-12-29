@@ -41,11 +41,12 @@ export function LeaderList<T extends { id: string; name: string; team: string }>
   avatars?: boolean
   logos?: boolean
 }) {
+  const { fav } = useData()
   if (!rows.length) return <Empty>Ingen statistik ännu.</Empty>
   return (
     <ol className={`lb ${avatars ? '' : 'noav'} ${logos ? '' : 'nologo'}`}>
       {rows.slice(0, n).map((r, i) => (
-        <li key={r.id}>
+        <li key={r.id} className={logos && team(r) === fav ? 'fav' : undefined}>
           <span className="r num">{i + 1}</span>
           {logos && <TeamBadge code={team(r)} size={avatars ? '' : 'md'} />}
           {avatars && <Avatar id={r.id} name={r.name} team={team(r)} />}
@@ -401,7 +402,8 @@ function HideOnError({ src }: { src: string }) {
 // lie side by side in a row the finger scrolls (look.css), and the dots follow the row.
 export function NewsBox() {
   const { core } = useData()
-  const news = (core.news || []).map(newsText)
+  // The box is mostly picture, so news without one is left to the news page
+  const all = (core.news || []).map(newsText), pics = all.filter((x) => x.img), news = pics.length ? pics : all
   const [i, setI] = useState(0)
   const paused = useRef(false)
   const n = news.length

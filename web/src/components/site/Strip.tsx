@@ -1,33 +1,43 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createRef, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { useData } from '@/data/context'
 import { loadLive, pollLive, type LiveData } from '@/data/live'
 import { dateParts, DAYS, MONTHS, todayStr } from '@/lib/format'
-import { statusTxt } from '@/lib/game'
+import { favFirst, statusTxt } from '@/lib/game'
 import { isFinal, isLive, type Game } from '@/lib/types'
 import { useNarrow } from '@/lib/useNarrow'
 import { TeamBadge } from './TeamBadge'
 
-// The score strip under the header: every game of the season in one row, opened at today's games
+// Shared with the buttons in the header's top row
+const track = createRef<HTMLDivElement>(), anchor = createRef<HTMLDivElement>()
+const toToday = (smooth: boolean) => {
+  const t = track.current, a = anchor.current
+  if (!t || !a) return
+  t.style.scrollBehavior = smooth ? 'smooth' : 'auto'
+  t.scrollLeft = Math.max(0, a.offsetLeft - t.offsetLeft - parseFloat(getComputedStyle(t).paddingLeft))
+  t.style.scrollBehavior = ''
+}
+export function StripControls() {
+  const step = (way: number) => track.current?.scrollBy({ left: way * track.current.clientWidth * 0.6 })
+  return (
+    <div className="strip-ctrl">
+      <button className="strip-btn" aria-label="Tidigare matcher" onClick={() => step(-1)}>‹</button>
+      <button className="strip-today" title="Hoppa till dagens matcher" onClick={() => toToday(true)}>Idag</button>
+      <button className="strip-btn" aria-label="Senare matcher" onClick={() => step(1)}>›</button>
+    </div>
+  )
+}
+
+// The score strip under the header: every game of the season in one row, opened at today's games, your team's first in its day
 export function Strip() {
   const { core, games, fav, tName } = useData()
-  const track = useRef<HTMLDivElement>(null)
-  const anchor = useRef<HTMLDivElement>(null)
-
   const { dates, byDate, today, anchorDate } = useMemo(() => {
     const byDate = new Map<string, Game[]>()
     for (const g of games) { const d = g.start.slice(0, 10); if (!byDate.has(d)) byDate.set(d, []); byDate.get(d)!.push(g) }
-    for (const list of byDate.values()) list.sort((a, b) => a.start.localeCompare(b.start))
+    for (const list of byDate.values()) list.sort(favFirst(fav))
     const dates = [...byDate.keys()].sort(), today = todayStr()
     return { dates, byDate, today, anchorDate: dates.find((d) => d >= today) || dates[dates.length - 1] }
-  }, [games])
+  }, [games, fav])
 
-  const toToday = (smooth: boolean) => {
-    const t = track.current, a = anchor.current
-    if (!t || !a) return
-    t.style.scrollBehavior = smooth ? 'smooth' : 'auto'
-    t.scrollLeft = Math.max(0, a.offsetLeft - t.offsetLeft - 4)
-    t.style.scrollBehavior = ''
-  }
   // Opens at today, also when a foldable unfolds and the strip appears; live score updates keep the scroll position
   const narrow = useNarrow()
   useLayoutEffect(() => { if (!narrow) toToday(false) }, [narrow])
@@ -63,11 +73,6 @@ export function Strip() {
             }),
           ]
         })}
-      </div>
-      <div className="strip-ctrl">
-        <button className="strip-btn" aria-label="Tidigare matcher" onClick={() => track.current?.scrollBy({ left: -track.current.clientWidth * 0.8 })}>‹</button>
-        <button className="strip-today" title="Hoppa till dagens matcher" onClick={() => toToday(true)}>Idag</button>
-        <button className="strip-btn" aria-label="Senare matcher" onClick={() => track.current?.scrollBy({ left: track.current.clientWidth * 0.8 })}>›</button>
       </div>
     </div>
   )

@@ -3,11 +3,11 @@ import { OddsHistory } from '@/components/charts/OddsHistory'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { GameRow } from '@/components/site/Games'
-import { Board, RouteTabs, Seg, type TabDef } from '@/components/site/Layout'
+import { Board, Col, Cols, RouteTabs, Seg, type TabDef } from '@/components/site/Layout'
 import { Form } from '@/components/site/Form'
 import { Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
 import { ClipCard, FavButton, LeaderList, LineupGrid, RefHero, TeamNewsCards } from '@/components/site/Pieces'
-import { SortableTable, type Col } from '@/components/site/SortableTable'
+import { SortableTable, type Col as Column } from '@/components/site/SortableTable'
 import { Avatar, PlayerLink, TeamBadge } from '@/components/site/TeamBadge'
 import { useData } from '@/data/context'
 import { teamsFile, useFile } from '@/data/loaders'
@@ -88,9 +88,9 @@ const LEADER_STATS: { k: string; label: string; v: (p: Skater) => number; tie: (
   { k: 'pm', label: '+/-', v: (p) => p.pm, tie: (p) => p.pts, sub: (p) => `${p.gp} matcher`, f: signed },
 ]
 
-// Översikt: everything about the team's season on one page. The cards are laid out as a masonry board, so each takes
-// the height its content needs and no space is left empty. Games first, then the numbers, the points list, the
-// playoff outlook, home and away, and every game of the season at the bottom.
+// Översikt: everything about the team's season on one page, a column for each question: who plays (the coming games and the
+// players), how it is going (the latest results and where it ends), and how good the team is (the numbers and the odds over
+// time). Home against away at the bottom.
 function Overview({ code, teamGames, logs }: { code: string; teamGames: Game[]; logs: (string | number | null)[][] }) {
   const { core, cur } = useData()
   const [stat, setStat] = useState('pts')
@@ -98,27 +98,21 @@ function Overview({ code, teamGames, logs }: { code: string; teamGames: Game[]; 
   const sk = core.seasons[cur].skaters.filter((p) => p.team === code)
   const [allSk, setAllSk] = useState(false)
   const narrow = useNarrow()
-  const skCols: Col<Skater>[] = [
+  const skCols: Column<Skater>[] = [
     { k: 'name', label: 'Spelare', l: true, asc: true, w: narrow ? undefined : 200, h: (p) => <div className="pcell"><Avatar id={p.id} name={p.name} team={code} /><div><PlayerLink id={p.id} name={p.name} /><br /><small>{p.num ? `#${p.num} · ` : ''}{POS_SHORT[p.pos] || 'F'}</small></div></div> },
     { k: 'gp', label: 'SM', title: 'Spelade matcher' }, { k: 'g', label: pick('M', 'G'), title: 'Mål' }, { k: 'a', label: 'A', title: 'Assist' }, { k: 'pts', label: 'P', title: 'Poäng' },
     { k: 'pm', label: '+/-', f: signed, wide: true }, { k: 'toi', label: 'Istid', title: 'Istid per match', f: mmss, wide: true },
   ]
-  const next = teamGames.filter((g) => !isFinal(g)).slice(0, 3), last = teamGames.filter(isFinal).slice(-3).reverse()
+  const next = teamGames.filter((g) => !isFinal(g)).slice(0, 3)
   const S = useSeasonLog(logs)
 
-  return (
-    <Board>
+  const coming = (
       <Panel title="Kommande matcher" more={{ href: `/lag/${code}/schema`, label: 'Alla matcher' }}>
         {next.length ? <div className="day">{next.map((g) => <GameRow key={g.id} g={g} dated />)}</div> : <Empty>Inga fler matcher.</Empty>}
       </Panel>
-      <Panel title="Senaste resultat" more={{ href: `/lag/${code}/schema`, label: 'Alla resultat' }}>
-        {last.length ? <div className="day">{last.map((g) => <GameRow key={g.id} g={g} dated />)}</div> : <Empty>Inga spelade matcher ännu.</Empty>}
-      </Panel>
-      <Panel title="Säsongsstatistik">
-        <SeasonStats code={code} xgp={S?.all.xgp ?? null} gax={S && S.all.xgp != null ? S.all.gf - S.all.xgf : null} />
-      </Panel>
-      {/* The top eight, or every player's numbers in a sortable table: the card keeps its width and grows straight down,
-          the cards below glide down with it */}
+  )
+  // The top ten, or every player's numbers in a sortable table: the card keeps its width and grows straight down
+  const scorers = (
       <Panel title="Poängliga">
         <Grow>
           <AnimatePresence mode="popLayout" initial={false}>
@@ -127,18 +121,32 @@ function Overview({ code, teamGames, logs }: { code: string; teamGames: Game[]; 
               : <motion.div key="top" {...fade}>
                 <Seg className="lsec-tabs" id="tl-tabs" label="Poängliga: statistik" value={stat} onChange={setStat} options={LEADER_STATS.map((x) => [x.k, x.label])} />
                 <div id="tl-body">
-                  <LeaderList rows={[...sk].sort((a, b) => st.v(b) - st.v(a) || st.tie(b) - st.tie(a))} val={st.v} fmt={st.f || ((v: number) => v)} n={8} logos={false} sub={st.sub} />
+                  <LeaderList rows={[...sk].sort((a, b) => st.v(b) - st.v(a) || st.tie(b) - st.tie(a))} val={st.v} fmt={st.f || ((v: number) => v)} n={narrow ? 8 : 10} logos={false} sub={st.sub} />
                 </div>
               </motion.div>}
           </AnimatePresence>
         </Grow>
-        {sk.length > 8 && <button className="more" onClick={() => setAllSk(!allSk)} aria-expanded={allSk}>{allSk ? 'Visa topp 8' : `Visa alla ${sk.length}`}</button>}
+        {sk.length > (narrow ? 8 : 10) && <button className="more" onClick={() => setAllSk(!allSk)} aria-expanded={allSk}>{allSk ? narrow ? 'Visa topp 8' : 'Visa topp 10' : `Visa alla ${sk.length}`}</button>}
       </Panel>
-      <Panel title="Slutspel och prognos"><Outlook code={code} /></Panel>
-      <Panel title="Oddsen över tid"><OddsHistory code={code} /></Panel>
-      {S && <GameByGame S={S} />}
+  )
+  const numbers = (
+      <Panel title="Säsongsstatistik">
+        <SeasonStats code={code} xgp={S?.all.xgp ?? null} gax={S && S.all.xgp != null ? S.all.gf - S.all.xgf : null} />
+      </Panel>
+  )
+  const results = S && <GameByGame S={S} code={code} />
+  const outlook = <Panel title="Slutspel och prognos"><Outlook code={code} /></Panel>
+  const odds = <Panel title="Oddsen över tid"><OddsHistory code={code} /></Panel>
+  if (narrow) return <Cols><Col>{coming}{results}{numbers}{scorers}{outlook}{odds}{S && <HomeAway S={S} />}</Col></Cols>
+  return (
+    <>
+      <Cols>
+        <Col>{coming}{scorers}</Col>
+        <Col>{results}{outlook}</Col>
+        <Col>{numbers}{odds}</Col>
+      </Cols>
       {S && <HomeAway S={S} />}
-    </Board>
+    </>
   )
 }
 // A box whose height follows its content on a spring, so a card that swaps a short list for a long table grows (and
@@ -288,16 +296,16 @@ function HomeAway({ S }: { S: SeasonLog }) {
   )
 }
 
-// Match för match: one row per game, newest first: when, where, who, the result, and how the chances (xG) were split
-function GameByGame({ S }: { S: SeasonLog }) {
+// Senaste resultat: one row per game, newest first: when, where, who, the result, and how the chances (xG) were split
+function GameByGame({ S, code }: { S: SeasonLog; code: string }) {
   const { tName } = useData()
-  const [all, setAll] = useState(false) // the 10 latest games, the rest behind a button
+  const [all, setAll] = useState(false) // the 5 latest games, the rest behind a button
   const RES_TXT = { V: 'Vinst', ÖV: 'Vinst ÖT', ÖF: 'Förlust ÖT', F: 'Förlust' }, RES_CLS = { V: 'w', ÖV: 'o', ÖF: 'ol', F: 'l' }
   const hasXg = S.rows.some((r) => r.xgf != null)
   return (
-    <Panel title="Match för match">
+    <Panel title="Senaste resultat" more={{ href: `/lag/${code}/schema`, label: 'Alla resultat' }}>
       <div className="tf-list">
-        {[...S.rows].reverse().slice(0, all ? undefined : 10).map((r) => {
+        {[...S.rows].reverse().slice(0, all ? undefined : 5).map((r) => {
           const share = r.xgf != null && r.xgf + (r.xga ?? 0) > 0 ? r.xgf / (r.xgf + (r.xga ?? 0)) : null
           return (
             <a key={r.id} className="tf-row" href={`/match/${r.id}`}>
@@ -309,7 +317,7 @@ function GameByGame({ S }: { S: SeasonLog }) {
           )
         })}
       </div>
-      {S.rows.length > 10 && <button className="more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? 'Visa färre' : `Visa alla ${S.rows.length}`}</button>}
+      {S.rows.length > 5 && <button className="more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? 'Visa färre' : `Visa alla ${S.rows.length}`}</button>}
     </Panel>
   )
 }

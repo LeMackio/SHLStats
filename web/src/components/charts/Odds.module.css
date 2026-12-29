@@ -1,5 +1,5 @@
 /* The odds over time, and what the coming games do to them */
-.hist { display: grid; gap: 16px; }
+.hist { display: grid; align-content: space-between; gap: 16px; }
 .histHead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 20px; }
 .histHead > div:first-child { display: grid; gap: 6px; }
 .histHead b { font: 600 38px/.9 var(--display); letter-spacing: -.045em; }

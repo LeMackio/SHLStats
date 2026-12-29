@@ -1,5 +1,5 @@
 /* Matchbild and Vinstchans: flat charts in the two clubs' colours. Text and logos are ordinary elements around the drawing */
-.wrap { display: grid; gap: 16px; }
+.wrap { display: grid; align-content: space-between; gap: 16px; }
 .head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; }
 .side { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .side:last-child { flex-direction: row-reverse; text-align: right; }

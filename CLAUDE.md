@@ -49,9 +49,17 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   `web/` draws the icons from it (the striped S alone), and `pages.mjs` the site's link preview. The owner chose the
   plain version over a retro one with scan lines.
 - "More" is a round arrow in the card's corner (`Panel`'s `more`, `ArrowLink`), never a text link. Its label is required.
+- Cards that belong together lie in columns: `Cols` with `Col` (`Layout.tsx`, `.cols` in look.css). The columns end on the same line,
+  and the last card in each (or the one with `grow-card`) takes the height that is left, so give it content that can spread out.
+  Three columns become two with the third as a row under them, and one on phones. A card in a column adapts to its own width with
+  container queries. `Board` packs cards of unknown heights and leaves ragged ends; use it only where that is fine.
+- Following a team never changes what a page holds, only what is marked: the team's games come first (`favFirst`), its rows are filled
+  with `--brand` or a tint of it, and Hem gets its card. The home page has no calendar: the strip already has every game.
+- `PlayerFeature` (`Leaders.tsx`) is the card for one highlighted player, in top lists and on Hem.
 - `PageHead` holds the page's title with its controls or key figures beside it. On phones only the controls show.
-- From 701 px a black rail (`Rail`) on the left is the only menu: search, the pages and the followed team last. The top row
-  holds just the logo, the score strip and the theme. Phones have the bottom menu, and search in the header.
+- From 701 px a rail (`Rail`) on the left, light or dark with the theme, is the only menu: search, the pages and the followed team
+  last. The top row holds the logo, the strip's controls (`StripControls`), language and theme. The score strip is a row of its own
+  under it, from one edge of the window to the other, so no game is cut off inside the page. Phones have the bottom menu, and search in the header.
 - Page headers in club colour (`RefHero`, the match header) are one flat, slightly darkened colour with the crest's outline:
   no gradient, fade or text shadow. Tabs (`RouteTabs`) and toggles are pills in a tray.
 - Movement lives in `web/src/motion.css`. It plays once and stops (nothing loops), entrances play on a new page but not

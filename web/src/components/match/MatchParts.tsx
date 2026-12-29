@@ -96,11 +96,11 @@ export function TeamCompare({ d }: { d: GameDetails }) {
   )
 }
 
-// Match report (finished games): summary text, three stars and xG
-export function Recap({ d }: { d: GameDetails }) {
+// Match report (finished games): the game in a few sentences, and the xG
+export function Report({ d }: { d: GameDetails }) {
   const { tName } = useData()
   if (!d.goals.length || d.hs === d.as) return null
-  const F = recapFacts(d), text = recapText(d, F, tName), stars = threeStars(F)
+  const text = recapText(d, recapFacts(d), tName)
   const [hc, ac] = pairColors(d.home, d.away)
   let xg: ReactNode = null
   if (d.xg) {
@@ -114,32 +114,49 @@ export function Recap({ d }: { d: GameDetails }) {
     )
   }
   return (
-    <section className="panel wide recap">
-      <div className="p-head"><h2>Matchrapport</h2></div>
-      <div className="p-body">
-        <div className="recap-grid">
-          <div className="recap-main">
-            <p className="recap-lead">{text[0]}</p>
-            {text.length > 1 && <p className="recap-text">{text.slice(1).join(' ')}</p>}
-            {xg}
-          </div>
-          {stars.length > 0 && (
-            <div className="rstars">
-              <h3>Matchens tre stjärnor</h3>
-              <ol>
-                {stars.map((r, i) => (
-                  <li key={i}>
-                    <span className="rs-n">{'★'.repeat(3 - i)}</span><Avatar id={r.id} name={r.name} team={r.team} size="md" />
-                    <div className="rs-who">{r.id ? <PlayerLink id={r.id} name={r.name} /> : <b>{r.name}</b>}<small><TeamBadge code={r.team} />{r.line}</small></div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
+    <Panel title="Matchrapport" className="recap">
+      <p className="recap-lead">{text[0]}</p>
+      {text.length > 1 && <p className="recap-text">{text.slice(1).join(' ')}</p>}
+      {xg}
+    </Panel>
   )
+}
+
+export function Stars({ d }: { d: GameDetails }) {
+  const stars = d.goals.length && d.hs !== d.as ? threeStars(recapFacts(d)) : []
+  if (!stars.length) return null
+  return (
+    <Panel title="Matchens tre stjärnor">
+      <ol className="rstars">
+        {stars.map((r, i) => (
+          <li key={i}>
+            <span className="rs-n">{'★'.repeat(3 - i)}</span><Avatar id={r.id} name={r.name} team={r.team} size="md" />
+            <div className="rs-who">{r.id ? <PlayerLink id={r.id} name={r.name} /> : <b>{r.name}</b>}<small><TeamBadge code={r.team} />{r.line}</small></div>
+          </li>
+        ))}
+      </ol>
+    </Panel>
+  )
+}
+
+// Goalies as rows: who, and up to three numbers with the last one large
+export function GoalieRows({ rows }: { rows: { id?: string | null; name: string; team: string; nums: [string, string | number][] }[] }) {
+  return (
+    <div className="gks">
+      {rows.map((r) => (
+        <div key={`${r.team}${r.name}`} className="gk-row">
+          <Avatar id={r.id} name={r.name} team={r.team} size="md" />
+          <div className="rs-who"><PlayerLink id={r.id} name={r.name} /><small><TeamBadge code={r.team} />{r.team}</small></div>
+          <dl>{r.nums.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="num">{v}</dd></div>)}</dl>
+        </div>
+      ))}
+    </div>
+  )
+}
+export function MatchGoalies({ d }: { d: GameDetails }) {
+  const rows = (['home', 'away'] as const).flatMap((s) => (d.gk[s] || []).filter((r) => r.soga > 0).map((r) => ({ id: r.id, name: r.name, team: d[s],
+    nums: [['Skott', r.soga], ['Insl.', r.ga], ['Rädd%', dec(r.svs / r.soga * 100, 1)]] as [string, string | number][] })))
+  return rows.length ? <Panel title="Målvakter"><GoalieRows rows={rows} /></Panel> : null
 }
 
 export function MatchVideo({ d }: { d: GameDetails }) {
@@ -232,9 +249,35 @@ export function MatchPlayers({ d, official }: { d: GameDetails; official?: { hom
   )
 }
 
-export function MatchEvents({ d }: { d: GameDetails }) {
+// Goals and shots on goal per period in one table: goals large, shots under them
+export function Periods({ d, named = true }: { d: GameDetails; named?: boolean }) {
   const narrow = useNarrow()
   const cell = (g: number, sh?: number) => <><b className="num">{g}</b><small className="num">{sh ?? '–'} skott</small></>
+  return (
+    <Panel title="Mål och skott per period">
+      {d.periods.length ? (
+        <div className="tscroll">
+          <table className="t pertab">
+            <thead><tr><th className="l">Lag</th>{d.periods.map((p) => <th key={p.p}>{p.p <= 3 ? `P${p.p}` : p.p === 4 ? 'ÖT' : 'STR'}</th>)}<th>Totalt</th></tr></thead>
+            <tbody>
+              {(['home', 'away'] as const).map((s) => (
+                <tr key={s}>
+                  <td className="l"><TeamLink code={d[s]} name={named && !narrow} /></td>
+                  {d.periods.map((p) => p.p >= 5
+                    ? <td key={p.p}><b className="num">{s === 'home' ? p.h : p.a}</b><small>straffar</small></td>
+                    : <td key={p.p}>{cell(s === 'home' ? p.h : p.a, s === 'home' ? p.hs : p.as)}</td>)}
+                  <td className="hl">{cell((s === 'home' ? d.hs : d.as) ?? 0, d.team[s].SOG)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : <Empty>Ingen periodstatistik.</Empty>}
+    </Panel>
+  )
+}
+
+export function MatchEvents({ d }: { d: GameDetails }) {
   return (
     <Board>
       <Panel title="Skottkarta" className="wide">
@@ -253,33 +296,13 @@ export function MatchEvents({ d }: { d: GameDetails }) {
           </div>
         ) : <Empty>Inga utvisningar.</Empty>}
       </Panel>
-      {/* Goals and shots on goal per period in one table: goals large, shots under them */}
-      <Panel title="Mål och skott per period">
-        {d.periods.length ? (
-          <div className="tscroll">
-            <table className="t pertab">
-              <thead><tr><th className="l">Lag</th>{d.periods.map((p) => <th key={p.p}>{p.p <= 3 ? `P${p.p}` : p.p === 4 ? 'ÖT' : 'STR'}</th>)}<th>Totalt</th></tr></thead>
-              <tbody>
-                {(['home', 'away'] as const).map((s) => (
-                  <tr key={s}>
-                    <td className="l"><TeamLink code={d[s]} name={!narrow} /></td>
-                    {d.periods.map((p) => p.p >= 5
-                      ? <td key={p.p}><b className="num">{s === 'home' ? p.h : p.a}</b><small>straffar</small></td>
-                      : <td key={p.p}>{cell(s === 'home' ? p.h : p.a, s === 'home' ? p.hs : p.as)}</td>)}
-                    <td className="hl">{cell((s === 'home' ? d.hs : d.as) ?? 0, d.team[s].SOG)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : <Empty>Ingen periodstatistik.</Empty>}
-      </Panel>
+      <Periods d={d} />
     </Board>
   )
 }
 
 // Shot map: a 60 × 30 m rink in 0.1 m units; x in the data is the distance from the attacked goal line
-function Rink({ d }: { d: GameDetails }) {
+export function Rink({ d }: { d: GameDetails }) {
   const { tName, teams } = useData()
   const W = 600, H = 300, GL = 40
   const [hc, ac] = pairColors(d.home, d.away), col = (s: string) => s === 'home' ? hc : ac

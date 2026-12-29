@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { FeedCard, keyOf } from '@/components/match/Feed'
-import { Cmp, CmpRow, GoalList, MatchEvents, MatchPlayers, MatchVideo, Recap, TeamCompare } from '@/components/match/MatchParts'
-import { Board, RouteTabs, type TabDef } from '@/components/site/Layout'
+import { Cmp, CmpRow, GoalieRows, GoalList, MatchEvents, MatchGoalies, MatchPlayers, MatchVideo, Periods, Report, Rink, Stars, TeamCompare } from '@/components/match/MatchParts'
+import { Board, Col, Cols, RouteTabs, type TabDef } from '@/components/site/Layout'
 import { locale } from '@/i18n'
 import { Momentum, WinChart } from '@/components/match/LiveCharts'
 import { Form } from '@/components/site/Form'
 import { Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
-import { LineupGrid, OutlineLogo } from '@/components/site/Pieces'
+import { ClipCard, LineupGrid, OutlineLogo } from '@/components/site/Pieces'
 import { RollNumber } from '@/components/site/RollNumber'
 import { Stakes } from '@/components/match/Stakes'
 import { useSeam } from '@/components/match/useSeam'
@@ -19,10 +19,12 @@ import { hasGame, liveDetails, loadGame, peekGame, type Lineups } from '@/data/g
 import { useOfficialLineup } from '@/data/lineups'
 import { LIVE_API, liveClock, loadBox, loadLive, pollLive, type LiveBox, type LiveData, type LiveEvent } from '@/data/live'
 import { dateParts, dec, fmtDate, fmtDay, fmtTime, oddsTxt, pctTxt, sum } from '@/lib/format'
-import { statusTxt } from '@/lib/game'
+import { safeEmbed, statusTxt } from '@/lib/game'
+import { stakesOf } from '@/lib/stakes'
+import { useNarrow } from '@/lib/useNarrow'
 import { expectedGoals } from '@/lib/match'
 import { usePageTitle } from '@/lib/pageTitle'
-import { shortName, zoneBad } from '@/lib/stats'
+import { gsaa, shortName, zoneBad } from '@/lib/stats'
 import { pairColors, teamHue, vivid } from '@/lib/teams'
 import { isFinal, isLive, type Game, type GameDetails } from '@/lib/types'
 import { NotFound } from './NotFound'
@@ -152,23 +154,31 @@ function Match({ g, want }: { g: Game; want: string }) {
   )
 }
 
+// A game that is on or over. Three columns: what happened, the numbers, and the video with the best players (or, while it is on,
+// the win chance), then the shots minute by minute beside where they came from. Phones keep to the main cards; the rest is in the tabs.
 function Summary({ d, done }: { d: GameDetails; done: boolean }) {
   const { core } = useData()
+  const narrow = useNarrow()
+  const live = !!d.live, chart = !!d.shots?.length || live
+  // During a game the goals card appears with the first goal (the clock is in the header above)
+  const goals = !(live && !d.goals.length) && <Panel title="Mål"><GoalList d={d} /></Panel>
+  const stats = <Panel title="Lagstatistik"><TeamCompare d={d} /></Panel>
+  const flow = chart && <Panel title="Matchbild"><Momentum d={d} /></Panel>
+  const win = core.model && live && <Panel title="Vinstchans"><WinChart d={d} /></Panel>
+  if (narrow) return <Cols><Col>{live && <FeedCard d={d} />}{goals}{stats}{done && <Report d={d} />}{done && <Stars d={d} />}{flow}{win}</Col></Cols>
+  const map = d.shots?.some((s) => s.x != null) && <Panel title="Skottkarta" more={{ href: `/match/${d.id}/skott`, label: 'Händelser' }}><div className="chart mid"><Rink d={d} /></div></Panel>
+  const goalies = <MatchGoalies d={d} />, few = d.goals.length < 6, low = d.goals.length < 4 // the shorter the list of goals, the more cards under it
+  const periods = d.periods.length > 0 && <Periods d={d} named={false} />
+  const hl = d.hl && safeEmbed(d.hl.embed) ? <Panel title="Sammandrag"><ClipCard c={d.hl} title={`${d.home} ${d.hs}–${d.as} ${d.away}`} big /></Panel> : null
   return (
-    <Board>
-      {d.live && <FeedCard d={d} />}
-      {/* During a game the goals card appears with the first goal (the clock is in the header above) */}
-      {!(d.live && !d.goals.length) && <Panel title="Mål"><GoalList d={d} /></Panel>}
-      <Panel title="Lagstatistik"><TeamCompare d={d} /></Panel>
-      {done && <Recap d={d} />}
-      {(d.shots?.length || d.live) && (
-        <Panel title="Matchbild" className="wide"><Momentum d={d} /></Panel>
-      )}
-      {/* The win chance only while the game is on */}
-      {core.model && d.live && (
-        <Panel title="Vinstchans" className="wide"><WinChart d={d} /></Panel>
-      )}
-    </Board>
+    <>
+      <Cols>
+        <Col>{live && <FeedCard d={d} />}{goals}{few && !live && goalies}{(!few || low || live) && periods}</Col>
+        <Col>{done && <Report d={d} />}{stats}</Col>
+        <Col>{win}{hl}{live && goalies}{done && <Stars d={d} />}</Col>
+      </Cols>
+      {(flow || map) && <Cols w={flow && map ? 'minmax(0, 2fr) minmax(0, 1fr)' : undefined}>{flow && <Col>{flow}</Col>}{map && <Col>{map}{live || low ? null : few ? periods : goalies}</Col>}</Cols>}
+    </>
   )
 }
 
@@ -202,9 +212,9 @@ function Preview({ g }: { g: Game }) {
   const [hc, ac] = pairColors(g.home, g.away)
   const cmp = (label: string, h: number | null, av: number | null, fmt: (v: number) => string = (v) => dec(v, 2), lowerBetter = false) =>
     <CmpRow key={label} label={label} h={h == null ? '–' : fmt(h)} a={av == null ? '–' : fmt(av)} hv={h ?? 0} av={av ?? 0} lowerBetter={lowerBetter} />
-  const topScorers = (c: string) => core.seasons[cur].skaters.filter((p) => p.team === c).sort((x, y) => y.pts - x.pts || y.g - x.g).slice(0, 4)
+  const topScorers = (c: string) => core.seasons[cur].skaters.filter((p) => p.team === c).sort((x, y) => y.pts - x.pts || y.g - x.g).slice(0, 5)
   const hot = (c: string) => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>
+    <div className="hot">
       <div className="codes" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}><TeamLink code={c} name /><Form code={c} /></div>
       <ol className="lb">
         {topScorers(c).map((p, i) => (
@@ -214,8 +224,16 @@ function Preview({ g }: { g: Game }) {
       </ol>
     </div>
   )
+  // Each team's number one: the goalie with the most minutes
+  const season = core.seasons[cur]
+  const goalies = [g.home, g.away].map((c) => season.goalies.filter((x) => x.team === c).sort((x, y) => y.mins - x.mins)[0]).filter(Boolean)
+    .map((x) => ({ id: x.id, name: x.name, team: x.team, nums: [['GAA', dec(x.gaa, 2)], ['GSAA', (gsaa(x, season) > 0 ? '+' : '') + dec(gsaa(x, season))], ['Rädd%', dec(x.svp, 1)]] as [string, string][] }))
+  const gkCard = goalies.length > 0 && <Panel title="Målvakter"><GoalieRows rows={goalies} /></Panel>
+  const stakes = stakesOf(g, core.sim).length > 0 // only for games within the next days
   return (
-    <Board>
+    <>
+    <Cols>
+      <Col>
       <Panel title="Vinstchans">
         <div className="wc" style={{ '--hc': hc, '--ac': ac } as React.CSSProperties}>
           <div className="wc-row">
@@ -227,7 +245,9 @@ function Preview({ g }: { g: Game }) {
           <div className="wc-foot"><span>Förväntade mål</span><b className="num">{dec(lh, 1)} – {dec(la, 1)}</b></div>
         </div>
       </Panel>
-      <Stakes g={g} />
+      {stakes ? <Stakes g={g} /> : gkCard}
+      </Col>
+      <Col>
       <Panel title="Säsongsjämförelse">
         <Cmp home={g.home} away={g.away}>
           {cmp('Poäng per match', per(H.pts, H.gp), per(A.pts, A.gp))}
@@ -240,13 +260,18 @@ function Preview({ g }: { g: Game }) {
           {cmp('Slutspelschans', core.sim[g.home]?.top10 ?? null, core.sim[g.away]?.top10 ?? null, (v) => oddsTxt(v))}
         </Cmp>
       </Panel>
-      <Panel title="Form och poängbästa"><div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 18 }}>{hot(g.home)}{hot(g.away)}</div></Panel>
-      <H2H g={g} />
-    </Board>
+      {stakes && gkCard}
+      </Col>
+      <Col>
+      <Panel title="Form och poängbästa"><div className="hots">{hot(g.home)}{hot(g.away)}</div></Panel>
+      </Col>
+    </Cols>
+    <H2H g={g} />
+    </>
   )
 }
 
-// Head to head this season and in earlier seasons
+// Head to head this season and in earlier seasons: the wins and goals beside the latest meetings
 function H2H({ g }: { g: Game }) {
   const { core, games, cur } = useData()
   const [all, setAll] = useState(false) // the 5 latest meetings, the rest behind a button
@@ -259,15 +284,14 @@ function H2H({ g }: { g: Game }) {
   const winsOf = (c: string) => meet.filter((m) => (m.home === c ? m.hs > m.as : m.as > m.hs)).length
   const goalsOf = (c: string) => sum(meet.map((m) => m.home === c ? m.hs : m.as))
   return (
-    <>
-      <Panel title="Inbördes möten">
+    <Panel title="Inbördes möten">
+      <div className="h2h">
         <div className="tiles">
           <div className="tile"><span className="k">{g.home} vinster</span><span className="v">{winsOf(g.home)}</span><span className="s">{goalsOf(g.home)} gjorda mål</span></div>
           <div className="tile"><span className="k">{g.away} vinster</span><span className="v">{winsOf(g.away)}</span><span className="s">{goalsOf(g.away)} gjorda mål</span></div>
           <div className="tile"><span className="k">Möten</span><span className="v">{meet.length}</span><span className="s">sedan {meet[meet.length - 1].s}</span></div>
         </div>
-      </Panel>
-      <Panel title={all || meet.length <= 5 ? 'Alla möten' : 'Senaste mötena'} className="wide">
+        <div>
         <div className="tscroll">
           <table className="t codes">
             <thead><tr><th className="l ph-x">Säsong</th><th className="l">Datum</th><th className="l">Hemma</th><th>Resultat</th><th className="l">Borta</th></tr></thead>
@@ -283,7 +307,8 @@ function H2H({ g }: { g: Game }) {
           </table>
         </div>
         {meet.length > 5 && <button className="more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? 'Visa färre' : `Visa alla ${meet.length} möten`}</button>}
-      </Panel>
-    </>
+        </div>
+      </div>
+    </Panel>
   )
 }

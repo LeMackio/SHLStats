@@ -16,7 +16,7 @@
 
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2) var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--border-subtle); }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(48px, 90px) 28px; align-items: center; gap: var(--space-2); min-height: 26px; font-size: var(--text-sm); }
-.label { overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+.label { overflow: hidden; color: var(--text-secondary); line-height: 1.15; }
 .row b { font-weight: 500; text-align: right; }
 .bar { height: 10px; overflow: hidden; border-radius: 3px; background: color-mix(in oklab, var(--foreground) 9%, transparent); }
 .bar i { display: block; height: 100%; border-radius: inherit; }
@@ -24,4 +24,5 @@
 .note { margin: 0; color: var(--text-muted); font-size: 13px; }
 
 @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+@container (max-width: 400px) { .grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }

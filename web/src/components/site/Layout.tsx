@@ -1,4 +1,4 @@
-import { Children, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Children, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { useSwipeTabs } from '@/lib/swipeTabs'
 import { go } from '@/lib/router'
@@ -55,6 +55,25 @@ export function Board({ className = '', children }: { className?: string; childr
   })
   return <div className={`board ${className}`} ref={ref}>{items}</div>
 }
+
+// Cards in columns whose bottoms meet: the last card in every column takes the height that is left, so no part of the page is
+// empty. Each child is a Col; w sets the columns' widths. A list that opens in place (a button with the class "more") grows its
+// own column only, so the others are held at the height they had.
+export function Cols({ w, children }: { w?: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const lasts = () => [...(ref.current?.querySelectorAll<HTMLElement>(':scope > .col > :is(:last-child, .grow-card)') || [])]
+  useEffect(() => {
+    const free = () => lasts().forEach((el) => { el.style.minHeight = ''; el.style.flex = '' })
+    window.addEventListener('resize', free)
+    return () => window.removeEventListener('resize', free)
+  }, [])
+  const hold = (e: React.MouseEvent) => {
+    if (!(e.target as Element).closest('.more') || lasts().some((el) => el.style.minHeight)) return // held already: closing goes back to that height
+    lasts().map((el) => [el, el.offsetHeight] as const).forEach(([el, h]) => { el.style.minHeight = `${h}px`; el.style.flex = 'none' })
+  }
+  return <div className="cols" ref={ref} style={w ? ({ '--w': w } as React.CSSProperties) : undefined} onClickCapture={hold}>{children}</div>
+}
+export const Col = ({ children }: { children: ReactNode }) => <div className="col">{children}</div>
 
 const TAB_ICON: Record<string, string> = {
   '': 'grid', video: 'play', spelare: 'users', skott: 'target', uppstallning: 'users', inbordes: 'swap', trupp: 'users',

@@ -64,7 +64,7 @@ export function Momentum({ d }: { d: GameDetails }) {
       <Head d={d} h={<RollNumber id={`mb-${d.id}h`} value={shots('home')} />} a={<RollNumber id={`mb-${d.id}a`} value={shots('away')} />} mid="Skott på mål" />
       <Fit>
         {(W) => {
-          const { X, slots, unit } = timeline(W, n), half = W < 520 ? 84 : 112, edge = 34, mid = edge + half, ht = mid + half + edge, w = Math.max(2, unit - (unit > 9 ? 3 : 1.5))
+          const { X, slots, unit } = timeline(W, n), half = W < 520 ? 84 : W < 900 ? 112 : 150, edge = 34, mid = edge + half, ht = mid + half + edge, w = Math.max(2, unit - (unit > 9 ? 3 : 1.5))
           const bar = (v: number, i: number, up: boolean) => {
             const h = Math.max(w, v / mx * (half - 4))
             return v > 0.02 && <rect key={`${up}${i}`} className={`${styles.bar} ${up ? styles.up : styles.down}`} style={{ '--n': i, fill: up ? hc : ac } as CSSProperties} x={X(i + 0.001) + (unit - w) / 2} y={up ? mid - 1.5 - h : mid + 1.5} width={w} height={h} rx={Math.min(w / 2, 5)} />

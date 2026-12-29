@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { GameCard, GameRow } from '@/components/site/Games'
-import { CalendarDay } from '@/components/site/Calendar'
-import { Icon } from '@/components/site/Icon'
+import { PlayerFeature } from '@/components/site/Leaders'
 import { PageHead, Seg } from '@/components/site/Layout'
 import { PlayoffLine } from '@/components/site/PlayoffLine'
 import { ResultRow } from '@/components/site/ResultRow'
@@ -14,6 +13,7 @@ import { useData } from '@/data/context'
 import { detailsFor } from '@/data/games'
 import { teamsFile, useFile } from '@/data/loaders'
 import { dec, fmtDay, sum, todayStr } from '@/lib/format'
+import { favFirst } from '@/lib/game'
 import { goalieMinGp, gsaa, shortName } from '@/lib/stats'
 import { isFinal, isLive, type Game, type GameDetails, type Goalie, type Skater } from '@/lib/types'
 import { useNarrow } from '@/lib/useNarrow'
@@ -22,7 +22,7 @@ export function HemPage() {
   return useNarrow() ? <PhoneHome /> : <Overview />
 }
 
-// Computers: the month with a day's games and your team on top, then the latest results beside the news, the table
+// Computers: the news and your team on top, then the latest results beside the player in the best form, the table
 // and top lists, the coming games beside the play-off race, and the highlights
 function Overview() {
   const { core, games, cur, tName, fav } = useData()
@@ -42,9 +42,12 @@ function Overview() {
   const season = core.seasons[cur], gmin = goalieMinGp(season.goalies)
   const hls = (core.highlights || []).slice(0, 6)
 
-  // Key figures by the title: the leader, the top scorer and the goals per game
+  for (const d of comingDays) d[1].sort(favFirst(fav))
+
+  // Key figures by the title: the leader and the top scorer
   const first = core.standings[0], scorer = [...season.skaters].sort((a, b) => b.pts - a.pts || b.g - a.g)[0]
-  const goals = finals.length ? sum(finals.map((g) => (g.hs ?? 0) + (g.as ?? 0))) / finals.length : 0
+  // The best Game Score over the last five games
+  const hot = [...season.skaters].filter((p) => core.form?.[p.id]).sort((a, b) => core.form![b.id][2] - core.form![a.id][2])[0]
 
   const anyLive = games.some(isLive)
   const [skStat, setSkStat] = useState<'pts' | 'g' | 'a' | 'form'>('pts')
@@ -63,22 +66,21 @@ function Overview() {
 
   return (
     <>
-      <PageHead title={<>SHL<br />{cur.replace('-', '/')}</>}>
+      <PageHead title={`SHL ${cur.replace('-', '/')}`}>
         <div className="kpis">
           {first && <a className="kpi" href={`/lag/${first.code}`}><span className="kpi-i"><TeamBadge code={first.code} size="md" /></span><span><b>{tName(first.code)}<em>{first.pts} p</em></b><small>Serieledare</small></span></a>}
           {scorer && <a className="kpi" href={`/spelare/${encodeURIComponent(scorer.id)}`}><span className="kpi-i"><Avatar id={scorer.id} name={scorer.name} team={scorer.team} eager /></span><span><b>{shortName(scorer.name)}<em className="dark">{scorer.pts} p</em></b><small>Poängligan</small></span></a>}
-          {goals > 0 && <div className="kpi"><span className="kpi-i"><Icon name="chart" /></span><span><b className="num">{dec(goals)}</b><small>Mål per match</small></span></div>}
         </div>
       </PageHead>
       <div className="ov-row r-top">
-        <Panel title="Matchkalender" more={{ href: '/matcher', label: 'Alla matcher' }}><CalendarDay team={fav} /></Panel>
+        <section className="panel news-card"><NewsBox /></section>
         <section className="panel myteam-card"><MyTeamSide /></section>
       </div>
       <div className="ov-row r-news">
         <Panel title="Senaste resultat" more={{ href: '/matcher/spelade', label: 'Alla resultat' }}>
           {lastGames.length ? <ResultRow games={lastGames} /> : <Empty>Inga spelade matcher ännu.</Empty>}
         </Panel>
-        <section className="panel news-card"><NewsBox /></section>
+        {hot && <PlayerFeature title="Hetast just nu" p={hot} value={`${core.form![hot.id][0]}+${core.form![hot.id][1]}`} label="på 5 matcher" />}
       </div>
       {/* Rows of cards; cards in the same row always share the same height */}
       <div className="ov-row r-leaders">
@@ -151,15 +153,15 @@ const Sec = ({ title, sub, more }: { title: ReactNode; sub?: ReactNode; more?: {
   <div className="m-sec"><h2>{title}{sub && <> <small>{sub}</small></>}</h2>{more && <ArrowLink {...more} />}</div>
 )
 
-// Phones: the news, then your team, or the league in general when no team is followed
+// Phones: the news, then the league, with your team's card on top and its games first when a team is followed
 function PhoneHome() {
-  const { core, games, cur, fav } = useData()
+  const { core, games, cur, fav, tName } = useData()
   const f = fav && core.sim[fav] ? fav : null
   // No team: the day Matcher opens on (today, or the next game day)
   const days = [...new Set(games.map((g) => g.start.slice(0, 10)))].sort(), t = todayStr()
   const gday = days.includes(t) ? t : days.find((d) => d > t) || days[days.length - 1]
-  const dayGames = f ? [] : games.filter((g) => g.start.startsWith(gday)).sort((a, b) => a.start.localeCompare(b.start))
-  const want = dayGames
+  const dayGames = games.filter((g) => g.start.startsWith(gday)).sort(favFirst(f))
+  const want = dayGames.slice(0, 3)
 
   const [det, setDet] = useState<Record<string, GameDetails | null> | null>(null)
   const sig = want.map((g) => `${g.id}|${g.hs}|${g.as}|${g.state}`).join(';')
@@ -174,18 +176,9 @@ function PhoneHome() {
   return (
     <>
       <section className="panel mnews"><NewsBox /></section>
-      {f ? <FavHome f={f} news={TD.state === 'ready' ? TD.data.news[f] || [] : []} />
-        : <LeagueHome gday={gday} games={dayGames} det={det} />}
-    </>
-  )
-}
-
-function FavHome({ f, news }: { f: string; news: import('@/lib/types').TeamNews[] }) {
-  const { tName } = useData()
-  return (
-    <>
-      <section className="panel myteam-card"><TeamNow f={f} /></section>
-      {news.length > 0 && <><Sec title={`Nyheter om ${tName(f)}`} /><div className="tnews-row"><TeamNewsCards code={f} news={news} /></div></>}
+      {f && <section className="panel myteam-card"><TeamNow f={f} /></section>}
+      <LeagueHome gday={gday} games={dayGames} det={det} />
+      {f && TD.state === 'ready' && !!TD.data.news[f]?.length && <><Sec title={`Nyheter om ${tName(f)}`} /><div className="tnews-row"><TeamNewsCards code={f} news={TD.data.news[f]} /></div></>}
     </>
   )
 }

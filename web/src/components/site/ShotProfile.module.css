@@ -1,5 +1,5 @@
 /* A player's shots by area against the league, with the season's numbers and their place in SHL */
-.wrap { display: grid; gap: 18px; }
+.wrap { display: grid; grid-template-rows: auto 1fr; gap: 18px; }
 .wrap :global(.hrink) { display: block; width: 100%; max-width: 520px; margin: 0 auto; }
 .v { fill: var(--text); font: 600 17px var(--display); letter-spacing: -.03em; }
 .l { fill: var(--muted); font: 500 10px var(--body); }

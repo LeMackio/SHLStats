@@ -312,27 +312,27 @@ ol.lb .v { min-width: 2.6em; font-variant-numeric: tabular-nums; text-align: rig
   --pill-dark: #0a0a0a;
   /* The palette: grey page, slightly lighter slabs, black and one accent. Dark first; light below.
      --brand is the followed team's colour (set in DataProvider), or white when no team is followed: black on light, where white
-     would vanish. --mark is the same on surfaces that are dark in both themes (the rail, the phone menu). --accent is the
+     would vanish. --mark is the same on surfaces that are dark in both themes (the phone menu, photos). --accent is the
      same fill, but a team page points it at that club. Text on them is --brand-ink, --mark-ink and --accent-ink.
      --accent-line is for thin strokes. --solid is the strongest slab: black on
      light, white on dark. */
   --bg: #0c0c0c; --bg-2: #0c0c0c; --panel: #1b1b1b; --panel-2: #272727; --line: #303030;
   --text: #f2f2f2; --muted: #a6a6a6; --faint: #8a8a8a; --good: #4fb37f; --bad: #e8606f; --gold: #e3b75a;
   --brand: #f2f2f2; --brand-ink: #0a0a0a; --mark: #f2f2f2; --mark-ink: #0a0a0a; --accent: var(--brand); --accent-ink: var(--brand-ink); --accent-line: var(--accent);
-  --solid: var(--text); --on-solid: var(--bg); --round-line: #3d3d3d; --rail: #1b1b1b; --brand-ink-mark: #fff; --logo-1: #5d5b56; --logo-2: #a5a29a; --logo-3: #f6f1e1; --ice-blue: #5b8fd6;
+  --solid: var(--text); --on-solid: var(--bg); --round-line: #3d3d3d; --rail: #1b1b1b; --rail-ink: #f2f2f2; --rail-hover: #333; --brand-ink-mark: #fff; --logo-1: #5d5b56; --logo-2: #a5a29a; --logo-3: #f6f1e1; --ice-blue: #5b8fd6;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --bg: #d4d4d4; --bg-2: #d4d4d4; --panel: #f0f0f0; --panel-2: #e4e4e4; --line: #d2d2d2;
     --text: #0a0a0a; --muted: #595959; --faint: #6b6b6b; --good: #1f8a4c; --bad: #cf2f3f; --gold: #9a6f10;
-    --tile: #dedede; --float: #f0f0f0; --round-line: #cfcfcf; --brand: #0a0a0a; --brand-ink: #fff; --rail: #0a0a0a; --logo-filter: none; --brand-ink-mark: #000; --logo-1: #a19e96; --logo-2: #66635d; --logo-3: #0c0c0c;
+    --tile: #dedede; --float: #f0f0f0; --round-line: #cfcfcf; --brand: #0a0a0a; --brand-ink: #fff; --rail: #f0f0f0; --rail-ink: #0a0a0a; --rail-hover: #dedede; --logo-filter: none; --brand-ink-mark: #000; --logo-1: #a19e96; --logo-2: #66635d; --logo-3: #0c0c0c;
     --on-solid: #fff;
   }
 }
 :root[data-theme="light"] {
   --bg: #d4d4d4; --bg-2: #d4d4d4; --panel: #f0f0f0; --panel-2: #e4e4e4; --line: #d2d2d2;
   --text: #0a0a0a; --muted: #595959; --faint: #6b6b6b; --good: #1f8a4c; --bad: #cf2f3f; --gold: #9a6f10;
-  --tile: #dedede; --float: #f0f0f0; --round-line: #cfcfcf; --brand: #0a0a0a; --brand-ink: #fff; --rail: #0a0a0a; --logo-filter: none; --brand-ink-mark: #000; --logo-1: #a19e96; --logo-2: #66635d; --logo-3: #0c0c0c;
+  --tile: #dedede; --float: #f0f0f0; --round-line: #cfcfcf; --brand: #0a0a0a; --brand-ink: #fff; --rail: #f0f0f0; --rail-ink: #0a0a0a; --rail-hover: #dedede; --logo-filter: none; --brand-ink-mark: #000; --logo-1: #a19e96; --logo-2: #66635d; --logo-3: #0c0c0c;
   --on-solid: #fff;
 }
 

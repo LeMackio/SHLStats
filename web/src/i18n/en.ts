@@ -2,6 +2,7 @@
 // around it. The same word with a small or capital first letter only needs one entry. `npm run i18n` lists what is missing.
 
 export const WORDS: Record<string, string> = {
+  'Hetast just nu': 'Hottest right now', 'på 5 matcher': 'in 5 games',
   // The odds over time, what a game means, and shot profiles
   'Oddsen över tid': 'The odds over time', 'Välj lag': 'Pick a team', 'Det här står på spel': 'What’s at stake', 'Matcherna som betyder mest': 'The games that matter most', 'Vid förlust och vid vinst': 'With a loss and with a win',
   Ändring: 'Change', 'Slutspelschansen mot förra matchdagen, i procentenheter': 'The playoff chance against the previous game day, in percentage points',
@@ -37,7 +38,7 @@ export const WORDS: Record<string, string> = {
   Följ: 'Follow', Följer: 'Following',
   // Teams
   'Laget hittades inte.': 'The team wasn’t found.', Översikt: 'Overview', Trupp: 'Roster', Historia: 'History', Placering: 'Place', Arenor: 'Arenas', Poäng: 'Points', Mål: 'Goals', Assist: 'Assists', Skott: 'Shots', Räddningar: 'Saves', Målvakter: 'Goalies', Backar: 'Defenders', Backpar: 'Defence pair', Kedja: 'Line',
-  'Spelade matcher': 'Games played', Spelade: 'Played', Kommande: 'Upcoming', Alla: 'All', 'Alla lag': 'All teams', 'Istid per match': 'Ice time per game', Säsongsstatistik: 'Season stats', 'Lagets spelare': 'Team leaders', 'Visa topp 8': 'Show top 8', 'Slutspel och prognos': 'Playoffs and forecast', Slutspel: 'Playoffs', 'Topp 6': 'Top 6', 'Topp 10': 'Top 10',
+  'Spelade matcher': 'Games played', Spelade: 'Played', Kommande: 'Upcoming', Alla: 'All', 'Alla lag': 'All teams', 'Istid per match': 'Ice time per game', Säsongsstatistik: 'Season stats', 'Lagets spelare': 'Team leaders', 'Visa topp 8': 'Show top 8', 'Visa topp 10': 'Show top 10', 'Slutspel och prognos': 'Playoffs and forecast', Slutspel: 'Playoffs', 'Topp 6': 'Top 6', 'Topp 10': 'Top 10',
   'Kvartsfinal (1–6)': 'Quarter-final (1–6)', 'SHL-kval (13–14)': 'Relegation (13–14)', Kvartsfinal: 'Quarter-final', Åttondelsfinal: 'Play in', Semifinal: 'Semi-final', 'SM-guld': 'Championship', 'SM-finaler': 'Finals', 'SHL-kval': 'Relegation', Guld: 'Title', Guldår: 'Titles', 'Inga än': 'None yet',
   'Trolig slutplacering': 'Likely finish', 'Trolig kvartsfinalmotståndare': 'Likely quarter-final opponent', Prognos: 'Forecast', 'Ingen media ännu': 'No media yet', 'Nyheter och målvideor dyker upp här efter hand.': 'News and goal videos turn up here as they come.', 'Senaste målen': 'Latest goals',
   'Match för match': 'Game by game', 'Poäng per match': 'Points per game', 'Gjorda mål per match': 'Goals for per game', 'Insläppta mål per match': 'Goals against per game', 'Insläppta per match': 'Goals against per game', 'Skott per match': 'Shots per game', 'Skott mot per match': 'Shots against per game', Tekningar: 'Face-offs', 'Tekningar %': 'Face-offs %',
@@ -100,7 +101,7 @@ export const WORDS: Record<string, string> = {
 // Sentences with something in them. {a}, {b} … take any text, which is translated too; {n}, {n2} … only numbers. The first that
 // fits is used, so a longer one goes before a shorter. "goal(s)" gets its s from the number before it.
 export const PATTERNS: Record<string, string> = {
-  '{a}: {b}, ligan {c} ({d} skott)': '{a}: {b}, league {c} ({d} shots)', '{a} i SHL': '{a} in SHL',
+  '{a}: {b}, ligan {c} ({d} skott)': '{a}: {b}, league {c} ({d} shots)', '{a} i SHL': '{a} in SHL', 'sedan {a}': 'since {a}',
   // The game report
   '{a} vann hemma mot {c} med {d} efter {e}.': '{a} beat {c} {d} at home after {e}.', '{a} vann borta mot {c} med {d} efter {e}.': '{a} beat {c} {d} away after {e}.',
   '{a} tog en klar hemmaseger mot {c} och vann med {d}.': '{a} cruised past {c} at home, {d}.', '{a} tog en klar bortaseger mot {c} och vann med {d}.': '{a} cruised past {c} away, {d}.',

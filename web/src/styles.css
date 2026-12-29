@@ -608,7 +608,7 @@ nav.main a .ic { width: 17px; height: 17px; opacity: .85; }
 .skel-card { height: 280px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .board > *, .page-head, main > .panel, .teamgrid, .section-title { animation: none; }
+  .board > *, .page-head, main > .panel, .teamgrid, .section-title, .cols { animation: none; }
   .skel, .skel-line, .s-status.live::before { animation: none; }
   .s-game, .grow, .teamtile { transition: none; }
 }
@@ -1433,7 +1433,7 @@ ol.lb.nologo:not(.noav) .av { width: 36px; height: 36px; }
 
 /* Smoother, faster motion: pages fade in (cheap to draw) instead of sliding, with a short stagger */
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-.board > *, .page-head, main > .panel, .teamgrid, .section-title, .ov-row { animation: fadeIn .22s ease-out both; animation-delay: calc(min(var(--i, 0), 5) * 25ms); }
+.board > *, .page-head, main > .panel, .teamgrid, .section-title, .ov-row, .cols { animation: fadeIn .22s ease-out both; animation-delay: calc(min(var(--i, 0), 5) * 25ms); }
 
 @media (max-width: 700px) {
   /* Blur is expensive while scrolling; only the floating menu keeps its glass look */
@@ -2281,9 +2281,6 @@ a, .vid-dot, .strip-today, .s-date.today b, .s-date.today span, .rm-tag, details
 .tf-sp-bar em { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--text); border-radius: 1px; }
 .tf-sp small { font-size: 12.5px; color: var(--muted); }
 @media (max-width: 700px) {
-  .tf-row { grid-template-columns: 1fr auto; grid-template-areas: "opp res" "date xg"; gap: 6px 10px; }
-  .tf-opp { grid-area: opp; } .tf-res { grid-area: res; } .tf-date { grid-area: date; } .tf-xg { grid-area: xg; min-width: 120px; }
-  .tf-opp small { display: none; }
 }
 
 /* Last blue text: the chosen theme in the theme menu and small tags (PP, BP ...) */

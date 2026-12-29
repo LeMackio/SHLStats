@@ -6,6 +6,7 @@ import { THEMES, useTheme, type ThemeName } from '@/lib/theme'
 import { Search as SearchIcon } from 'lucide-react'
 import searchStyles from './SearchPalette.module.css'
 import { SlideIndicator } from './SlideIndicator'
+import { StripControls } from './Strip'
 import { Logo } from '@/components/site/Logo'
 
 const THEME_ICON: Record<ThemeName, ReactNode> = {
@@ -14,7 +15,8 @@ const THEME_ICON: Record<ThemeName, ReactNode> = {
 }
 const THEME_LABEL: Record<ThemeName, [string, string]> = { dark: ['Mörkt', 'Mörkt tema'], light: ['Ljust', 'Ljust tema'] }
 
-// Computers: the logo, the score strip (children) and the theme in one row; the pages are in the rail. Phones: the logo or
+// Computers: the logo, the score strip's buttons, language and theme in one row, and the score strip (children) under it from
+// one edge of the window to the other, so its games leave at the window's edge; the pages are in the rail. Phones: the logo or
 // the page's name with search.
 export function Header({ path, onSearch, onSettings, children }: {
   path: string
@@ -34,7 +36,7 @@ export function Header({ path, onSearch, onSettings, children }: {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
         <span className="m-title brand-word">{pageName || TITLES[seg] || ''}</span>
-        {children}
+        <StripControls />
         <div className="top-tools">
           <button className="settings-btn" aria-label="Inställningar" onClick={onSettings}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3.2" /><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.54 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03z" /></svg>
@@ -47,6 +49,7 @@ export function Header({ path, onSearch, onSettings, children }: {
           <ThemeMenu />
         </div>
       </div>
+      {children}
     </header>
   )
 }
