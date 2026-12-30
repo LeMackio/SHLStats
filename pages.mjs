@@ -90,7 +90,7 @@ export function writePages() {
     const final = g.state === 'post-game', d = day(g.start);
     dates.add(g.start.slice(0, 10));
     write(`/match/${g.id}`, { title: `${name(g.home)} – ${name(g.away)}${final ? ` ${g.hs}–${g.as}` : ''}`, img: matchPicture(g, final),
-      tabs: ['spelare', 'skott', 'video', 'uppstallning'],
+      tabs: ['spelare', 'skott', 'moten', 'video', 'uppstallning'],
       desc: final ? `${d}${g.arena ? `, ${g.arena}` : ''}. Mål, videor, skott och spelarstatistik.` : `${d} kl. ${g.start.slice(11, 16)}${g.arena ? `, ${g.arena}` : ''}. Odds, form och uppställningar.` });
   }
   for (const d of dates) write(`/matcher/${d}`, { title: `Matcher ${day(d, { day: 'numeric', month: 'long', year: 'numeric' })}`, desc: 'Dagens matcher i SHL med resultat och tider.', list: false });

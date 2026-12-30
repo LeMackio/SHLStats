@@ -176,6 +176,23 @@ const idFor = (name, team, num) => {
 const refFor = (name, team, num) => ({ id: name ? idFor(name, team, num) : null, name, num: num != null && num !== '' ? Number(num) : null });
 
 // ---------- games ----------
+// What the match page's event list needs beyond goals and penalties: every shot with its shooter, goalie changes, timeouts
+// and the shootout, in the live relay's shape (web/src/data/live.ts)
+const otherEvents = (pbp) => pbp.flatMap((e) => {
+  const side = e.eventTeam?.place, player = e.player ? `${e.player.firstName || ''} ${e.player.familyName || ''}`.trim() : undefined;
+  if (!side) return [];
+  const at = { p: periodNo(e.period), t: e.time, side, player, num: Number(e.player?.jerseyToday) || undefined };
+  if (e.type === 'shot') return [{ type: e.goalSection > 0 ? 'shot' : e.goalSection < 0 ? 'block' : 'miss', ...at }];
+  if (e.type === 'goalkeeper') return [{ type: 'gk', in: !!e.isEntering, ...at }];
+  if (e.type === 'timeout') return [{ type: 'timeout', ...at }];
+  if (e.type === 'shootout-penalty-shot') return [{ type: 'so', goal: !!e.isGoal, n: e.shootoutIndex, score: e.shootoutScore ? [e.shootoutScore.homeGoals, e.shootoutScore.awayGoals] : undefined, ...at, p: 5 }];
+  return [];
+}).sort((a, b) => a.p - b.p || (a.n || 0) - (b.n || 0) || String(a.t).localeCompare(String(b.t)));
+// Who was on the ice when a goal was scored: the scoring team's players, then the other team's
+const onIce = (e, teamOf) => {
+  const side = e.eventTeam?.place, ids = (list, s) => (list || []).map((p) => idFor(`${p.firstName} ${p.familyName}`, teamOf[s], p.jerseyToday)).filter(Boolean);
+  return [ids(e.pop, side), ids(e.nep, side === 'home' ? 'away' : 'home')];
+};
 async function fetchGame(g) {
   const [ps, pbp, ts] = await Promise.all([
     get(`/gameday/player-stats/${g.id}`), get(`/gameday/play-by-play/${g.id}`), get(`/gameday/team-stats/${g.id}`),
@@ -208,7 +225,7 @@ async function fetchGame(g) {
         p: periodNo(e.period), t: e.time, team: side, scorer: pRef(e.player, side),
         a1: pRef(e.assists?.first, side), a2: pRef(e.assists?.second, side),
         str: e.goalStatus || 'EQ', en: !!e.isEmptyNetGoal, ps: !!e.isPenaltyShot,
-        score: [e.homeGoals, e.awayGoals], x: e.locationX, y: e.locationY,
+        score: [e.homeGoals, e.awayGoals], x: e.locationX, y: e.locationY, on: onIce(e, teamOf),
       });
     } else if (e.type === 'penalty') {
       pens.push({ p: periodNo(e.period), t: e.time, team: side, player: pRef(e.player, side), desc: e.variant?.description || '', off: e.offence || '' });
@@ -233,11 +250,11 @@ async function fetchGame(g) {
     ot: pbpGoals.some((e) => periodNo(e.period) === 4), so: soShots.length > 0,
   } : null;
   return {
-    v: 2, // cache version: 2 = shots on goal only
+    v: 3, // cache version: 2 = shots on goal only, 3 = also who was on the ice (goals' `on`) and the other events (`ev`)
     id: g.id, start: g.start, home: g.home, away: g.away, hs: g.hs, as: g.as, ot: g.ot, so: g.so, state: g.state, pbpFinal,
     arena: first?.arena || '', att: first?.attendance || null,
     periods, team: { home: stat('home', 0), away: stat('away', 0) },
-    goals: goals.sort(byTime), pens: pens.sort(byTime), shots, box, gk,
+    goals: goals.sort(byTime), pens: pens.sort(byTime), shots, box, gk, ev: otherEvents(list),
   };
 }
 
@@ -254,20 +271,34 @@ const rematch = (d) => {
   for (const x of d.pens || []) fix(x.player, x.team);
 };
 const gameDetails = {};
-const toFetch = [];
+const toFetch = [], toUpgrade = [];
 for (const g of cur.games) {
   const file = `cache/games/${g.id}.json`;
   // A finished game can't end level (overtime and shootouts decide it): the schedule's result is wrong, so fetch again
   const badResult = isFinal(g) && g.hs === g.as;
-  if (isFinal(g) && !badResult && existsSync(file) && readJson(file).v === 2) {
+  if (isFinal(g) && !badResult && existsSync(file) && readJson(file).v >= 2) {
     const d = readJson(file); // older cached games may still say "shootout"
     for (const k of ['goals', 'pens', 'shots']) d[k] = d[k].map((x) => ({ ...x, p: periodNo(x.p) })).sort((a, b) => a.p - b.p || String(a.t).localeCompare(String(b.t)));
     rematch(d);
     gameDetails[g.id] = d;
+    if (d.v < 3) toUpgrade.push(g);
   }
   else if (g.state !== 'pre-game') toFetch.push(g); // finished but not cached yet, or live
 }
 let gameFails = 0;
+// Games cached before version 3 only need the play-by-play again
+await inBatches(toUpgrade, 6, async (g) => {
+  try {
+    const pbp = await get(`/gameday/play-by-play/${g.id}`), d = gameDetails[g.id], teamOf = { home: g.home, away: g.away };
+    if (!Array.isArray(pbp) || !pbp.length) return;
+    for (const e of pbp) {
+      const goal = e.type === 'goal' && d.goals.find((x) => x.score[0] === e.homeGoals && x.score[1] === e.awayGoals);
+      if (goal) goal.on = onIce(e, teamOf);
+    }
+    d.ev = otherEvents(pbp); d.v = 3;
+    writeJson(`cache/games/${g.id}.json`, d);
+  } catch (e) { console.warn('game upgrade failed', g.id, e.message); }
+});
 await inBatches(toFetch, 3, async (g) => {
   try {
     const d = await fetchGame(g);
@@ -866,7 +897,47 @@ for (const code of codes) {
     vs: Object.entries(vs).filter(([o]) => !same(o, code)).map(([o, v]) => [o, ...v]).sort((a, b) => b[1] - a[1]), // [opp, gp, w, l, gf, ga]
   };
 }
-writeJson('site/data/teams.json', { logs: teamLogs, news: teamNews, history: clubHistory, names: histNames, poRounds: PO_ROUND });
+// ---------- forward lines and defence pairs ----------
+// Per team: the trios and pairs listed as one line in at least two games: [ids, names, games as a line, goals for, goals against].
+// The goals are those at even strength, with a goalie in net, when all of them were on the ice.
+const lines = {};
+for (const code of codes) {
+  const found = { F: new Map(), D: new Map() }, goals = [];
+  for (const d of detailsByDate) {
+    const side = d.home === code ? 'home' : d.away === code ? 'away' : null;
+    if (!side) continue;
+    const by = {};
+    for (const r of d.box[side] || []) if (r.line && r.id) (by[(['LD', 'RD', 'D'].includes(r.pos) ? 'D' : 'F') + r.line] ??= []).push(r);
+    for (const [k, list] of Object.entries(by)) {
+      if (list.length !== (k[0] === 'D' ? 2 : 3)) continue;
+      const place = { LW: 0, LD: 0, CE: 1, C: 1, RW: 2, RD: 2 };
+      const key = list.map((r) => r.id).sort().join(' '), e = found[k[0]].get(key) || { gp: 0 };
+      e.gp++; e.list = [...list].sort((a, b) => (place[a.pos] ?? 1) - (place[b.pos] ?? 1)); // as they lined up the last time
+      found[k[0]].set(key, e);
+    }
+    for (const x of d.goals) if (x.on && x.p < 5 && !x.en && !x.ps && x.str === 'EQ') goals.push(x.team === side ? [1, new Set(x.on[0])] : [0, new Set(x.on[1])]);
+  }
+  const rows = (m, n) => [...m.values()].filter((e) => e.gp > 1).map((e) => {
+    const on = goals.filter(([, ids]) => e.list.every((r) => ids.has(r.id)));
+    return [e.list.map((r) => r.id), e.list.map((r) => r.name), e.gp, on.filter((x) => x[0]).length, on.filter((x) => !x[0]).length];
+  }).sort((a, b) => b[2] - a[2] || (b[3] - b[4]) - (a[3] - a[4])).slice(0, n);
+  lines[code] = { F: rows(found.F, 10), D: rows(found.D, 8) };
+}
+
+// ---------- every meeting between two of today's teams since 1975/76 (regular season) ----------
+// h2h/<A>-<B>.json with the codes in alphabetical order, newest first:
+// [season, date, 1 when A played at home, A's goals, B's goals, 0 regulation / 1 overtime or shootout, game id (this season)]
+mkdirSync('site/data/h2h', { recursive: true });
+const meetings = {};
+for (const s of HIST_SEASONS) for (const g of s.games.filter(isFinal)) {
+  const h = codes.find((c) => same(c, g.home)), a = codes.find((c) => same(c, g.away));
+  if (!h || !a || h === a || g.hs === g.as && s === cur) continue;
+  const first = h < a;
+  (meetings[first ? `${h}-${a}` : `${a}-${h}`] ??= []).push([s.label, g.start.slice(0, 10), first ? 1 : 0, first ? g.hs : g.as, first ? g.as : g.hs, g.ot || g.so ? 1 : 0, ...(s === cur ? [g.id] : [])]);
+}
+for (const [pair, list] of Object.entries(meetings)) writeJson(`site/data/h2h/${pair}.json`, list.sort((a, b) => b[1].localeCompare(a[1])));
+
+writeJson('site/data/teams.json', { lines, logs: teamLogs, news: teamNews, history: clubHistory, names: histNames, poRounds: PO_ROUND });
 // Media page (phones): goal videos from the last two weeks with their xG, and every highlights package this season
 const mediaCut = Date.now() - 14 * 864e5;
 writeJson('site/data/media.json', {
@@ -878,7 +949,7 @@ for (const d of Object.values(gameDetails)) {
   writeJson(`site/data/games/${d.id}.json`, {
     ...d,
     xg: X ? X.map((x, i) => (i < 2 ? r3(x) : x)) : null,
-    goals: d.goals.map((x) => ({ ...x, clip: slimClip(clipOf(d, x)) || undefined })),
+    goals: d.goals.map(({ on, ...x }) => ({ ...x, clip: slimClip(clipOf(d, x)) || undefined })),
     hl: slimClip(v?.hl) || null,
   });
 }
@@ -897,5 +968,6 @@ console.log([
   `xG weights: ${xgModel.coef.map((c) => `${c.name} ${c.weight}`).join(', ')}`,
   `Edge (${cur.label}): ${Object.keys(eSk).length} skaters, ${Object.keys(eGk).length} goalies, ${eShots.length} shots; unmatched shooters ${eShots.filter((s) => s[0] < 0).length}, unmatched goalies ${eShots.filter((s) => s[1] < 0 && !s[7]).length}`,
   `Team news: ${Object.entries(teamNews).map(([c, n]) => `${c} ${n.length}`).join(', ')} (${clubFails} club sites failed)`,
+  `Meetings: ${Object.values(meetings).reduce((n, m) => n + m.length, 0)} between ${Object.keys(meetings).length} pairs; games upgraded ${toUpgrade.length}`,
   `Unmatched game players:${Object.values(gameDetails).flatMap((d) => [...d.box.home, ...d.box.away]).filter((r) => !r.id).length}`,
 ].join('\n'));

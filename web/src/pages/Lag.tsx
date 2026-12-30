@@ -3,6 +3,7 @@ import { OddsHistory } from '@/components/charts/OddsHistory'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { GameRow } from '@/components/site/Games'
+import { TeamLines } from '@/components/site/TeamLines'
 import { Board, Col, Cols, RouteTabs, Seg, type TabDef } from '@/components/site/Layout'
 import { Hottest } from '@/components/site/Leaders'
 import { Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
@@ -18,7 +19,7 @@ import { usePageTitle } from '@/lib/pageTitle'
 import { teamAccent, teamHue, vivid } from '@/lib/teams'
 import { useTheme } from '@/lib/theme'
 import { useNarrow } from '@/lib/useNarrow'
-import { isFinal, type ClubHistory, type Game, type GoalClip, type Skater, type TeamNews, type TeamsData } from '@/lib/types'
+import { isFinal, type TeamLine, type ClubHistory, type Game, type GoalClip, type Skater, type TeamNews, type TeamsData } from '@/lib/types'
 import { NotFound } from './NotFound'
 import hist from './LagHistory.module.css'
 import season from './LagSeason.module.css'
@@ -70,7 +71,7 @@ export function LagPage({ code, tab: want }: { code: string; tab: string }) {
           ...(arenas.length ? [[arenas.length > 1 ? 'Arenor' : 'Arena', arenas.join(', ')] as [string, string]] : []),
         ]}
         tabs={<RouteTabs base={`/lag/${code}`} tabs={tabs} active={tab} />} />
-      {tab === 'trupp' ? <Roster code={code} />
+      {tab === 'trupp' ? <Roster code={code} lines={td.lines?.[code]} />
         : tab === 'schema' ? <Schedule teamGames={teamGames} />
         : tab === 'historik' ? <History H={td.history?.[code]} names={td.names || {}} />
         : tab === 'media' ? <Media code={code} news={td.news[code] || []} />
@@ -341,7 +342,7 @@ function SeasonStats({ code }: { code: string }) {
   )
 }
 
-function Roster({ code }: { code: string }) {
+function Roster({ code, lines }: { code: string; lines?: { F: TeamLine[]; D: TeamLine[] } }) {
   const { core, cur } = useData()
   const roster = core.rosters[code] || []
   if (!roster.length) return <Panel title="Trupp"><Empty>Truppen kunde inte hämtas.</Empty></Panel>
@@ -375,10 +376,11 @@ function Roster({ code }: { code: string }) {
     )
   }
   return (
-    <Board>
-      <Panel title="Projicerad uppställning" className="wide"><LineupGrid L={core.lineups[code]} code={code} absent /></Panel>
-      {group('F', 'Forwards')}{group('D', 'Backar')}{group('GK', 'Målvakter')}
-    </Board>
+    <>
+    <Panel title="Projicerad uppställning"><LineupGrid L={core.lineups[code]} code={code} absent /></Panel>
+    {lines && (lines.F.length > 0 || lines.D.length > 0) && <Cols w="minmax(0, 1fr) minmax(0, 1fr)"><Col><TeamLines title="Kedjor" rows={lines.F} team={code} n={6} /></Col><Col><TeamLines title="Backpar" rows={lines.D} team={code} n={6} /></Col></Cols>}
+    <Cols><Col>{group('F', 'Forwards')}</Col><Col>{group('D', 'Backar')}{group('GK', 'Målvakter')}</Col></Cols>
+    </>
   )
 }
 

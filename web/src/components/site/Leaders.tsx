@@ -78,14 +78,14 @@ export function Hottest({ team, title, small }: { team?: string; title: string; 
   return p ? <PlayerFeature title={title} p={p} value={`${form[p.id][0]}+${form[p.id][1]}`} label="på 5 matcher" small={small} /> : null
 }
 
-// A player on a card in the club's colour: the name, one big number, and the photo standing on a darker band with the season's
-// other numbers (or on the card's edge), over the club's crest, which draws itself like in a page header. With a title it is a
+// A player on a card in the club's colour: the name and one big number, and beside them the photo in a darker panel that it fills
+// (Portrait cuts it to fit), over the club's crest, which draws itself like in a page header. The text is sized by its longest word. With a title it is a
 // card of its own on the page; small is a lower one, with the number beside the name.
 export function PlayerFeature({ p, value, label, facts, title, seen = true, small = false, children }: { small?: boolean; p: LeaderRow; value: string; label: string; children?: ReactNode; facts?: [string, string | number][]; title?: string; seen?: boolean }) {
   const { teams } = useData()
   const [first, ...rest] = p.name.split(' ')
   return (
-    <section className={`${styles.feat} ${title ? `panel ${styles.own} ${small ? styles.small : ''}` : ''}`} style={{ '--tc': vivid(teamHue(p.team)) } as CSSProperties}>
+    <section className={`${styles.feat} ${title ? `panel ${styles.own} ${small ? styles.small : ''}` : ''}`} style={{ '--tc': vivid(teamHue(p.team)), '--word': Math.max(6, ...rest.flatMap((x) => x.split('-')).map((x) => x.length)), '--digits': Math.max(2, value.length) } as CSSProperties}>
       <div className={styles.main}>
         {seen && <OutlineLogo key={p.team} code={p.team} fallback={teams[p.team]?.logo} always />}
         {title && <h2>{title}</h2>}

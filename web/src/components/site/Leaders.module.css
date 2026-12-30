@@ -1,23 +1,33 @@
 /* A top list: the chosen player as a tall card in the club's colour, the ten of them in one column beside it */
 .wrap { display: grid; height: 100%; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 12px; }
 .feat { --club: color-mix(in oklab, var(--tc) 84%, #000); display: flex; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; border-radius: 16px; background: var(--club); color: #fff; container-type: inline-size; }
-.main { position: relative; z-index: 0; display: flex; min-height: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: 9px; padding: 20px 20px 0; overflow: hidden; }
-.feat :global(.ref-mark-svg), .feat :global(.ref-mark) { top: 56%; left: 62%; height: 96%; opacity: .26; }
+/* The text to the left (--text wide), the photo's panel to the right */
+.feat { --photo: 46cqi; --side: 18px; --text: calc(100cqi - var(--photo) - var(--side) * 2); }
+.main { position: relative; z-index: 0; display: flex; min-height: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: 9px; padding: 20px calc(var(--photo) + var(--side)) 18px var(--side); overflow: hidden; }
+.feat :global(.ref-mark-svg), .feat :global(.ref-mark) { top: 50%; left: 50%; height: 104%; opacity: .26; }
 .main h2 { margin: 0 0 auto; font: 600 18px/1.2 var(--display); letter-spacing: -.02em; }
-.name { color: #fff; font: 700 clamp(24px, 10.5cqi, 40px)/1 var(--display); letter-spacing: -.04em; text-decoration: none !important; text-wrap: balance; }
-.name span { display: block; margin-bottom: 3px; color: rgba(255, 255, 255, .8); font-size: .56em; font-weight: 500; letter-spacing: -.02em; }
-.meta { display: flex; align-items: center; gap: 7px; color: rgba(255, 255, 255, .82); font-size: 13.5px; }
+.name { max-width: 100%; color: #fff; font: 700 clamp(17px, calc(var(--text) / var(--word) / .56), 38px)/1 var(--display); letter-spacing: -.04em; text-decoration: none !important; }
+.name span { display: block; margin-bottom: 4px; color: rgba(255, 255, 255, .8); font-size: max(.58em, 14px); font-weight: 500; letter-spacing: -.02em; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: rgba(255, 255, 255, .82); font-size: 13.5px; }
 .meta :global(.tb) { width: 20px; height: 20px; }
-.big { display: grid; gap: 7px; margin-top: 10px; }
-.big b { font: 600 clamp(52px, 23cqi, 92px)/.8 var(--display); letter-spacing: -.06em; white-space: nowrap; }
-.big small { color: rgba(255, 255, 255, .82); font-size: 13.5px; }
-/* The photo stands on the band (or the card's edge) and is cut off by it, never floating */
-.photo { position: absolute; z-index: -1; right: 0; bottom: 0; width: 94%; height: 60%; }
+.big { display: grid; gap: 8px; margin-top: auto; }
+.big b { font: 600 clamp(38px, calc(var(--text) / var(--digits) / .58), 96px)/.8 var(--display); letter-spacing: -.06em; white-space: nowrap; }
+.big small { order: -1; color: rgba(255, 255, 255, .82); font-size: 13.5px; }
+.photo { position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: var(--photo); overflow: hidden; background: rgba(0, 0, 0, .26); }
 .photo > :global(.portrait) { position: absolute; inset: 0; width: auto; height: auto; aspect-ratio: auto; border-radius: 0; background: none; box-shadow: none; animation: step .32s var(--ease-standard); }
-.photo :global(.portrait) img { left: auto; right: 0; bottom: 0; width: auto; height: 100%; max-width: none; translate: 0; filter: none; object-fit: contain; object-position: right bottom; -webkit-mask-image: none; mask-image: none; }
-.photo :global(.portrait .ini) { inset: auto 24px 18px auto; color: rgba(255, 255, 255, .35); font-size: 72px; }
+.photo :global(.portrait) img { inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; translate: 0; filter: none; -webkit-mask-image: none; mask-image: none; }
+.photo :global(.portrait .ini) { inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, .35); font-size: calc(var(--photo) * .36); }
+/* The initials stand in for a missing photo only */
+.photo :global(.portrait) img:global(.in) + :global(.ini) { display: none; }
+/* Tall (beside a top list): the name over the whole card, and the panel in the photo's own shape in the corner under it */
+@media (min-width: 701px) {
+  .feat:not(.own) { --photo: 58cqi; --text: calc(100cqi - var(--side) * 2); }
+  .feat:not(.own) .main { padding-right: var(--side); }
+  .feat:not(.own) .photo { top: auto; aspect-ratio: 1 / 1.2; border-radius: 18px 0 0; }
+  .feat:not(.own) .big b { font-size: clamp(34px, calc((100cqi - var(--photo) - var(--side) - 8px) / var(--digits) / .56), 88px); }
+}
 @keyframes step { from { opacity: 0; transform: translateX(14px); } }
-.facts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 13px 20px 15px; background: color-mix(in oklab, var(--tc) 62%, #000); }
+.facts { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 13px 18px 15px; background: color-mix(in oklab, var(--tc) 62%, #000); }
 .facts div { display: grid; gap: 5px; }
 .facts dt { color: rgba(255, 255, 255, .74); font-size: 12.5px; }
 .facts dd { margin: 0; font: 600 20px/1 var(--display); letter-spacing: -.03em; }
@@ -38,32 +48,25 @@
 .list > :global(.sl-pill) { z-index: 0; border-radius: 12px; background: var(--solid); box-shadow: none; }
 @media (hover: hover) and (pointer: fine) { .list li:not(.on):hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); } }
 
-/* Phones: the card lies down, with the photo on the right, over the list */
+/* Phones: the card lies down over the list */
 @media (max-width: 700px) {
   .wrap { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .feat:not(.own) .main { min-height: 232px; }
-  .feat:not(.own) .name { max-width: 58%; font-size: 27px; }
-  .feat:not(.own) .big { margin: auto 0 18px; }
-  .feat:not(.own) .big b { font-size: 60px; }
-  .photo { width: 62%; height: 90%; }
+  .feat:not(.own) .main { min-height: 206px; }
 }
-/* A card of its own (Hem): low and wide, so the photo has the right half and the number the bottom */
-.own { border-radius: var(--soft-radius); }
-.own .main { min-height: 280px; padding: 22px 20px 20px; }
-.own .name { font-size: clamp(25px, 7.4cqi, 36px); }
-.own .big { display: flex; align-items: flex-end; gap: 9px; }
-.own .big b { font-size: clamp(46px, 14cqi, 66px); }
-.own .photo { width: 60%; height: 84%; }
-.own :global(.ref-mark-svg) { height: 120%; left: 74%; }
+/* A card of its own (Hem, the three stars) */
+.own { --photo: min(46cqi, 250px); --side: 20px; border-radius: var(--soft-radius); }
+.own .main { min-height: 280px; }
+.own:not(.small) .photo { top: auto; height: 100%; max-height: calc(var(--photo) * 1.35); } /* a stretched card must not stretch the photo */
+.own .big { margin-top: 10px; }
+.own .big b { font-size: clamp(38px, calc(var(--text) / var(--digits) / .58), 72px); }
 /* Low (two of them side by side above other cards): the number stands beside the name */
-.small .main { display: grid; min-height: 164px; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; gap: 0 28px; padding: 18px 20px; }
+.small { --photo: 150px; }
+.small .main { display: grid; min-height: 164px; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; gap: 0 26px; }
 .small .main h2 { grid-column: 1 / -1; }
-.small .name { grid-row: 2; align-self: end; font-size: clamp(22px, 5cqi, 30px); }
+.small .name { grid-row: 2; align-self: end; font-size: clamp(17px, calc(var(--text) * .58 / var(--word) / .56), 28px); }
 .small .meta { grid-row: 3; margin-top: 8px; }
-.small .big { display: grid; grid-row: 2 / 4; grid-column: 2; align-self: end; gap: 10px; margin: 0; }
-.small .big small { order: -1; }
-.small .big b { font-size: clamp(38px, 8.4cqi, 54px); }
-.small .photo { width: 40%; height: 92%; }
-.small :global(.ref-mark-svg) { height: 170%; }
-@container (max-width: 500px) { .own:not(.small) .big { display: grid; } .own .big small { order: -1; } .small .main { gap: 0 16px; } .small .photo { width: 36%; } }
+.small .big { grid-row: 2 / 4; grid-column: 2; align-self: end; margin: 0; }
+.small .big b { font-size: clamp(34px, 8.4cqi, 54px); }
+@container (max-width: 500px) { .small .main { gap: 0 16px; } }
+@container (max-width: 420px) { .small .photo { width: 126px; } .small .main { padding-right: 140px; } }
 @media (prefers-reduced-motion: reduce) { .photo > :global(.portrait) { animation: none; } }

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { FeedCard, keyOf } from '@/components/match/Feed'
-import { Cmp, CmpRow, GoalieRows, GoalList, MatchEvents, MatchGoalies, MatchPlayers, MatchVideo, Periods, Report, Rink, Stars, TeamCompare } from '@/components/match/MatchParts'
+import { Cmp, CmpRow, GoalieRows, GoalList, MatchGoalies, MatchPlayers, MatchVideo, Periods, Report, Rink, Stars, TeamCompare } from '@/components/match/MatchParts'
 import { Board, Col, Cols, RouteTabs, type TabDef } from '@/components/site/Layout'
-import { locale } from '@/i18n'
+import { locale, pick } from '@/i18n'
+import { MatchEvents } from '@/components/match/Events'
+import { Meetings } from '@/components/match/Meetings'
 import { Momentum, WinChart } from '@/components/match/LiveCharts'
 import { Form } from '@/components/site/Form'
 import { Hottest } from '@/components/site/Leaders'
-import { Empty, PageState, Panel, Skeleton } from '@/components/site/Panel'
+import { PageState, Panel, Skeleton } from '@/components/site/Panel'
 import { ClipCard, LineupGrid, OutlineLogo } from '@/components/site/Pieces'
 import { RollNumber } from '@/components/site/RollNumber'
 import { Stakes } from '@/components/match/Stakes'
@@ -105,9 +107,9 @@ function Match({ g, want }: { g: Game; want: string }) {
   const base = `/match/${g.id}`
   // Played and live games: phones show the line-ups at the bottom of Spelarstatistik; video is always last
   const tabs: TabDef[] = done || live
-    ? [{ key: '', label: 'Översikt' }, { key: 'spelare', label: 'Spelarstatistik' }, { key: 'skott', label: 'Händelser' },
+    ? [{ key: '', label: 'Översikt' }, { key: 'spelare', label: 'Spelarstatistik' }, { key: 'skott', label: 'Händelser' }, { key: 'moten', label: pick('Möten', 'Head to head'), icon: 'swap' },
       { key: 'video', label: 'Video', count: d ? d.goals.filter((x) => x.clip).length + (d.hl ? 1 : 0) || '' : '' }]
-    : [{ key: '', label: 'Preview' }, { key: 'uppstallning', label: 'Uppställningar' }]
+    : [{ key: '', label: 'Preview' }, { key: 'uppstallning', label: 'Uppställningar' }, { key: 'moten', label: pick('Möten', 'Head to head'), icon: 'swap' }]
   const tab = tabs.some((t) => t.key === want) ? want : ''
   // A coming game shows its day and time in the header already, so the line below only has the arena
   const meta = [done || live ? `${fmtDay(g.start)} ${dateParts(g.start).y}, ${fmtTime(g.start)}` : '', d?.arena || g.arena, d?.att ? `Publik ${d.att.toLocaleString(locale())}` : ''].filter(Boolean) as string[]
@@ -122,7 +124,8 @@ function Match({ g, want }: { g: Game; want: string }) {
   )
 
   let body: ReactNode
-  if (done || live) {
+  if (tab === 'moten') body = <Meetings home={g.home} away={g.away} />
+  else if (done || live) {
     if (!d) body = <PageState icon="later" title="Ingen matchdata ännu" description="Detaljerad matchdata hämtas vid nästa uppdatering." />
     else body = tab === 'video' ? <MatchVideo d={d} /> : tab === 'spelare' ? <MatchPlayers d={d} official={official} /> : tab === 'skott' ? <MatchEvents d={d} /> : <Summary d={d} done={done} />
   } else body = tab === 'uppstallning' ? <LineupTab g={g} official={official} /> : <Preview g={g} />
@@ -178,7 +181,7 @@ function Summary({ d, done }: { d: GameDetails; done: boolean }) {
         <Col>{done && <Report d={d} />}{stats}</Col>
         <Col>{win}{hl}{live && goalies}{done && <Stars d={d} />}</Col>
       </Cols>
-      {(flow || map) && <Cols w={flow && map ? 'minmax(0, 2fr) minmax(0, 1fr)' : undefined}>{flow && <Col>{flow}</Col>}{map && <Col>{map}{live || low ? null : few ? periods : goalies}</Col>}</Cols>}
+      {(flow || map) && <Cols>{flow && <Col>{flow}</Col>}{map && <Col>{map}</Col>}{live || low ? null : <Col>{few ? periods : goalies}</Col>}</Cols>}
     </>
   )
 }
@@ -273,43 +276,30 @@ function Preview({ g }: { g: Game }) {
   )
 }
 
-// Head to head this season and in earlier seasons: the wins and goals beside the latest meetings
+// Head to head: the latest meetings. The Möten tab has them all.
 function H2H({ g }: { g: Game }) {
   const { core, games, cur } = useData()
-  const [all, setAll] = useState(false) // the 5 latest meetings, the rest behind a button
   const both = (a: string, b: string) => [a, b].includes(g.home) && [a, b].includes(g.away)
   const meet = [
     ...games.filter((x) => isFinal(x) && both(x.home, x.away)).map((x) => ({ s: cur, d: x.start.slice(0, 10), home: x.home, away: x.away, hs: x.hs!, as: x.as!, ex: x.ot || x.so, id: x.id as string | undefined })),
     ...core.pastGames.filter((x) => both(x[2], x[3])).map((x) => ({ s: x[0], d: x[1], home: x[2], away: x[3], hs: x[4], as: x[5], ex: !!x[6], id: undefined })),
   ].sort((x, y) => y.d.localeCompare(x.d))
-  if (!meet.length) return <Panel title="Inbördes möten"><Empty>Lagen har inte mötts i SHL de senaste säsongerna.</Empty></Panel>
-  const winsOf = (c: string) => meet.filter((m) => (m.home === c ? m.hs > m.as : m.as > m.hs)).length
-  const goalsOf = (c: string) => sum(meet.map((m) => m.home === c ? m.hs : m.as))
+  if (!meet.length) return null
   return (
-    <Panel title="Inbördes möten">
-      <div className="h2h">
-        <div className="tiles">
-          <div className="tile"><span className="k">{g.home} vinster</span><span className="v">{winsOf(g.home)}</span><span className="s">{goalsOf(g.home)} gjorda mål</span></div>
-          <div className="tile"><span className="k">{g.away} vinster</span><span className="v">{winsOf(g.away)}</span><span className="s">{goalsOf(g.away)} gjorda mål</span></div>
-          <div className="tile"><span className="k">Möten</span><span className="v">{meet.length}</span><span className="s">sedan {meet[meet.length - 1].s}</span></div>
-        </div>
-        <div>
-        <div className="tscroll">
-          <table className="t codes">
-            <thead><tr><th className="l ph-x">Säsong</th><th className="l">Datum</th><th className="l">Hemma</th><th>Resultat</th><th className="l">Borta</th></tr></thead>
-            <tbody>
-              {(all ? meet : meet.slice(0, 5)).map((m, i) => (
-                <tr key={i}>
-                  <td className="l ph-x">{m.s}</td><td className="l">{fmtDate(m.d)}</td><td className="l"><TeamLink code={m.home} name /></td>
-                  <td className="hl">{m.id ? <a href={`/match/${m.id}`}>{m.hs}–{m.as}</a> : `${m.hs}–${m.as}`}{m.ex && <> <span className="faint">ÖT</span></>}</td>
-                  <td className="l"><TeamLink code={m.away} name /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {meet.length > 5 && <button className="more" onClick={() => setAll(!all)} aria-expanded={all}>{all ? 'Visa färre' : `Visa alla ${meet.length} möten`}</button>}
-        </div>
+    <Panel title="Senaste mötena" more={{ href: `/match/${g.id}/moten`, label: 'Alla möten' }}>
+      <div className="tscroll">
+        <table className="t codes">
+          <thead><tr><th className="l ph-x">Säsong</th><th className="l">Datum</th><th className="l">Hemma</th><th>Resultat</th><th className="l">Borta</th></tr></thead>
+          <tbody>
+            {meet.slice(0, 5).map((m, i) => (
+              <tr key={i}>
+                <td className="l ph-x">{m.s}</td><td className="l">{fmtDate(m.d)}</td><td className="l"><TeamLink code={m.home} name /></td>
+                <td className="hl">{m.id ? <a href={`/match/${m.id}`}>{m.hs}–{m.as}</a> : `${m.hs}–${m.as}`}{m.ex && <> <span className="faint">ÖT</span></>}</td>
+                <td className="l"><TeamLink code={m.away} name /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </Panel>
   )

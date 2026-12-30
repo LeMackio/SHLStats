@@ -16,6 +16,7 @@ import { safeEmbed } from '@/lib/game'
 import { go } from '@/lib/router'
 import { teamHue, vivid } from '@/lib/teams'
 import type { MediaData } from '@/lib/types'
+import { useNarrow } from '@/lib/useNarrow'
 import styles from './Media.module.css'
 
 // Media: a stage with one goal or goalie at a time and the shot drawn beside it, then highlights packages, then a search
@@ -66,7 +67,7 @@ function Media({ M, E, want }: { M: MediaData; E: Edge; want: string }) {
       <Stage key={`${range}|${list}`} videos={shown} list={list} setList={setList} />
       {hls.length > 0 && (
         <Panel title="Matchsammandrag">
-          <div className="clips row">{hls.map((h) => <ClipCard key={h.gid} c={h} title={`${h.home} ${h.hs}–${h.as} ${h.away}`} sub={fmtDay(h.date)} />)}</div>
+          <div className={styles.shorts}>{hls.map((h) => <ClipCard key={h.gid} c={h} title={`${h.home} ${h.hs}–${h.as} ${h.away}`} sub={fmtDay(h.date)} />)}</div>
         </Panel>
       )}
       <Find goals={goals} M={M} />
@@ -77,12 +78,12 @@ function Media({ M, E, want }: { M: MediaData; E: Edge; want: string }) {
 function Stage({ videos, list, setList }: { videos: Video[]; list: List; setList: (l: List) => void }) {
   const [i, setI] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const strip = useRef<HTMLOListElement>(null)
+  const strip = useRef<HTMLOListElement>(null), narrow = useNarrow()
   const v = videos[i]
   const pick = (k: number) => {
     const next = (k + videos.length) % videos.length, row = strip.current, li = row?.children[next] as HTMLElement | undefined
     setI(next); setPlaying(false)
-    if (row && li) row.scrollTo({ left: li.offsetLeft - row.offsetLeft - (row.clientWidth - li.offsetWidth) / 2, behavior: 'smooth' })
+    if (row && li) row.scrollTo({ left: li.offsetLeft - (row.clientWidth - li.offsetWidth) / 2, top: li.offsetTop - (row.clientHeight - li.offsetHeight) / 2, behavior: 'smooth' })
   }
   const src = v && safeEmbed(v.embed)
   return (
@@ -90,7 +91,7 @@ function Stage({ videos, list, setList }: { videos: Video[]; list: List; setList
       <div className={styles.bar}>
         <Seg id="media-list" fill label="Lista" value={list} onChange={setList} options={[['best', 'Bäst'], ['dream', 'Drömmål'], ['long', 'Distans'], ['nights', 'Målvakter']]} />
       </div>
-      {!v ? <Empty>Inga målvideor här ännu. De brukar komma någon timme efter slutsignalen.</Empty> : <>
+      {!v ? <Empty>Inga målvideor här ännu. De brukar komma någon timme efter slutsignalen.</Empty> : <div className={styles.deck} style={{ '--n': videos.length } as CSSProperties}>
         <section className={styles.stage} style={{ '--tc': vivid(teamHue(v.team)) } as CSSProperties} aria-label={v.name}>
           <div className={styles.screen}>
             {playing && src
@@ -105,7 +106,7 @@ function Stage({ videos, list, setList }: { videos: Video[]; list: List; setList
               {v.pid ? <a href={`/spelare/${encodeURIComponent(v.pid)}`}>{v.name}</a> : <b>{v.name}</b>}
               <a className={styles.meta} href={`/match/${v.gid}`}><TeamBadge code={v.team} />{versus(v)}<span>{fmtDay(v.date)}</span></a>
             </div>
-            <div className={styles.ice}><Ice key={v.id} v={v} /></div>
+            {!narrow && <div className={styles.ice}><Ice key={v.id} v={v} /></div>}
             <div className={styles.nums}>
               {(v.kind === 'goal'
                 ? [[chance(v.shot.xg), 'Chans'], [`${dec(metres(v.shot), 1)} m`, 'Avstånd'], v.score ? [`${v.score[0]}–${v.score[1]}`, v.gwg ? 'Avgörande' : ['Ställning', 'Powerplay', 'Boxplay'][v.shot.str]] : [['5–5', 'PP', 'BP'][v.shot.str], 'Spelläge']]
@@ -115,15 +116,15 @@ function Stage({ videos, list, setList }: { videos: Video[]; list: List; setList
             <div className={styles.steps}><b className="num">{i + 1} / {videos.length}</b><span><RoundButton icon="left" label="Föregående" onClick={() => pick(i - 1)} /><RoundButton icon="right" label="Nästa" onClick={() => pick(i + 1)} /></span></div>
           </div>
         </section>
-        <ol className={styles.strip} ref={strip}>
+        <div className={styles.side}><ol className={styles.strip} ref={strip}>
           {videos.map((x, k) => (
             <li key={x.id}><button className={styles.thumb} aria-pressed={k === i} onClick={() => pick(k)}>
-              {x.thumb && <img src={x.thumb} alt="" loading="lazy" />}<b>{x.name}</b>
+              {x.thumb && <img src={x.thumb} alt="" loading="lazy" />}<b>{x.name}</b><TeamBadge code={x.team} />
               <small>{x.kind === 'night' ? `${x.saves} räddningar` : list === 'long' ? `${dec(metres(x.shot), 1)} m` : `${chance(x.shot.xg)} chans`}</small>
             </button></li>
           ))}
-        </ol>
-      </>}
+        </ol></div>
+      </div>}
     </>
   )
 }
@@ -157,7 +158,6 @@ function Ice({ v }: { v: Video }) {
 }
 
 type What = 'all' | 'pp' | 'sh' | 'en' | 'dream' | 'gwg' | 'hl'
-const STEP = 12
 // Search: every goal of the season and every highlights package, by player, goalie or team. Only a first page shows.
 function Find({ goals, M }: { goals: GoalVideo[]; M: MediaData }) {
   const { codes, tName } = useData()
@@ -165,6 +165,7 @@ function Find({ goals, M }: { goals: GoalVideo[]; M: MediaData }) {
   const [team, setTeam] = useState('ALL')
   const [what, setWhat] = useState<What>('all')
   const [sort, setSort] = useState<'new' | 'hard' | 'long'>('new')
+  const STEP = useNarrow() ? 6 : 18
   const [n, setN] = useState(STEP)
   const words = normName(q).split(/\s+/).filter(Boolean)
   const hit = (...text: string[]) => { const all = normName(text.join(' ')); return words.every((w) => all.includes(w)) }

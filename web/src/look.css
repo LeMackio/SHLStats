@@ -213,6 +213,11 @@ ol.rstars li, .rstars li:first-child { grid-template-columns: auto minmax(0, 1fr
 @media (min-width: 701px) and (max-width: 999px) { .cols[style*="--w"] { grid-auto-flow: row; } }
 @media (max-width: 700px) { .cols { grid-auto-flow: row; } }
 
+/* Dense tables: one line per row */
+table.t.tight :is(th, td) { height: 34px; padding: 3px 6px; font-size: 14px; }
+table.t.tight th { font-size: 13px; }
+table.t.tight :is(th, td):first-child { padding-left: 0; }
+
 /* ---------- Matcher on computers: the calendar stays beside the list ---------- */
 .with-side { display: grid; grid-template-columns: 340px minmax(0, 1fr); align-items: start; gap: 18px; }
 .side-card { position: sticky; top: 18px; }

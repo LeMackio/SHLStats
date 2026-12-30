@@ -187,8 +187,10 @@ export interface TeamsData {
   news: Record<string, TeamNews[]>
   history?: Record<string, ClubHistory>
   names?: Record<string, string> // every club in the loaded seasons (upper-case code → name), for opponents no longer in SHL
+  lines?: Record<string, { F: TeamLine[]; D: TeamLine[] }> // the forward lines and defence pairs used most
   poRounds?: string[] // playoff result names by rounds from the final: Guld, Final, Semifinal …
 }
+export type TeamLine = [string[], string[], number, number, number] // ids, names, games as a line, goals for and against with all of them on the ice (even strength)
 export interface ClubHistory {
   titles?: [number, number, string][] // every SM final since 1922: [year, 0 = SM-guld / 1 = lost, the other finalist]
   // [label, rank, gp, w, otw, otl, l, gf, ga, pts, teams, top scorer, id, pts, playoff result (rounds from the final: 0 = champion, 1 = final …, null = none)], newest first
@@ -244,6 +246,7 @@ export interface GameDetails {
   gk: { home: GkRow[]; away: GkRow[] }
   xg?: [number, number, number, number, number, number] | null // xG home, away, dangerous chances home, away, shots home, away
   hl?: Clip | null
+  ev?: import('@/data/live').LiveEvent[] // the other events: shots, misses, blocks, goalie changes, timeouts, the shootout
   live?: import('@/data/live').LiveData // only while the game is being played
 }
 

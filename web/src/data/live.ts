@@ -54,6 +54,9 @@ export async function loadLive(id: string, maxAge = 15000): Promise<LiveData | n
     if (gl.length) {
       data.hs = Math.max(data.hs || 0, ...gl.map((e) => e.score![0]))
       data.as = Math.max(data.as || 0, ...gl.map((e) => e.score![1]))
+      // The shootout's winner can be among the goals, and the relay then counts it once more
+      const so = gl.find((e) => e.p >= 5)
+      if (so) [data.hs, data.as] = so.score!
     }
     // The clock: the latest game time among the events (SHL sometimes re-sends an older event last)
     const at = (p: number, t?: string) => p * 1e4 + (([m, s]) => (m || 0) * 60 + (s || 0))(String(t || '0:0').split(':').map(Number))

@@ -5,6 +5,7 @@ import { LineChart } from '@/components/charts/Basic'
 import { Board, Col, Cols, RouteTabs, type TabDef } from '@/components/site/Layout'
 import { Empty, Panel, Skeleton } from '@/components/site/Panel'
 import { ClipCard, PlayerCardCompact, RefHero } from '@/components/site/Pieces'
+import { Forecast } from '@/components/site/Forecast'
 import { ShotProfile } from '@/components/site/ShotProfile'
 import { TeamBadge, TeamLink } from '@/components/site/TeamBadge'
 import { useData } from '@/data/context'
@@ -125,6 +126,7 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
     const seasonCard = narrow && curP ? <SeasonCard p={curP} gk={gk} team={team} /> : null
     const pcard = card ? <Panel title="Spelarkort"><PlayerCardCompact x={card} /></Panel> : null
     const shots = <ShotProfile id={id} />
+    const aim = !gk && curP ? <Forecast p={curP as Skater} career={careerRows} /> : null
     const goals = recent.length ? (
         <Panel title="Senaste målen" more={clips.length > 3 ? { href: `/spelare/${encodeURIComponent(id)}/mal`, label: 'Alla mål' } : undefined}>
           <div className="clips">{recent.map(([, cid, thumb, embed, date, opp]) => <ClipCard key={cid} c={{ id: cid, thumb, embed }} title={`Mot ${tName(opp)}`} sub={fmtDay(date)} />)}</div>
@@ -146,8 +148,8 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
         ) : null
     body = card || trend || recent.length || log.length
       // The player's level and latest games, the points and the goals, and where the shots go. A goalie has no points or goals.
-      ? narrow ? <Cols><Col>{seasonCard}{pcard}{trend}{shots}{latest}</Col></Cols>
-        : <Cols><Col>{pcard}{latest}</Col><Col>{trend}{goals}</Col><Col>{shots}</Col></Cols>
+      ? narrow ? <Cols><Col>{seasonCard}{aim}{pcard}{trend}{shots}{latest}</Col></Cols>
+        : <Cols><Col>{pcard}{latest}</Col><Col>{trend}{goals}</Col><Col>{aim}{shots}</Col></Cols>
       : <Panel><Empty>Ingen statistik den här säsongen ännu.</Empty></Panel>
   }
   return <>{hero}{body}</>

@@ -1,0 +1,27 @@
+/* Händelser: one list, period by period. A goal is a slab in the scoring club's colour, everything else a plain row */
+.list { display: grid; align-content: start; gap: 20px; }
+.filters { display: grid; gap: 8px; }
+.period h3 { display: flex; justify-content: space-between; margin: 0 0 6px; padding: 0 12px; color: var(--muted); font: 600 14px/1.3 var(--display); letter-spacing: -.01em; }
+.period ol { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.row { display: grid; grid-template-columns: 44px 24px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 46px; padding: 5px 12px; border-radius: 12px; }
+.row :global(.tb) { width: 24px; height: 24px; }
+.t { color: var(--muted); font-size: 14px; }
+.who { display: grid; min-width: 0; gap: 2px; font: 500 15px/1.25 var(--body); }
+.who a { color: inherit; text-decoration: none; } .who a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.who small { color: var(--muted); font-size: 13px; }
+.right { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13.5px; text-align: right; }
+.right b { color: var(--text); font: 600 17px/1 var(--display); letter-spacing: -.02em; white-space: nowrap; }
+.goal { min-height: 60px; background: color-mix(in oklab, var(--c) 84%, #000); color: #fff; }
+.goal .who > span { font: 600 17px/1.2 var(--display); letter-spacing: -.02em; }
+.goal .t, .goal .who small { color: rgba(255, 255, 255, .84); }
+.goal .right b { color: #fff; font-size: 24px; }
+.play { display: grid; width: 34px; height: 34px; padding: 0; place-items: center; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .28); color: #fff; cursor: pointer; }
+.play svg { width: 16px; height: 16px; margin-left: 2px; }
+.play:hover { background: rgba(0, 0, 0, .46); }
+.shot { min-height: 36px; }
+.shot .who { grid-template-columns: auto auto; justify-content: space-between; align-items: center; }
+.none { margin: 0; padding: 6px 12px; color: var(--muted); font-size: 14px; }
+.shooters { display: grid; align-content: start; }
+@media (max-width: 700px) { .row { grid-template-columns: 38px 22px minmax(0, 1fr) auto; gap: 9px; padding-inline: 10px; } .right { gap: 8px; } .goal .right b { font-size: 21px; } }
+@container (max-width: 420px) { .extra { display: none; } }
+@media (min-width: 701px) and (max-width: 1240px) { .page :global(.cols) > :nth-child(3) { align-items: flex-start; } .page :global(.cols) > :nth-child(3) > * { flex: 1 1 0; } .page :global(table.pertab) :is(th, td) { padding-inline: 3px; } }

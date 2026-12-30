@@ -2,6 +2,11 @@
 // around it. The same word with a small or capital first letter only needs one entry. `npm run i18n` lists what is missing.
 
 export const WORDS: Record<string, string> = {
+  Kedjor: 'Forward lines', 'Gjorda och insläppta mål i lika styrka när alla i kedjan är på isen': 'Goals for and against at even strength with all of them on the ice',
+  Miss: 'Missed', 'Startar i mål': 'Starts in goal', 'Går in i mål': 'Comes in as goalie', 'Täckt skott': 'Blocked shot', 'Bara mål': 'Goals only', 'Med skott': 'With shots', 'Inga mål.': 'No goals.', 
+  'Inga händelser.': 'No events.', 'Inga skott ännu.': 'No shots yet.', 'Skott på mål, målen inräknade': 'Shots on goal, goals included', 'Skott som täcktes på vägen': 'Shots blocked on the way', Täckta: 'Blocked', 'Alla skottförsök': 'All shot attempts', 'Skott per spelare': 'Shots by player', 'Skott på mål, fem minuter i taget': 'Shots on goal, five minutes at a time',
+  'Inga möten ännu': 'No games yet', 'Inga möten ännu.': 'No games yet.', 'Lagen har inte mötts i SHL sedan 1975.': 'The teams haven’t met in the SHL since 1975.', 'Vinster per årtionde': 'Wins by decade', 'Längsta sviter': 'Longest streaks', 'vinst i rad': 'win in a row', 'vinster i rad': 'wins in a row', 'Största segrar': 'Biggest wins', 'Målrikaste matchen': 'Highest-scoring game',
+  'Vinster på hemmaplan': 'Home wins', 'Vinster efter övertid': 'Wins after overtime', oavgjorda: 'ties', 'Prognos för säsongen': 'Season forecast',
   'Hetast just nu': 'Hottest right now', 'på 5 matcher': 'in 5 games', 'mål och assist': 'goals and assists',
   // The odds over time, what a game means, and shot profiles
   'Oddsen över tid': 'The odds over time', 'Välj lag': 'Pick a team', 'Det här står på spel': 'What’s at stake', 'Matcherna som betyder mest': 'The games that matter most', 'Vid förlust och vid vinst': 'With a loss and with a win',
@@ -101,6 +106,7 @@ export const WORDS: Record<string, string> = {
 // Sentences with something in them. {a}, {b} … take any text, which is translated too; {n}, {n2} … only numbers. The first that
 // fits is used, so a longer one goes before a shorter. "goal(s)" gets its s from the number before it.
 export const PATTERNS: Record<string, string> = {
+  'troligen {a}–{b}': 'likely {a}–{b}', '{n}-talet': '{n}s', 'Senaste {n} mötena': 'Last {n} games', '{a} {n} vinster, {b} {n2}': '{a} {n} wins, {b} {n2}', '{n} i dag': '{n} today',
   '{a}: {b}, ligan {c} ({d} skott)': '{a}: {b}, league {c} ({d} shots)', '{a} i SHL': '{a} in SHL', 'sedan {a}': 'since {a}', 'Hetast i {a}': '{a}’s hottest player',
   // The game report
   '{a} vann hemma mot {c} med {d} efter {e}.': '{a} beat {c} {d} at home after {e}.', '{a} vann borta mot {c} med {d} efter {e}.': '{a} beat {c} {d} away after {e}.',
@@ -132,6 +138,7 @@ export const PATTERNS: Record<string, string> = {
 
 // The same in both languages
 export const SAME = [
+  'Period',
   'Live', 'Form', 'Final', 'Media', 'Nexus', 'Odds', 'Video', 'Preview', 'Arena', 'Beta', 'Auto', 'Center', 'Forward', 'Forwards', 'Powerplay', 'Powerplay %', 'PP%', 'Plus/minus', 'Timeout', 'Bench minor', 'Play in (7–10)', 'Proj.', 'Proj. P', 'xG%', 'CF%', 'FF%', 'GSAx', 'GSAx/60', 'xG/60', 'xG% 5–5', 'Game Score', 'Corsi (CF%)', 'Fenwick (FF%)', 'SHLstats', 'Period 1', 'Period 2', 'Period 3', 'Period {n}', '{n} min', 'SHL {a}', '{a} · SHLstats', 'video',
   'Finland', 'Belarus', 'Japan', 'Hits', 
   // Parts of a longer sentence that PATTERNS has as a whole

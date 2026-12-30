@@ -103,6 +103,7 @@ export function liveDetails(g: Game, L: LiveData, base: GameDetails | null, seas
     ...base, box, gk, ot: g.ot, so: g.so,
     id: g.id, home: g.home, away: g.away, hs: L.hs, as: L.as, arena: (L.arena as string) || base?.arena, att: L.att || base?.att,
     goals, pens, periods, team: { home: team('home'), away: team('away') }, live: isFinal(g) ? undefined : L,
+    ev: ev.filter((e) => !['goal', 'penalty', 'period'].includes(e.type)),
     shots: ev.filter((e) => e.type === 'shot').map((e) => ({ p: e.p, t: e.t, team: e.side, x: e.x, y: e.y })),
   } as GameDetails
 }

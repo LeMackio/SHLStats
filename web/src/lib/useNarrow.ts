@@ -7,4 +7,6 @@ const subscribe = (cb: () => void) => {
   return () => window.removeEventListener('resize', cb)
 }
 
+// Wide enough for two of something side by side
+export const useWide = (min: number) => useSyncExternalStore(subscribe, () => window.innerWidth >= min)
 export const useNarrow = () => useSyncExternalStore(subscribe, () => window.innerWidth < 700)

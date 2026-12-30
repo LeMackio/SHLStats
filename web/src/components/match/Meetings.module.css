@@ -1,0 +1,29 @@
+/* Möten: two teams' record against each other */
+.sum, .splits { display: grid; align-content: space-between; gap: 16px; }
+.big { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 6px; }
+.big > span { display: grid; grid-template-columns: auto auto; align-items: center; gap: 8px 12px; }
+.big > span:last-child { direction: rtl; }
+.big b { font: 600 clamp(40px, 13cqi, 64px)/.85 var(--display); letter-spacing: -.055em; }
+.big small { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.big .draws { grid-template-columns: auto; justify-items: center; } .big .draws b { color: var(--muted); font-size: 26px; }
+.split { display: grid; align-content: start; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 7px 12px; }
+.split > b { font: 600 17px/1 var(--display); letter-spacing: -.02em; } .split > b:nth-of-type(2) { text-align: right; }
+.lab { color: var(--muted); font-size: 14px; }
+.track { display: flex; grid-column: 1 / -1; gap: 3px; height: 8px; }
+.track i { min-width: 0; border-radius: 4px; background: var(--tile); }
+/* The latest meetings, oldest first: a slab above the line when the left team won, under it when the right one did */
+.run { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; height: 92px; }
+.run span { border-radius: 5px; }
+.up { height: 44px; background: var(--hc); } .down { height: 44px; margin-top: 48px; background: var(--ac); } .even { height: 10px; margin-top: 41px; background: var(--muted); }
+.streaks { display: grid; gap: 8px; }
+.streaks > div { display: grid; grid-template-columns: 40px auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--tile); }
+.streaks :global(.tb) { width: 36px; height: 36px; }
+.streaks b { font: 600 34px/1 var(--display); letter-spacing: -.05em; }
+.streaks span:last-child { font-size: 15px; } .streaks small { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; }
+.wins { display: grid; align-content: space-between; gap: 16px; }
+.wins h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font: 600 15px/1.2 var(--display); } .wins h3 :global(.tb) { width: 22px; height: 22px; }
+.wins ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.wins li { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px; border-radius: 12px; background: var(--tile); font-size: 14px; }
+.wins li > span:first-child { color: var(--muted); }
+.wins li b { font: 600 17px/1 var(--display); } .wins li b small { color: var(--muted); font-size: 12px; }
+.pair { display: flex; align-items: center; gap: 6px; } .pair i { color: var(--muted); } .pair :global(.tb) { width: 20px; height: 20px; }

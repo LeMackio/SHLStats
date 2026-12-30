@@ -57,9 +57,13 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   with `--brand` or a tint of it, and Hem gets its card. The home page has no calendar: the strip already has every game.
 - `PlayerFeature` (`Leaders.tsx`) is the card for one highlighted player: club colour, crest outline, a big number and the photo. The
   owner calls it perfect, so use it wherever one player is put forward (top lists, `Hottest`, the three stars) instead of a new design.
-  `Portrait` cuts its photos by head size, so every player is as large as the others.
+  Its photo fills a darker panel: `Portrait` cuts every photo to one shape with the head in the middle and equally large, however much the
+  club's photo shows. Text never lies over the photo; its size follows the longest word (`--word`, `--digits`).
 - A row that belongs to a player or a team lights up under the mouse and is clickable all over. The followed team's row is a fill, never an edge line.
 - The team page is two even rows of three cards. The owner found it cluttered with more: don't repeat there what the league pages show better.
+- A match has its tabs: Spelarstatistik shows both teams side by side from 1100 px, one line per player. Händelser (`Events.tsx`) is one list by
+  period, goals as slabs in club colour. Möten (`Meetings.tsx`, two teams since 1975) is only reached from a match; don't put it in the menu.
+- The owner finds big sections "zoomed in": keep charts a third of the page, tables one line per row, and Media's lists small.
 - `PageHead` holds the page's title with its controls or key figures beside it. On phones only the controls show.
 - From 701 px a rail (`Rail`) on the left, light or dark with the theme, is the only menu: search, the pages and the followed team
   last. The top row holds the logo, the strip's controls (`StripControls`), language and theme. The score strip is a row of its own
@@ -122,6 +126,10 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   team logos (`site/data/logos/`).
   - `cache/` is gitignored locally. GitHub Actions keeps it between runs.
   - On a new machine, the first local run downloads every old season, game and shot once, so it takes a while.
+  - A cached game has a version (`v`). Raise it when `fetchGame` gets new fields, and upgrade old ones with as few requests as possible
+    (`toUpgrade`). Version 3 has who was on the ice at each goal (`on`), which is what `lines` in `teams.json` counts.
+  - `site/data/h2h/<A>-<B>.json` has every regular-season meeting between two of today's teams since 1975/76.
+- `lib/forecast.ts` is the points forecast on a player's page.
 - `web/` is the site itself, built with React, Vite and Arc UI. `npm run dev` there starts the dev server.
 - CSS order: legacy `web/src/styles.css`, then `web/src/brand.css` (tokens), `web/src/look.css` (the look, where
   new shared styles go) and `web/src/motion.css` (movement). Arc's CSS

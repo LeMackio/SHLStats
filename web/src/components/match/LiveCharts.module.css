@@ -7,6 +7,9 @@
 .side b { font: 600 clamp(38px, 6cqi, 60px)/.86 var(--display); letter-spacing: -.055em; white-space: nowrap; }
 .side b small { font-size: .5em; letter-spacing: -.02em; }
 .side > span:last-child { color: var(--muted); font-size: 14px; }
+.low .side :global(.tb) { width: 30px; height: 30px; } .low .side b { font-size: 30px; letter-spacing: -.04em; }
+.count { fill: var(--text); font: 600 13px var(--display); }
+.line { fill: color-mix(in srgb, var(--text) 14%, transparent); }
 .mid { color: var(--muted); font: 500 14px var(--body); text-align: center; }
 .stage { position: relative; }
 .svg { display: block; width: 100%; overflow: visible; }
@@ -18,7 +21,6 @@
 .goal { outline: none; }
 .goal > g { transition: transform var(--duration-fast) var(--ease-standard); transform-box: fill-box; transform-origin: center; animation: pop .4s var(--ease-spring) backwards; }
 .goal:hover > g, .goal:focus-visible > g { transform: scale(1.18); }
-.gscore { fill: var(--text); font: 600 13px var(--display); }
 .now { fill: var(--text); }
 .land { transition: d .6s; }
 .wipe { transform-origin: left; animation: wipe .9s var(--ease-standard); }

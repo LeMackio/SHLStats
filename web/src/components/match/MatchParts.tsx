@@ -11,11 +11,12 @@ import { useTeamSide } from '@/lib/pageState'
 import { useData } from '@/data/context'
 import { dec, mmss, POS_SHORT, signed } from '@/lib/format'
 import { safeEmbed } from '@/lib/game'
-import { OFFENCE, recapFacts, recapText, threeStars } from '@/lib/match'
+import { recapFacts, recapText, threeStars } from '@/lib/match'
 import { shortName, strengthTag } from '@/lib/stats'
 import { pairColors } from '@/lib/teams'
 import type { BoxRow, GameDetails, Lineup, LineupPlayer } from '@/lib/types'
-import { useNarrow } from '@/lib/useNarrow'
+import { useNarrow, useWide } from '@/lib/useNarrow'
+import styles from './Box.module.css'
 
 const PLAY = <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
 const cssVars = (v: Record<string, string>) => v as React.CSSProperties
@@ -186,25 +187,30 @@ export function MatchVideo({ d }: { d: GameDetails }) {
 }
 
 type BoxR = BoxRow & { pts: number; fo: number | null }
-function BoxTable({ d, side }: { d: GameDetails; side: 'home' | 'away' }) {
+function BoxTable({ d, side, full }: { d: GameDetails; side: 'home' | 'away'; full: boolean }) {
   const narrow = useNarrow()
-  const team = d[side]
   const rows: BoxR[] = (d.box[side] || []).map((r) => ({ ...r, pts: r.g + r.a, fo: r.fow + r.fol ? r.fow / (r.fow + r.fol) : null }))
   if (!rows.length) return <Empty>Inget har hänt ännu.</Empty>
   const known = (k: string) => k === 'fo' ? rows.some((r) => r.fow != null) : rows.some((r) => r[k as keyof BoxR] != null) // during a game some numbers can be missing
   const cols = ([
-  
-    { k: 'name', label: 'Spelare', l: true, asc: true, h: (r) => <div className="pcell"><Avatar id={r.id} name={r.name} team={team} /><div><PlayerLink id={r.id} name={r.name} /><br /><small>#{r.num ?? '–'} · {POS_SHORT[r.pos] || ''}</small></div></div> },
+    { k: 'name', label: 'Spelare', l: true, asc: true, h: (r) => <span className={styles.who}><span className="num">{r.num ?? '–'}</span><PlayerLink id={r.id} name={full ? r.name : shortName(r.name)} />{!narrow && <small>{POS_SHORT[r.pos] || ''}</small>}</span> },
     { k: 'g', label: pick('M', 'G'), title: 'Mål' }, { k: 'a', label: 'A', title: 'Assist' }, { k: 'pts', label: 'P', title: 'Poäng' },
-    { k: 'pm', label: '+/-', f: signed }, { k: 'sog', label: 'Skott' }, { k: 'pim', label: 'Utv', title: 'Utvisningsminuter' },
-    { k: 'toi', label: 'Istid', f: mmss }, { k: 'hits', label: 'Tackl.' }, { k: 'blk', label: 'Block' },
-    { k: 'fo', label: 'Tekn%', f: (v: number) => dec(v * 100, 0) },
-  ] as Col<BoxR>[]).filter((c) => known(c.k))
-  const use = narrow
-    ? [{ k: 'name', label: 'Spelare', l: true, asc: true, h: (r: BoxR) => <div className="pcell rankcell"><Avatar id={r.id} name={r.name} team={team} /><div className="rk-nm"><PlayerLink id={r.id} name={shortName(r.name)} /><small>#{r.num ?? '–'} · {POS_SHORT[r.pos] || ''}</small></div></div> } as Col<BoxR>,
-      ...cols.filter((c) => ['g', 'a', 'pts', 'sog'].includes(c.k))]
-    : cols
-  return <SortableTable cols={use} rows={rows.map((r) => ({ ...r, team: undefined }))} sortKey={narrow || !known('toi') ? 'pts' : 'toi'} />
+    { k: 'pm', label: '+/-', f: signed }, { k: 'sog', label: pick('S', 'S'), title: 'Skott på mål' }, { k: 'pim', label: 'Utv', title: 'Utvisningsminuter' },
+    { k: 'hits', label: pick('T', 'H'), title: 'Tacklingar' }, { k: 'blk', label: 'B', title: 'Blockerade skott' },
+    { k: 'fo', label: 'Tekn%', title: 'Vunna tekningar', f: (v: number) => dec(v * 100, 0) }, { k: 'toi', label: 'Istid', f: mmss },
+  ] as Col<BoxR>[]).filter((c) => known(c.k) && (narrow ? ['name', 'g', 'a', 'pts', 'sog', 'toi'].includes(c.k) : full || !['fo', 'blk'].includes(c.k)))
+  return <SortableTable cols={cols} rows={rows.map((r) => ({ ...r, team: undefined }))} sortKey={known('toi') ? 'toi' : 'pts'} minWidth={1} />
+}
+
+function GoalieTable({ d, side, full }: { d: GameDetails; side: 'home' | 'away'; full: boolean }) {
+  const rows = (d.gk[side] || []).filter((r) => r.soga > 0)
+  if (!rows.length) return null
+  return (
+    <table className={`t tight ${styles.gk}`}>
+      <thead><tr><th className="l">Målvakt</th><th>Skott</th><th>Räddn.</th><th>Insl.</th><th>Rädd%</th></tr></thead>
+      <tbody>{rows.map((r, i) => <tr key={i}><td className="l"><span className={styles.who}><span className="num">{r.num ?? '–'}</span><PlayerLink id={r.id} name={full ? r.name : shortName(r.name)} /></span></td><td>{r.soga}</td><td>{r.svs}</td><td>{r.ga}</td><td className="hl">{dec(r.svs / r.soga * 100, 1)}</td></tr>)}</tbody>
+    </table>
+  )
 }
 
 // Uppställning for a played or live game: the lines each team used (from the game's player list)
@@ -219,38 +225,24 @@ function linesOf(d: GameDetails, side: 'home' | 'away'): Lineup | null {
   return { F, D, G }
 }
 
+// Spelarstatistik: the two teams beside each other where there is room, otherwise one at a time
 export function MatchPlayers({ d, official }: { d: GameDetails; official?: { home: Lineup; away: Lineup } | null }) {
-  const narrow = useNarrow()
+  const narrow = useNarrow(), both = useWide(1100), roomy = useWide(1700)
+  const { tName } = useData()
   const [side, setSide] = useTeamSide()
-  const gkRows = (['home', 'away'] as const).flatMap((s) => (d.gk[s] || []).filter((r) => r.soga > 0).map((r) => ({ ...r, team: d[s] })))
+  const stats = (s: 'home' | 'away') => <div className={styles.box}><BoxTable d={d} side={s} full={both ? roomy : !narrow} /><GoalieTable d={d} side={s} full={both ? roomy : !narrow} /></div>
+  if (both) return <div className={`${styles.teams} ${styles.two}`}>{(['home', 'away'] as const).map((s) => <Panel key={s} title={<span className={styles.team}><TeamBadge code={d[s]} />{tName(d[s])}</span>}>{stats(s)}</Panel>)}</div>
   return (
-    <Board>
-      {gkRows.length > 0 && <Panel title="Målvakter" className="wide">
-        <div className="tscroll">
-          <table className="t" id="gk-table">
-            <thead><tr><th className="l">Målvakt</th><th>Skott</th><th className="ph-x">Räddn.</th><th>Insl.</th><th>Rädd%</th></tr></thead>
-            <tbody>
-              {gkRows.map((r, i) => (
-                <tr key={i}>
-                  <td className="l"><div className="pcell"><TeamBadge code={r.team} />{!narrow && <Avatar id={r.id} name={r.name} team={r.team} />}<PlayerLink id={r.id} name={narrow ? shortName(r.name) : r.name} /></div></td>
-                  <td>{r.soga}</td><td className="ph-x">{r.svs}</td><td>{r.ga}</td><td className="hl">{dec(r.svs / r.soga * 100, 1)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Panel>}
-      <Panel title="Spelare" className="wide">
-        <TeamToggle home={d.home} away={d.away} side={side} setSide={setSide} panes={{ home: <BoxTable d={d} side="home" />, away: <BoxTable d={d} side="away" /> }} />
-      </Panel>
+    <div className={styles.teams}>
+      <Panel title="Spelare"><TeamToggle home={d.home} away={d.away} side={side} setSide={setSide} panes={{ home: stats('home'), away: stats('away') }} /></Panel>
       {/* Phones: the line-ups under the players' stats */}
       {narrow && (
-        <Panel title="Uppställning" className="wide">
+        <Panel title="Uppställning">
           <TeamToggle home={d.home} away={d.away} side={side} setSide={setSide}
             panes={{ home: <LineupGrid L={linesOf(d, 'home') || official?.home} code={d.home} absent={!!d.live} />, away: <LineupGrid L={linesOf(d, 'away') || official?.away} code={d.away} absent={!!d.live} /> }} />
         </Panel>
       )}
-    </Board>
+    </div>
   )
 }
 
@@ -279,30 +271,6 @@ export function Periods({ d, named = true }: { d: GameDetails; named?: boolean }
         </div>
       ) : <Empty>Ingen periodstatistik.</Empty>}
     </Panel>
-  )
-}
-
-export function MatchEvents({ d }: { d: GameDetails }) {
-  return (
-    <Board>
-      <Panel title="Skottkarta" className="wide">
-        <div className="chart"><Rink d={d} /></div>
-      </Panel>
-      <Panel title="Utvisningar">
-        {d.pens.length ? (
-          <div className="timeline">
-            {d.pens.map((x, i) => (
-              <div className="ev" key={i}>
-                <span className="t">P{x.p} {x.t}</span><TeamBadge code={d[x.team]} />
-                <div className="who">{x.player ? <PlayerLink id={x.player.id} name={x.player.name} /> : 'Lagstraff'}<small>{OFFENCE[x.off || ''] || x.off}</small></div>
-                <span className="muted">{x.desc.replace(/\(?Team Penalty\)?/, '').replace(/\bGM\b|Game Misconduct/, 'Game misconduct').trim()}</span>
-              </div>
-            ))}
-          </div>
-        ) : <Empty>Inga utvisningar.</Empty>}
-      </Panel>
-      <Periods d={d} />
-    </Board>
   )
 }
 

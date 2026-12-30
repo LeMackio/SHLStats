@@ -56,10 +56,12 @@ function cleanPortrait(img: HTMLImageElement, url: string): string {
   return cv.toDataURL('image/png')
 }
 
-// The photos show anything from a face to the whole upper body. On the cards every player should be as large as the others, so the
-// photo is cut under the chest, measured in head widths. Halfway down a head its height so far is about 0.65 of its width, which
-// finds the head in any cut-out. The right side ends at the card's edge, so it can be cut there too; the left arm is kept.
+// The photos show anything from a face to the whole upper body, and many end in a straight cut at the shoulders. On the cards the
+// photo fills a panel of its own, so it is cut here to suit that player: the head in the middle and as large as everyone else's,
+// and only as wide as the photo reaches on both sides, so the shoulders always run into the panel's edges. Every picture gets the same shape. Halfway down a head
+// its height so far is about 0.65 of its width, which finds the head in any cut-out.
 const FRAMED = new Map<string, string>()
+const HALF = 0.95, SHAPE = 1.2, AIR = 0.14 // half the width in head widths, height per width, and the air over the head in head widths
 function frame(img: HTMLImageElement): string | null {
   const W = img.naturalWidth, H = img.naturalHeight, k = Math.min(1, 200 / W), w = Math.round(W * k), h = Math.round(H * k)
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h
@@ -72,12 +74,12 @@ function frame(img: HTMLImageElement): string | null {
   let y = top, s = span(y)
   while (y < h && !(s && y - top >= (s[1] - s[0]) * 0.65)) s = span(++y)
   if (!s || y >= h || s[1] - s[0] > w * 0.7) return null // no head to measure: a photo that still has its background
-  const head = s[1] - s[0], mid = (s[0] + s[1]) / 2, bottom = Math.min(h, top + head * 2.65)
-  let left = w
-  for (let r = top; r < bottom; r++) { const x = span(Math.floor(r)); if (x) left = Math.min(left, x[0]) }
-  const right = Math.min(w, mid + head * 1.5), x0 = left / k, y0 = top / k, cw = (right - left) / k, ch = (bottom - top) / k
-  const out = document.createElement('canvas'); out.width = Math.round(cw); out.height = Math.round(ch)
-  out.getContext('2d')!.drawImage(img, x0, y0, cw, ch, 0, 0, out.width, out.height)
+  const head = s[1] - s[0], mid = (s[0] + s[1]) / 2
+  // How far the body reaches at the bottom of the picture
+  const low = span(Math.floor(Math.min(h, top + head * 2.1)) - 1) ?? [0, w]
+  const half = Math.max(head * 0.66, Math.min(head * HALF, mid - low[0], low[1] - mid, (h - top + head * AIR) / SHAPE / 2))
+  const out = document.createElement('canvas'); out.width = Math.round(half * 2 / k); out.height = Math.round(half * 2 * SHAPE / k)
+  out.getContext('2d')!.drawImage(img, (mid - half) / k, (top - head * AIR) / k, out.width, out.height, 0, 0, out.width, out.height)
   return out.toDataURL('image/png')
 }
 

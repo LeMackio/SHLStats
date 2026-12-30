@@ -1,0 +1,13 @@
+/* Spelarstatistik: one line per player, so a whole team fits on the screen */
+.teams { display: grid; gap: 18px; } .two { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.team { display: flex; align-items: center; gap: 10px; } .team :global(.tb) { width: 26px; height: 26px; }
+.box table { min-width: 0 !important; }
+.box table :is(th, td) { height: 34px; padding: 0 5px; font-size: 14px; }
+.box table th button { height: 32px; padding: 0 5px; font-size: 13px; }
+.box table th :global([class*="_sortInner_"]) { gap: 2px; }
+.box table :is(th, td):first-child, .box table th:first-child button { padding-left: 0; }
+.box table td:last-child { padding-right: 4px; }
+.who { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.who > span { width: 20px; color: var(--muted); font-size: 13px; text-align: right; } .who small { color: var(--muted); font-size: 12.5px; }
+.gk { width: 100%; margin-top: 14px; }
+@media (max-width: 700px) { .teams { gap: 14px; } .box table :is(th, td) { height: 38px; font-size: 15px; } .box :global(.stable) table :is(td, th button) { padding-inline: 4px !important; } }
