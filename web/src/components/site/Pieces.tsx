@@ -5,6 +5,7 @@ import { safeEmbed, safeUrl } from '@/lib/game'
 import { MIN_GP, METRICS, type Card } from '@/lib/cards'
 import { shortName } from '@/lib/stats'
 import { readable, tColor, teamHue, vivid } from '@/lib/teams'
+import { pick } from '@/i18n'
 import { useTheme } from '@/lib/theme'
 import { type Clip, type Lineup, type LineupPlayer, type TeamNews } from '@/lib/types'
 import { newsText } from '@/lib/news'
@@ -247,7 +248,7 @@ export function FavButton({ code }: { code: string }) {
 }
 
 // Regular players who are not in a line-up: at least 40 % of the team's games this season, still in the squad, but not
-// on the team sheet. SHL publishes no injury list, so this is the closest sign of who is injured (or out for another reason).
+// on the team sheet, and anyone else in the squad who is known to be injured. core.out has the reason where somebody has given one.
 function useAbsent(L: Lineup | null | undefined, code: string, on: boolean) {
   const { core, cur } = useData()
   if (!on || !L) return []
@@ -259,11 +260,13 @@ function useAbsent(L: Lineup | null | undefined, code: string, on: boolean) {
   const teamGp = core.standings.find((t) => t.code === code)?.gp || 0
   const min = Math.max(2, Math.ceil(teamGp * 0.4))
   const squad = new Set((core.rosters?.[code] || []).map((p) => p.id))
-  const s = core.seasons[cur]
-  return [
+  const s = core.seasons[cur], out = core.out || {}, gp = new Map([...s.skaters.map((p) => [p.id, p.gp] as const), ...s.goalies.map((p) => [p.id, p.gpi] as const)])
+  const regulars = [
     ...s.skaters.filter((p) => p.team === code && p.gp >= min).map((p) => ({ id: p.id, name: p.name, num: p.num, pos: p.pos, gp: p.gp })),
     ...s.goalies.filter((p) => p.team === code && p.gpi >= min).map((p) => ({ id: p.id, name: p.name, num: p.num, pos: 'GK', gp: p.gpi })),
-  ].filter((p) => (!squad.size || squad.has(p.id)) && !listed.has(p.id) && !listed.has(normName(p.name))).sort((a, b) => b.gp - a.gp)
+  ].filter((p) => !squad.size || squad.has(p.id)), ids = new Set(regulars.map((p) => p.id))
+  const others = (core.rosters?.[code] || []).filter((p) => !ids.has(p.id) && out[p.id]?.r && !out[p.id].jvm).map((p) => ({ id: p.id, name: p.name, num: p.num, pos: p.pos, gp: gp.get(p.id) || 0 }))
+  return [...regulars, ...others].filter((p) => !out[p.id]?.back && !listed.has(p.id) && !listed.has(normName(p.name))).map((p) => ({ ...p, out: out[p.id] })).sort((a, b) => b.gp - a.gp)
 }
 
 // A team's lines: goalies, forward lines and defence pairs as rows of player chips.
@@ -292,8 +295,10 @@ export function LineupGrid({ L, code, absent: showAbsent = false }: { L: Lineup 
           <span className="lu-lab" title="Ordinarie spelare utanför uppställningen">Saknas</span>
           <div className="lu-chips n3">
             {absent.map((p) => (
-              <a key={p.id} className="lu-p out" href={`/spelare/${encodeURIComponent(p.id)}`} title={`${p.name}: ${p.gp} matcher i år, inte med i uppställningen`}>
-                <Avatar id={p.id} name={p.name} team={code} eager /><b>{shortName(p.name)}</b><small>#{p.num || '–'}{POS_SHORT[p.pos || ''] ? ` · ${POS_SHORT[p.pos || '']}` : ''} · {p.gp} M</small>
+              <a key={p.id} className="lu-p out" href={`/spelare/${encodeURIComponent(p.id)}`} title={p.out?.d ? `${p.name}: ${fmtDay(p.out.d)}` : p.name}>
+                <Avatar id={p.id} name={p.name} team={code} eager /><b>{shortName(p.name)}</b>
+                {p.out?.r ? <small><strong>{pick(...p.out.r)}</strong>{p.out.t && <span>{pick(...p.out.t)}</span>}</small>
+                  : <small>#{p.num || '–'}{POS_SHORT[p.pos || ''] ? ` · ${POS_SHORT[p.pos || '']}` : ''} · {p.gp} M</small>}
               </a>
             ))}
           </div>

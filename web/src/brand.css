@@ -131,7 +131,6 @@ details.explain summary, .section-title, .mday-top .kicker, .mday-top .count, .b
 /* Line-ups: the regulars missing from the team sheet (most often injured) */
 .lu-out { padding-top: var(--space-3); border-top: 1px solid var(--border-subtle); }
 .lu-out .lu-lab { color: var(--bad); }
-.lu-p.out { opacity: .8; }
 .lu-p.out img, .lu-p.out .av { filter: grayscale(.7); }
 .lu-note { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--text-xs); }
 

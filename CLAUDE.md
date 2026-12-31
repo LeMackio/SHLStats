@@ -129,6 +129,9 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   - A cached game has a version (`v`). Raise it when `fetchGame` gets new fields, and upgrade old ones with as few requests as possible
     (`toUpgrade`). Version 3 has who was on the ice at each goal (`on`), which is what `lines` in `teams.json` counts.
   - `site/data/h2h/<A>-<B>.json` has every regular-season meeting between two of today's teams since 1975/76.
+  - `absence.mjs` finds out why a player is missing (`out` in `core.json`): the World Juniors squads on Wikipedia, the suspensions on
+    shl.se and the clubs' own articles, kept in `cache/absences.json`. An article only counts if it came after the player's own last game, and
+    what can't be tied to one player is left out: no reason beats a wrong one. Every text there is a pair, Swedish and English.
 - `lib/forecast.ts` is the points forecast on a player's page.
 - `web/` is the site itself, built with React, Vite and Arc UI. `npm run dev` there starts the dev server.
 - CSS order: legacy `web/src/styles.css`, then `web/src/brand.css` (tokens), `web/src/look.css` (the look, where

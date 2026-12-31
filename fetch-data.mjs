@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { assembleSite } from './assemble-site.mjs';
 import { buildRatings, simulate, winProb } from './model.mjs';
+import { articleText, juniorSquad, KEYWORDS, reasonFor, shown, suspensions } from './absence.mjs';
 import { processShots, trainXG, zoneOf } from './edge.mjs';
 
 // Fail fast rather than after the whole data refresh: the app has to be built first
@@ -581,9 +582,9 @@ try {
 // ---------- team news ----------
 // Each club's own site runs on the same platform as shl.se and has the same news list. We take the
 // latest first-team items (headline, intro, image, link to the club's site) and add SHL articles that
-// name the team. Linköping's site runs on another platform, so it only gets the SHL articles.
+// name the team.
 const CLUB_SITES = { BIF: 'www.brynas.se', DIF: 'www.difhockey.se', FBK: 'www.farjestadbk.se', FHC: 'www.frolundahockey.com', HV71: 'www.hv71.se',
-  IFB: 'www.bjorkloven.com', LHF: 'www.luleahockey.se', MIF: 'www.malmoredhawks.com', OHK: 'www.orebrohockey.se', RBK: 'www.roglebk.se',
+  IFB: 'www.bjorkloven.com', LHC: 'www.lhc.eu', LHF: 'www.luleahockey.se', MIF: 'www.malmoredhawks.com', OHK: 'www.orebrohockey.se', RBK: 'www.roglebk.se',
   SAIK: 'www.skellefteaaik.se', TIK: 'www.timraik.se', VLH: 'www.vaxjolakers.se', LIF: 'www.leksandsif.se', MODO: 'www.modohockey.se' };
 const NOT_FIRST_TEAM = /\b(U\d{2}|J\d{2}|akademi\w*|junior\w*|SDHL|dam\w*|flick\w*|pojk\w*|ungdom\w*|TV-pucken|hockeyskola\w*)\b/i;
 const teamNews = {};
@@ -651,6 +652,73 @@ for (const d of detailsByDate) {
     const G = [...(d.gk[side] || [])].sort((a, b) => (b.soga > 0) - (a.soga > 0) || a.line - b.line).map((r) => ({ id: r.id, name: r.name, num: r.num, pos: 'GK' }));
     lineups[code] = { gid: d.id, date: d.start.slice(0, 10), opp, F, D, G };
   }
+}
+
+// ---------- why players are missing ----------
+// Everyone in a squad who was not in the team's latest line-up, with the reason and the time when somebody has said so (absence.mjs).
+// Articles are read once; the cache keeps those of the last two months that mention an injury, a suspension or the World Juniors.
+const out = {};
+{
+  const ART_CACHE = 'cache/absences.json', now = new Date(), today = now.toISOString().slice(0, 10), cut = new Date(now - 60 * 864e5).toISOString().slice(0, 10);
+  const page = async (url) => { const r = await fetch(url, { headers: { 'user-agent': 'SHLstats (fan site data refresh)' } }); if (!r.ok) throw new Error(`${r.status} ${url}`); return r; };
+  const cached = readJson(ART_CACHE, { read: {}, articles: [] }), read = Object.fromEntries(Object.entries(cached.read).filter(([, d]) => d >= cut));
+  const todoArt = [];
+  let artFails = 0;
+  await inBatches([['SHL', 'www.shl.se'], ...codes.filter((c) => CLUB_SITES[c]).map((c) => [c, CLUB_SITES[c]])], 5, async ([code, host]) => {
+    try {
+      for (let p = 0; p < 8; p++) {
+        const items = (await (await page(`https://${host}/api/articles/site-news/list?page=${p}`)).json())?.data?.articleItems || [];
+        const fresh = items.filter((a) => a.header && !a.metadata?.isLocked && a.publishedAt >= cut && !read[`${code}|${a.id}`]);
+        todoArt.push(...fresh.filter((a) => !NOT_FIRST_TEAM.test(a.header)).map((a) => ({ code, id: a.id, title: a.header.trim(), date: a.publishedAt, url: `https://${host}/article/${a.id}/view` })));
+        if (!items.length || !fresh.length || items.some((a) => a.publishedAt < cut)) break; // the rest is read already, or too old
+      }
+    } catch { artFails++; }
+  });
+  const articles = cached.articles.filter((a) => a.date >= cut);
+  await inBatches(todoArt, 10, async (a) => {
+    try {
+      const text = articleText(await (await page(a.url)).text());
+      read[`${a.code}|${a.id}`] = a.date.slice(0, 10);
+      if (KEYWORDS.test(text)) articles.push({ ...a, text });
+    } catch { artFails++; }
+  });
+  articles.sort((a, b) => b.date.localeCompare(a.date));
+  writeJson(ART_CACHE, { read, articles });
+
+  // The World Juniors run from Christmas to the first days of January
+  let atJuniors = () => false, juniorsEnd = '';
+  const y = now.getUTCFullYear() + (now.getUTCMonth() > 6 ? 1 : 0);
+  if (today >= `${y - 1}-12-08` && today <= `${y}-01-07`) {
+    const wiki = async (title) => (await page(`https://en.wikipedia.org/w/index.php?action=raw&title=${encodeURIComponent(title)}`)).text();
+    try {
+      const [squads, about] = await Promise.all([wiki(`${y} World Junior Ice Hockey Championships rosters`), wiki(`${y} World Junior Ice Hockey Championships`)]);
+      atJuniors = juniorSquad(squads);
+      const end = about.match(/\|\s*dates?\s*=.*?January\s*(?:&nbsp;)?(\d+)/i);
+      juniorsEnd = `${y}-01-${(end?.[1] || '5').padStart(2, '0')}`;
+    } catch (e) { console.warn('World Juniors squads failed', e.message); }
+  }
+  let bans = [];
+  try { bans = suspensions(await (await page('https://www.shl.se/disciplinarenden')).text(), Object.values(rosters).flat().map((p) => p.name)); } catch (e) { console.warn('suspensions failed', e.message); }
+
+  const seen = {}; // the last game each player was dressed for
+  for (const d of detailsByDate) for (const side of ['home', 'away']) for (const r of [...(d.box[side] || []), ...(d.gk[side] || [])]) if (r.id) seen[r.id] = d.start;
+  const after = (a, start) => !start || Date.parse(a.date.replace(' ', 'T')) > Date.parse(start.replace(' ', 'T')) + 2 * 36e5;
+  const born = Object.fromEntries([...cur.skaters, ...cur.goalies].map((p) => [p.id, Number((p.born || '').slice(0, 4))]));
+  for (const [code, L] of Object.entries(lineups)) {
+    const on = new Set([...Object.values(L.F).flat(), ...Object.values(L.D).flat(), ...L.G].map((p) => p.id));
+    for (const p of rosters[code] || []) {
+      if (on.has(p.id)) continue;
+      const ban = bans.find((b) => b.name === p.name);
+      if (juniorsEnd >= today && !(born[p.id] < y - 20) && atJuniors(p.name)) out[p.id] = shown.juniors(juniorsEnd);
+      else if (ban && ban.until >= today) out[p.id] = shown.ban(ban.until);
+      else {
+        const why = reasonFor(p, rosters[code], articles.filter((a) => (a.code === code || a.code === 'SHL') && after(a, seen[p.id])), today);
+        if (why && why.why !== 'jvm' && why.why !== 'avstängd') out[p.id] = shown.injury(why);
+        else if (ban && ban.until >= L.date) out[p.id] = { back: 1 }; // served since the team's latest game: not missing any more
+      }
+    }
+  }
+  console.log(`Absences: ${Object.values(out).filter((o) => o.r).length} explained, ${todoArt.length} new articles read (${artFails} failed), ${articles.length} kept`);
 }
 
 // Form: a skater's last five games as [goals, assists, Game Score per game] (the weights of gameScore in web/src/lib/stats.ts).
@@ -729,7 +797,7 @@ const core = {
   games, standings: cur.standings, sim, model,
   history: history.days,
   seasons: { [cur.label]: { skaters: markJuniors(strip(cur.skaters), curJr), goalies: markJuniors(strip(cur.goalies), curJr) }, [prev.label]: { skaters: markJuniors(strip(prev.skaters), prevJr), goalies: markJuniors(strip(prev.goalies), prevJr) } },
-  teamStats, form, lineups, rosters, headshots,
+  teamStats, form, lineups, out, rosters, headshots,
   pastStandings: Object.fromEntries(SEASONS.map((s) => [s.label, s.standings])),
   pastGames: SEASONS.slice(1).flatMap((s) => s.games.filter(isFinal).map((g) => [s.label, g.start.slice(0, 10), g.home, g.away, g.hs, g.as, g.ot || g.so ? 1 : 0])),
   recentClips: allClips.slice(0, 16),

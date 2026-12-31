@@ -140,6 +140,7 @@ export interface Core {
   recentClips?: GoalClip[]
   lineups: Record<string, Lineup>
   rosters: Record<string, RosterPlayer[]>
+  out?: Record<string, Out>
   history: Record<string, { played: number; t: Record<string, [number, number, number, number]> }> // per day: [top6, top10, gold, proj]
   seasonOrder: string[]
   pastStandings: Record<string, (Standing & { rank: number })[]>
@@ -167,6 +168,8 @@ export interface GoalClip extends Clip {
 
 export interface LineupPlayer { id: string | null; name: string; num?: number | null; pos?: string }
 export interface Lineup { F?: Record<string, LineupPlayer[]>; D?: Record<string, LineupPlayer[]>; G?: LineupPlayer[] }
+// Why a player is missing and for how long, in Swedish and English (absence.mjs). back: available again since the latest game
+export interface Out { r?: [string, string]; t?: [string, string]; d?: string; url?: string; jvm?: 1; back?: 1 }
 export interface RosterPlayer { id: string; name: string; num?: number | null; pos: string; nat?: string }
 
 // players.json
