@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Browser tests: pictures and reports are made on each machine (npm run test:base)
+tests/.*

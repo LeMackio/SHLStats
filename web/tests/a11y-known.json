@@ -1,0 +1,60 @@
+{
+ "aria-allowed-attr": {
+  "nexus": 12
+ },
+ "button-name": {
+  "nexus": 1
+ },
+ "color-contrast": {
+  "hem": 12,
+  "hem-follow": 44,
+  "kommande": 1,
+  "lag": 8,
+  "lag-gul": 19,
+  "lag-historia": 3,
+  "lag-trupp": 2,
+  "malvakt": 1,
+  "match": 2,
+  "match-handelser": 30,
+  "match-spelare": 3,
+  "matcher": 3,
+  "media": 6,
+  "nexus": 31,
+  "nexus-duell": 9,
+  "nyhet": 1,
+  "odds": 30,
+  "spelare": 5,
+  "statistik": 16,
+  "tabell": 7
+ },
+ "label-content-name-mismatch": {
+  "hem": 1,
+  "hem-follow": 1,
+  "kommande": 1,
+  "lag": 1,
+  "lag-gul": 1,
+  "lag-historia": 1,
+  "lag-trupp": 1,
+  "malvakt": 1,
+  "match": 1,
+  "match-handelser": 1,
+  "match-spelare": 3,
+  "matcher": 1,
+  "media": 1,
+  "nexus": 16,
+  "nexus-duell": 1,
+  "nyhet": 1,
+  "odds": 6,
+  "spelare": 1,
+  "statistik": 1,
+  "tabell": 3
+ },
+ "list": {
+  "hem": 1,
+  "hem-follow": 1
+ },
+ "nested-interactive": {
+  "nexus": 1,
+  "tabell": 1
+ }
+}
