@@ -7,7 +7,7 @@ import { Seg } from './Layout'
 import styles from './Leaders.module.css'
 import { Empty } from './Panel'
 import { OutlineLogo } from './Pieces'
-import { Portrait } from './Portrait'
+import { Bust } from './Portrait'
 import { SlideIndicator } from './SlideIndicator'
 import { PlayerLink, TeamBadge } from './TeamBadge'
 
@@ -78,8 +78,8 @@ export function Hottest({ team, title, small }: { team?: string; title: string; 
   return p ? <PlayerFeature title={title} p={p} value={`${form[p.id][0]}+${form[p.id][1]}`} label="på 5 matcher" small={small} /> : null
 }
 
-// A player on a card in the club's colour: the name and one big number, and beside them the photo in a darker panel that it fills
-// (Portrait cuts it to fit), over the club's crest, which draws itself like in a page header. The text is sized by its longest word. With a title it is a
+// A player on a card in the club's colour: the name and one big number, and beside them the player on a disc
+// (Bust), over the club's crest, which draws itself like in a page header. The text is sized by its longest word. With a title it is a
 // card of its own on the page; small is a lower one, with the number beside the name.
 export function PlayerFeature({ p, value, label, facts, title, seen = true, small = false, children }: { small?: boolean; p: LeaderRow; value: string; label: string; children?: ReactNode; facts?: [string, string | number][]; title?: string; seen?: boolean }) {
   const { teams } = useData()
@@ -92,7 +92,7 @@ export function PlayerFeature({ p, value, label, facts, title, seen = true, smal
         <a className={styles.name} href={`/spelare/${encodeURIComponent(p.id)}`}><span>{first}</span>{rest.join(' ')}</a>
         <span className={styles.meta}><TeamBadge code={p.team} />{p.team}{p.num ? ` · #${p.num}` : ''} · {POS_SHORT[p.pos] || 'F'}</span>
         <span className={styles.big}><b className="num"><CountUp text={value} dur={450} /></b><small>{label}</small></span>
-        <div className={styles.photo}><Portrait id={p.id} name={p.name} team={p.team} size="feat" /></div>
+        <Bust className={styles.photo} id={p.id} name={p.name} team={p.team} />
       </div>
       {!!facts?.length && <dl className={styles.facts}>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="num">{v}</dd></div>)}</dl>}
       {children && <div className={styles.band}>{children}</div>}

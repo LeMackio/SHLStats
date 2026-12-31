@@ -1,8 +1,8 @@
 /* A top list: the chosen player as a tall card in the club's colour, the ten of them in one column beside it */
 .wrap { display: grid; height: 100%; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 12px; }
 .feat { --club: color-mix(in oklab, var(--tc) 84%, #000); display: flex; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; border-radius: 16px; background: var(--club); color: #fff; container-type: inline-size; }
-/* The text to the left (--text wide), the photo's panel to the right */
-.feat { --photo: 46cqi; --side: 18px; --text: calc(100cqi - var(--photo) - var(--side) * 2); }
+/* The text to the left (--text wide), the player to the right */
+.feat { --photo: min(46cqi, 180px); --side: 18px; --text: calc(100cqi - var(--photo) - var(--side) * 2); }
 .main { position: relative; z-index: 0; display: flex; min-height: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: 9px; padding: 20px calc(var(--photo) + var(--side)) 18px var(--side); overflow: hidden; }
 .feat :global(.ref-mark-svg), .feat :global(.ref-mark) { top: 50%; left: 50%; height: 104%; opacity: .26; }
 .main h2 { margin: 0 0 auto; font: 600 18px/1.2 var(--display); letter-spacing: -.02em; }
@@ -13,20 +13,13 @@
 .big { display: grid; gap: 8px; margin-top: auto; }
 .big b { font: 600 clamp(38px, calc(var(--text) / var(--digits) / .58), 96px)/.8 var(--display); letter-spacing: -.06em; white-space: nowrap; }
 .big small { order: -1; color: rgba(255, 255, 255, .82); font-size: 13.5px; }
-.photo { position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: var(--photo); overflow: hidden; background: rgba(0, 0, 0, .26); }
-.photo > :global(.portrait) { position: absolute; inset: 0; width: auto; height: auto; aspect-ratio: auto; border-radius: 0; background: none; box-shadow: none; animation: step .32s var(--ease-standard); }
-.photo :global(.portrait) img { inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; translate: 0; filter: none; -webkit-mask-image: none; mask-image: none; }
-.photo :global(.portrait .ini) { inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, .35); font-size: calc(var(--photo) * .36); }
-/* The initials stand in for a missing photo only */
-.photo :global(.portrait) img:global(.in) + :global(.ini) { display: none; }
-/* Tall (beside a top list): the name over the whole card, and the panel in the photo's own shape in the corner under it */
+.photo { --bust: calc(var(--photo) - 14px); position: absolute; right: 14px; bottom: 14px; }
+/* Tall (beside a top list): the name over the whole card, the player large in the corner under it */
 @media (min-width: 701px) {
-  .feat:not(.own) { --photo: 58cqi; --text: calc(100cqi - var(--side) * 2); }
+  .feat:not(.own) { --photo: 62cqi; --text: calc(100cqi - var(--side) * 2); }
   .feat:not(.own) .main { padding-right: var(--side); }
-  .feat:not(.own) .photo { top: auto; aspect-ratio: 1 / 1.2; border-radius: 18px 0 0; }
   .feat:not(.own) .big b { font-size: clamp(34px, calc((100cqi - var(--photo) - var(--side) - 8px) / var(--digits) / .56), 88px); }
 }
-@keyframes step { from { opacity: 0; transform: translateX(14px); } }
 .facts { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 13px 18px 15px; background: color-mix(in oklab, var(--tc) 62%, #000); }
 .facts div { display: grid; gap: 5px; }
 .facts dt { color: rgba(255, 255, 255, .74); font-size: 12.5px; }
@@ -56,7 +49,6 @@
 /* A card of its own (Hem, the three stars) */
 .own { --photo: min(46cqi, 250px); --side: 20px; border-radius: var(--soft-radius); }
 .own .main { min-height: 280px; }
-.own:not(.small) .photo { top: auto; height: 100%; max-height: calc(var(--photo) * 1.35); } /* a stretched card must not stretch the photo */
 .own .big { margin-top: 10px; }
 .own .big b { font-size: clamp(38px, calc(var(--text) / var(--digits) / .58), 72px); }
 /* Low (two of them side by side above other cards): the number stands beside the name */
@@ -68,5 +60,4 @@
 .small .big { grid-row: 2 / 4; grid-column: 2; align-self: end; margin: 0; }
 .small .big b { font-size: clamp(34px, 8.4cqi, 54px); }
 @container (max-width: 500px) { .small .main { gap: 0 16px; } }
-@container (max-width: 420px) { .small .photo { width: 126px; } .small .main { padding-right: 140px; } }
-@media (prefers-reduced-motion: reduce) { .photo > :global(.portrait) { animation: none; } }
+@container (max-width: 420px) { .small .photo { --bust: 112px; } .small .main { padding-right: 134px; } }

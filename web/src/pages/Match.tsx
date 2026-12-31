@@ -170,7 +170,7 @@ function Summary({ d, done }: { d: GameDetails; done: boolean }) {
   const flow = chart && <Panel title="Matchbild"><Momentum d={d} /></Panel>
   const win = core.model && live && <Panel title="Vinstchans"><WinChart d={d} /></Panel>
   if (narrow) return <Cols><Col>{live && <FeedCard d={d} />}{goals}{stats}{done && <Report d={d} />}{done && <Stars d={d} />}{flow}{win}</Col></Cols>
-  const map = d.shots?.some((s) => s.x != null) && <Panel title="Skottkarta" more={{ href: `/match/${d.id}/skott`, label: 'Händelser' }}><div className="chart mid"><Rink d={d} /></div></Panel>
+  const map = d.shots?.some((s) => s.x != null) && <Panel title="Skottkarta"><div className="chart mid"><Rink d={d} /></div></Panel>
   const goalies = <MatchGoalies d={d} />, few = d.goals.length < 6, low = d.goals.length < 4 // the shorter the list of goals, the more cards under it
   const periods = d.periods.length > 0 && <Periods d={d} named={false} />
   const hl = d.hl && safeEmbed(d.hl.embed) ? <Panel title="Sammandrag"><ClipCard c={d.hl} title={`${d.home} ${d.hs}–${d.as} ${d.away}`} big /></Panel> : null

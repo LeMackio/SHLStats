@@ -431,7 +431,7 @@ for (const [gid, sg] of Object.entries(shotGames)) {
       const P = (eSk[shooter] ??= { sog: 0, g: 0, xg: 0, hd: 0, hdg: 0, dist: 0, long: 0 });
       P.sog++; P.g += sh.g; P.xg += xg; P.dist += sh.d;
       if (zone === 'hd') { P.hd++; P.hdg += sh.g; }
-      if (sh.g && !sh.en) P.long = Math.max(P.long, sh.d);
+      if (sh.g && !sh.en && sh.x <= 190) P.long = Math.max(P.long, sh.d);
     }
     if (!sh.en) { // goalie numbers only count shots with a goalie in net
       league.sa++; league.ga += sh.g; league.xga += xg; league[zone][0]++; league[zone][1] += sh.g;

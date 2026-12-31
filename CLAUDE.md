@@ -57,12 +57,12 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   with `--brand` or a tint of it, and Hem gets its card. The home page has no calendar: the strip already has every game.
 - `PlayerFeature` (`Leaders.tsx`) is the card for one highlighted player: club colour, crest outline, a big number and the photo. The
   owner calls it perfect, so use it wherever one player is put forward (top lists, `Hottest`, the three stars) instead of a new design.
-  Its photo fills a darker panel: `Portrait` cuts every photo to one shape with the head in the middle and equally large, however much the
-  club's photo shows. Text never lies over the photo; its size follows the longest word (`--word`, `--digits`).
+  The player stands on a disc (`Bust` in `Portrait.tsx`): the shoulders follow its edge, the head rises over it, and every head is equally
+  large, however much the club's photo shows. The owner turned down a square panel behind the photo. Text never lies over the photo; its size follows the longest word (`--word`, `--digits`).
 - A row that belongs to a player or a team lights up under the mouse and is clickable all over. The followed team's row is a fill, never an edge line.
 - The team page is two even rows of three cards. The owner found it cluttered with more: don't repeat there what the league pages show better.
 - A match has its tabs: Spelarstatistik shows both teams side by side from 1100 px, one line per player. Händelser (`Events.tsx`) is one list by
-  period, goals as slabs in club colour. Möten (`Meetings.tsx`, two teams since 1975) is only reached from a match; don't put it in the menu.
+  period, goals as slabs in club colour, beside one card with both teams' shooters. The shot map is on one tab only: Översikt, and Händelser on phones. Möten (`Meetings.tsx`, two teams since 1975) is only reached from a match; don't put it in the menu.
 - The owner finds big sections "zoomed in": keep charts a third of the page, tables one line per row, and Media's lists small.
 - `PageHead` holds the page's title with its controls or key figures beside it. On phones only the controls show.
 - From 701 px a rail (`Rail`) on the left, light or dark with the theme, is the only menu: search, the pages and the followed team
@@ -142,7 +142,9 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 ## Media and Nexus
 
 - `web/src/data/edge.ts` reads the shot file: every shot with its place and chance (xG), and `videosOf` for Media.
-  `HalfRink` draws the ice for both pages.
+  `HalfRink` draws the ice.
+- The feed's shot places hold as statistics but not goal by goal: some goals are logged by the centre line. Never draw a single goal's place
+  (Media had it; the owner had it removed), and leave out goals that aren't `isPlaced` where goals are ranked by distance or chance.
 - shl.se publishes no clips of saves, only goals and game highlights. Media's goalie list plays the game's highlights.
 - What a coming game means for the season (`g.st`, `lib/stakes.ts`) comes from the same simulated seasons as the odds, split by how the
   game ends (`simulate` in `model.mjs`). `history/odds.json` is what "Oddsen över tid" draws.

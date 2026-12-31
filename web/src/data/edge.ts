@@ -27,9 +27,13 @@ export const shotsOf = (E: Edge): Shot[] => E.shots.map((s, k) => {
 })
 export const metres = (s: { x: number; y: number }) => Math.hypot(s.x, s.y) / 10
 
+// The feed's places are right on the whole, but not for every goal: some are logged by the centre line (two goals in one game on the
+// very same spot). A goal on a goalie from outside the blue line is taken as a wrong place, and its distance and chance are not shown.
+export const isPlaced = (s: Shot) => !!s.en || s.x <= 190
+
 // Everything there is to watch: every goal of the season with its shot, and every goalie's night with the shots they faced.
 // shl.se publishes no videos of saves, so a goalie's night plays the game's highlights.
-export interface GoalVideo { kind: 'goal'; id: string; embed: string; thumb: string; date: string; gid: string; name: string; pid: string | null; goalie: string; team: string; opp: string; shot: Shot; gwg: boolean; ot: boolean; score?: [number, number] }
+export interface GoalVideo { kind: 'goal'; id: string; embed: string; thumb: string; date: string; gid: string; name: string; pid: string | null; goalie: string; team: string; opp: string; shot: Shot; gwg: boolean; ot: boolean; placed: boolean; score?: [number, number] }
 export interface GoalieNight { kind: 'night'; id: string; embed: string; thumb: string; date: string; gid: string; name: string; pid: string; team: string; opp: string; shots: Shot[]; saves: number; faced: number; above: number }
 export type Video = GoalVideo | GoalieNight
 
@@ -38,7 +42,7 @@ export function videosOf(E: Edge, M: MediaData, core: Core): { goals: GoalVideo[
   const info = new Map(M.clips.map((c) => [c.embed, c])), hl = new Map(M.highlights.map((h) => [h.gid, h]))
   const goals: GoalVideo[] = shots.filter((s) => s.g && s.clip >= 0 && s.game).map((s) => {
     const [embed, thumb] = E.clips[s.clip], c = info.get(embed)
-    return { kind: 'goal', id: embed, embed, thumb, date: c?.date ?? s.game![3], gid: s.game![0], name: c?.scorer?.name ?? name.get(s.sh ?? '') ?? 'Okänd', pid: s.sh, goalie: name.get(s.gk ?? '') ?? '', team: s.team, opp: s.opp!, shot: s, gwg: !!c?.gwg, ot: c?.p === 4, score: c?.score }
+    return { kind: 'goal', id: embed, embed, thumb, date: c?.date ?? s.game![3], gid: s.game![0], name: c?.scorer?.name ?? name.get(s.sh ?? '') ?? 'Okänd', pid: s.sh, goalie: name.get(s.gk ?? '') ?? '', team: s.team, opp: s.opp!, shot: s, gwg: !!c?.gwg, ot: c?.p === 4, placed: isPlaced(s), score: c?.score }
   })
   const per = new Map<string, Shot[]>()
   for (const s of shots) if (s.gk && s.game && !s.en) { const k = `${s.gk}|${s.game[0]}`; per.set(k, [...(per.get(k) || []), s]) }

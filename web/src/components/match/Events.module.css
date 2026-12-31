@@ -21,7 +21,10 @@
 .shot { min-height: 36px; }
 .shot .who { grid-template-columns: auto auto; justify-content: space-between; align-items: center; }
 .none { margin: 0; padding: 6px 12px; color: var(--muted); font-size: 14px; }
-.shooters { display: grid; align-content: start; }
+/* Both teams beside each other. The rows share the height that is left, up to a limit */
+.shooters { display: grid; height: 100%; max-height: calc(var(--rows) * 62px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.shooters > div { container-type: inline-size; }
+.shooters table { height: 100%; }
+.blank td { border-color: transparent !important; }
 @media (max-width: 700px) { .row { grid-template-columns: 38px 22px minmax(0, 1fr) auto; gap: 9px; padding-inline: 10px; } .right { gap: 8px; } .goal .right b { font-size: 21px; } }
 @container (max-width: 420px) { .extra { display: none; } }
-@media (min-width: 701px) and (max-width: 1240px) { .page :global(.cols) > :nth-child(3) { align-items: flex-start; } .page :global(.cols) > :nth-child(3) > * { flex: 1 1 0; } .page :global(table.pertab) :is(th, td) { padding-inline: 3px; } }

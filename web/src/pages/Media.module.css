@@ -1,4 +1,4 @@
-/* ---------- The stage: the video, and beside it the shot drawn on the ice in the club's colour ---------- */
+/* ---------- The stage: the video, and beside it the player on the club's colour ---------- */
 .stage { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(250px, 1fr); overflow: hidden; border-radius: 20px; background: color-mix(in oklab, var(--tc) 84%, #000); color: #fff; transition: background-color var(--duration-considered) var(--ease-standard); }
 .screen { position: relative; width: 100%; min-height: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #0a0a0a; }
 .screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -16,9 +16,7 @@
 .who > a:hover { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 4px; }
 .meta { display: flex; text-decoration: none !important; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: rgba(255, 255, 255, .8); font-size: 14px; }
 .meta :global(.tb) { width: 24px; height: 24px; }
-.ice { flex: 1; display: grid; min-height: 0; place-items: center; }
-.ice > svg { max-width: 260px; max-height: 210px; }
-.trail { stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 7; }
+.player { --bust: min(62%, 230px); display: grid; min-height: 0; flex: 1; place-items: center; }
 .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .nums > span { display: grid; gap: 5px; padding: 9px 10px; border-radius: 12px; background: rgba(0, 0, 0, .24); }
 .nums b { font: 600 clamp(15px, 1vw, 19px)/1 var(--display); letter-spacing: -.04em; white-space: nowrap; }
@@ -53,7 +51,7 @@
   .thumb :global(.tb) { display: none; }
 }
 @media (max-width: 1240px) { .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .thumb :global(.tb) { display: block; } }
-@media (max-width: 980px) { .stage { grid-template-columns: minmax(0, 1.7fr) minmax(230px, 1fr); } .panel { padding: 14px; } .ice > svg { max-height: 130px; } .find { grid-template-columns: repeat(3, minmax(0, 1fr)); } .find > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 980px) { .stage { grid-template-columns: minmax(0, 1.7fr) minmax(230px, 1fr); } .panel { padding: 14px; } .player { --bust: 104px; } .find { grid-template-columns: repeat(3, minmax(0, 1fr)); } .find > :first-child { grid-column: 1 / -1; } }
 @media (max-width: 700px) {
   .stage { grid-template-columns: minmax(0, 1fr); border-radius: 18px; }
   .panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; padding: 12px 14px; }

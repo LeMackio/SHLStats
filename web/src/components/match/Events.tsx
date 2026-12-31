@@ -15,7 +15,7 @@ import { pairFills } from '@/lib/teams'
 import type { GameDetails, GoalEvent, PenaltyEvent } from '@/lib/types'
 import { useNarrow } from '@/lib/useNarrow'
 import styles from './Events.module.css'
-import { Periods, Rink } from './MatchParts'
+import { Rink } from './MatchParts'
 
 type Side = 'home' | 'away'
 type Item = { p: number; t: string; side: Side; goal?: GoalEvent; pen?: PenaltyEvent; ev?: LiveEvent }
@@ -103,33 +103,45 @@ function EventList({ d }: { d: GameDetails }) {
 }
 
 // Every player with an attempt: goals, on goal, wide and blocked
-function ShooterTable({ d, side }: { d: GameDetails; side: Side }) {
-  const who = useIds(d), by = new Map<string, { name: string; g: number; on: number; miss: number; block: number }>()
+type Shooter = { name: string; g: number; on: number; miss: number; block: number }
+const total = (r: Shooter) => r.on + r.miss + r.block
+function shootersOf(d: GameDetails, side: Side): Shooter[] {
+  const by = new Map<string, Shooter>()
   const of = (name: unknown) => { const k = normName(String(name)); if (!by.has(k)) by.set(k, { name: String(name), g: 0, on: 0, miss: 0, block: 0 }); return by.get(k)! }
   for (const g of d.goals) if (g.p < 5 && g.team === side && g.scorer) { const r = of(g.scorer.name); r.g++; r.on++ }
   for (const e of d.ev || []) if (e.side === side && e.player && e.p < 5) { if (e.type === 'shot') of(e.player).on++; else if (e.type === 'miss') of(e.player).miss++; else if (e.type === 'block') of(e.player).block++ }
-  const total = (r: { on: number; miss: number; block: number }) => r.on + r.miss + r.block
-  const rows = [...by.values()].sort((a, b) => total(b) - total(a) || b.on - a.on)
+  return [...by.values()].sort((a, b) => total(b) - total(a) || b.on - a.on)
+}
+// fill: at least so many rows, so two tables beside each other keep their rows on the same lines
+function ShooterTable({ d, side, rows, fill = 0 }: { d: GameDetails; side: Side; rows: Shooter[]; fill?: number }) {
+  const who = useIds(d)
   if (!rows.length) return <Empty>Inga skott ännu.</Empty>
   return (
     <table className="t tight">
       <thead><tr><th className="l"><TeamBadge code={d[side]} /></th><th title="Mål">Mål</th><th title="Skott på mål, målen inräknade">På mål</th><th className={styles.extra} title="Skott utanför">Utanför</th><th className={styles.extra} title="Skott som täcktes på vägen">Täckta</th><th title="Alla skottförsök">Totalt</th></tr></thead>
-      <tbody>{rows.map((r) => <tr key={r.name}><td className="l">{who(r.name, side)}</td><td>{r.g || <span className="faint">0</span>}</td><td>{r.on}</td><td className={styles.extra}>{r.miss}</td><td className={styles.extra}>{r.block}</td><td className="hl">{total(r)}</td></tr>)}</tbody>
+      <tbody>
+        {rows.map((r) => <tr key={r.name}><td className="l">{who(r.name, side)}</td><td>{r.g || <span className="faint">0</span>}</td><td>{r.on}</td><td className={styles.extra}>{r.miss}</td><td className={styles.extra}>{r.block}</td><td className="hl">{total(r)}</td></tr>)}
+        {Array.from({ length: Math.max(0, fill - rows.length) }, (_, i) => <tr key={i} className={styles.blank} aria-hidden="true"><td colSpan={6} /></tr>)}
+      </tbody>
     </table>
   )
 }
 
-// Händelser: what happened, minute by minute, with where the shots came from and who took them beside it
+// Händelser: what happened, minute by minute, and beside it who took the shots, both teams in one card. The shot map is on Översikt,
+// except on phones, where it only fits here.
 export function MatchEvents({ d }: { d: GameDetails }) {
   const narrow = useNarrow(), [side, setSide] = useTeamSide()
   const [hb, ab] = pairFills(d.home, d.away)
-  const map = [...d.shots, ...d.goals].some((s) => s.x != null) && <Panel title="Skottkarta"><div className="chart mid"><Rink d={d} /></div></Panel>
-  const shooters = !!d.ev?.length, of = (s: Side) => <Panel title="Skott per spelare"><div className={styles.shooters}><ShooterTable d={d} side={s} /></div></Panel>
+  const home = shootersOf(d, 'home'), away = shootersOf(d, 'away'), most = Math.max(home.length, away.length)
+  const map = narrow && [...d.shots, ...d.goals].some((s) => s.x != null) && <Panel title="Skottkarta"><div className="chart mid"><Rink d={d} /></div></Panel>
+  const shooters = !!d.ev?.length && <Panel title="Skott per spelare" className="grow-card">{narrow
+    ? <TeamToggle home={d.home} away={d.away} side={side} setSide={setSide} panes={{ home: <ShooterTable d={d} side="home" rows={home} />, away: <ShooterTable d={d} side="away" rows={away} /> }} />
+    : <div className={styles.shooters} style={{ '--rows': most + 1 } as CSSProperties}>{([['home', home], ['away', away]] as const).map(([s, rows]) => <div key={s}><ShooterTable d={d} side={s} rows={rows} fill={most} /></div>)}</div>}</Panel>
   return (
     <div className={styles.page} style={{ '--hb': hb, '--ab': ab } as CSSProperties}>
-      {narrow
-        ? <Cols><Col><EventList d={d} />{map}{shooters && <Panel title="Skott per spelare"><TeamToggle home={d.home} away={d.away} side={side} setSide={setSide} panes={{ home: <ShooterTable d={d} side="home" />, away: <ShooterTable d={d} side="away" /> }} /></Panel>}</Col></Cols>
-        : <Cols><Col><EventList d={d} /></Col><Col>{map}{shooters && of('home')}</Col><Col><Periods d={d} named={false} />{shooters && of('away')}</Col></Cols>}
+      {narrow ? <Cols><Col><EventList d={d} />{map}{shooters}</Col></Cols>
+        : shooters ? <Cols w="minmax(0, 1fr) minmax(0, 1.7fr)"><Col><EventList d={d} /></Col><Col>{shooters}</Col></Cols>
+          : <EventList d={d} />}
     </div>
   )
 }

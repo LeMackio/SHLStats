@@ -1,12 +1,11 @@
-import { motion, useReducedMotion } from 'motion/react'
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { Select } from '@/components/arc/select/select'
 import { CountUp } from '@/components/site/CountUp'
-import { at, HalfRink } from '@/components/site/HalfRink'
 import { PageHead, Seg } from '@/components/site/Layout'
 import { Empty, PageState, Panel, RoundButton, Skeleton } from '@/components/site/Panel'
 import { ClipCard } from '@/components/site/Pieces'
+import { Bust } from '@/components/site/Portrait'
 import { TeamBadge } from '@/components/site/TeamBadge'
 import { useData } from '@/data/context'
 import { edgeFile, metres, videosOf, type Edge, type GoalVideo, type Video } from '@/data/edge'
@@ -19,7 +18,7 @@ import type { MediaData } from '@/lib/types'
 import { useNarrow } from '@/lib/useNarrow'
 import styles from './Media.module.css'
 
-// Media: a stage with one goal or goalie at a time and the shot drawn beside it, then highlights packages, then a search
+// Media: a stage with one goal or goalie at a time and the player beside it, then highlights packages, then a search
 // through every goal of the season
 export function MediaPage({ range }: { range: string }) {
   const M = useFile(mediaFile), E = useFile(edgeFile)
@@ -36,7 +35,7 @@ const versus = (v: Video) => `${v.team} mot ${v.opp}`
 // Best goals: how hard the chance was (its place among all of them by xG) with a little extra for winners, overtime and goals
 // scored short-handed. One per player and at most two per game, so the list stays varied.
 function bestOf(goals: GoalVideo[]) {
-  const real = goals.filter((g) => !g.shot.en), order = [...real].sort((a, b) => b.shot.xg - a.shot.xg), place = new Map(order.map((g, i) => [g.id, i / Math.max(1, order.length - 1)]))
+  const real = goals.filter((g) => !g.shot.en && g.placed), order = [...real].sort((a, b) => b.shot.xg - a.shot.xg), place = new Map(order.map((g, i) => [g.id, i / Math.max(1, order.length - 1)]))
   const weight = (g: GoalVideo) => place.get(g.id)! * 2 + (g.gwg || g.ot || g.shot.str === 2 ? 0.45 : 0)
   const out: GoalVideo[] = [], perGame: Record<string, number> = {}, who = new Set<string>()
   for (const g of real.sort((a, b) => weight(b) - weight(a))) {
@@ -54,7 +53,7 @@ function Media({ M, E, want }: { M: MediaData; E: Edge; want: string }) {
   const [list, setList] = useState<List>('best')
   const lastDay = (goals[0]?.date ?? todayStr()).slice(0, 10), since = new Date(Date.parse(lastDay) - 6 * 864e5).toISOString().slice(0, 10)
   const inRange = (v: { date: string }) => range === 'dag' ? v.date.startsWith(lastDay) : range === 'vecka' ? v.date.slice(0, 10) >= since : true
-  const pool = goals.filter((v) => inRange(v) && (range !== 'lag' || v.team === fav)), open = pool.filter((g) => !g.shot.en)
+  const pool = goals.filter((v) => inRange(v) && (range !== 'lag' || v.team === fav)), open = pool.filter((g) => !g.shot.en && g.placed)
   const shown: Video[] = list === 'best' ? bestOf(pool)
     : list === 'dream' ? [...open].sort((a, b) => a.shot.xg - b.shot.xg).slice(0, 10)
       : list === 'long' ? [...open].sort((a, b) => metres(b.shot) - metres(a.shot)).slice(0, 10)
@@ -106,7 +105,7 @@ function Stage({ videos, list, setList }: { videos: Video[]; list: List; setList
               {v.pid ? <a href={`/spelare/${encodeURIComponent(v.pid)}`}>{v.name}</a> : <b>{v.name}</b>}
               <a className={styles.meta} href={`/match/${v.gid}`}><TeamBadge code={v.team} />{versus(v)}<span>{fmtDay(v.date)}</span></a>
             </div>
-            {!narrow && <div className={styles.ice}><Ice key={v.id} v={v} /></div>}
+            {!narrow && <div className={styles.player}><Bust id={v.pid} name={v.name} team={v.team} /></div>}
             <div className={styles.nums}>
               {(v.kind === 'goal'
                 ? [[chance(v.shot.xg), 'Chans'], [`${dec(metres(v.shot), 1)} m`, 'Avstånd'], v.score ? [`${v.score[0]}–${v.score[1]}`, v.gwg ? 'Avgörande' : ['Ställning', 'Powerplay', 'Boxplay'][v.shot.str]] : [['5–5', 'PP', 'BP'][v.shot.str], 'Spelläge']]
@@ -129,34 +128,6 @@ function Stage({ videos, list, setList }: { videos: Video[]; list: List; setList
   )
 }
 
-// The shot on the ice: the puck flies from where it was hit into the net, once. For a goalie, every shot of the night lands: saves
-// as dots, goals against as rings.
-function Ice({ v }: { v: Video }) {
-  const reduced = useReducedMotion()
-  if (v.kind === 'night') {
-    const near = v.shots.filter((s) => s.x > -36 && s.x < 196)
-    return (
-      <HalfRink label={`${v.saves} räddningar på ${v.faced} skott`}>
-        {near.map((s, i) => {
-          const p = at(s)
-          return <motion.circle key={s.k} {...p} r={s.g ? 6 : 4 + s.xg * 16} fill={s.g ? 'transparent' : '#fff'} stroke="#fff" strokeWidth={s.g ? 3 : 0}
-            initial={reduced ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.25 + i * 0.03, type: 'spring', stiffness: 520, damping: 24 }} />
-        })}
-      </HalfRink>
-    )
-  }
-  const from = at({ x: Math.min(v.shot.x, 230), y: v.shot.y }), to = { cx: 150, cy: 35 }
-  const flight = { delay: 0.55, duration: 0.22 + metres(v.shot) * 0.014, ease: 'linear' as const }
-  return (
-    <HalfRink depth={Math.max(200, Math.min(240, v.shot.x + 24))} label={`Skottet från ${dec(metres(v.shot), 1)} m`}>
-      <motion.line className={styles.trail} x1={from.cx} y1={from.cy} initial={reduced ? false : { x2: from.cx, y2: from.cy }} animate={{ x2: to.cx, y2: to.cy }} transition={flight} />
-      <motion.circle {...from} r="9" fill="transparent" stroke="#fff" strokeWidth="3" initial={reduced ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: 'spring', stiffness: 420, damping: 20 }} />
-      <motion.circle r="7" fill="#fff" initial={reduced ? false : from} animate={to} transition={flight} />
-      {!reduced && <motion.circle cx={to.cx} cy={to.cy} fill="none" stroke="#fff" initial={{ r: 8, strokeWidth: 6, opacity: 0 }} animate={{ r: [8, 46], strokeWidth: [6, 0], opacity: [1, 1] }} transition={{ delay: flight.delay + flight.duration, duration: 0.55, ease: 'easeOut' }} />}
-    </HalfRink>
-  )
-}
-
 type What = 'all' | 'pp' | 'sh' | 'en' | 'dream' | 'gwg' | 'hl'
 // Search: every goal of the season and every highlights package, by player, goalie or team. Only a first page shows.
 function Find({ goals, M }: { goals: GoalVideo[]; M: MediaData }) {
@@ -169,10 +140,11 @@ function Find({ goals, M }: { goals: GoalVideo[]; M: MediaData }) {
   const [n, setN] = useState(STEP)
   const words = normName(q).split(/\s+/).filter(Boolean)
   const hit = (...text: string[]) => { const all = normName(text.join(' ')); return words.every((w) => all.includes(w)) }
-  const fits: Record<What, (g: GoalVideo) => boolean> = { all: () => true, pp: (g) => g.shot.str === 1, sh: (g) => g.shot.str === 2, en: (g) => !!g.shot.en, dream: (g) => !g.shot.en && g.shot.xg < 0.04, gwg: (g) => g.gwg, hl: () => false }
+  const fits: Record<What, (g: GoalVideo) => boolean> = { all: () => true, pp: (g) => g.shot.str === 1, sh: (g) => g.shot.str === 2, en: (g) => !!g.shot.en, dream: (g) => !g.shot.en && g.placed && g.shot.xg < 0.04, gwg: (g) => g.gwg, hl: () => false }
   const found = what === 'hl'
     ? M.highlights.filter((h) => (team === 'ALL' || h.home === team || h.away === team) && hit(h.home, h.away, tName(h.home), tName(h.away))).map((h) => ({ id: h.gid, c: h, title: `${h.home} ${h.hs}–${h.as} ${h.away}`, sub: fmtDay(h.date) }))
     : goals.filter((g) => fits[what](g) && (team === 'ALL' || g.team === team) && hit(g.name, g.goalie, g.team, g.opp, tName(g.team), tName(g.opp)))
+      .filter((g) => sort === 'new' || g.placed)
       .sort((a, b) => sort === 'hard' ? a.shot.xg - b.shot.xg : sort === 'long' ? metres(b.shot) - metres(a.shot) : 0)
       .map((g) => ({ id: g.id, c: g, title: g.name, sub: <>{versus(g)}<span>{sort === 'long' ? `${dec(metres(g.shot), 1)} m` : sort === 'hard' ? `${chance(g.shot.xg)} chans` : fmtDay(g.date)}</span></> }))
   const reset = <T,>(f: (v: T) => void) => (v: T) => { f(v); setN(STEP) }

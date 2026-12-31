@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useData } from '@/data/context'
 import { initials } from '@/lib/format'
 import { tColor } from '@/lib/teams'
+import styles from './Portrait.module.css'
 
 // Player photos come in two kinds: cut-outs (transparent around the player) and photos with a studio background
 // (grey, sometimes white). For the leader cards the background is removed so they all match: starting from the
@@ -56,12 +57,12 @@ function cleanPortrait(img: HTMLImageElement, url: string): string {
   return cv.toDataURL('image/png')
 }
 
-// The photos show anything from a face to the whole upper body, and many end in a straight cut at the shoulders. On the cards the
-// photo fills a panel of its own, so it is cut here to suit that player: the head in the middle and as large as everyone else's,
-// and only as wide as the photo reaches on both sides, so the shoulders always run into the panel's edges. Every picture gets the same shape. Halfway down a head
+// The photos show anything from a face to the whole upper body, and many end in a straight cut at the shoulders. A Bust hides that:
+// the shoulders are cut by a disc and the head rises over it. The picture is cut here to suit that player: the head in the middle and as
+// large as everyone else's, and only as wide as the photo reaches on both sides, so the shoulders always fill the disc. Halfway down a head
 // its height so far is about 0.65 of its width, which finds the head in any cut-out.
 const FRAMED = new Map<string, string>()
-const HALF = 0.95, SHAPE = 1.2, AIR = 0.14 // half the width in head widths, height per width, and the air over the head in head widths
+const HALF = 0.95, SHAPE = 1.12, AIR = 0.04 // SHAPE: also in Portrait.module.css. half the width in head widths, height per width, and the air over the head in head widths
 function frame(img: HTMLImageElement): string | null {
   const W = img.naturalWidth, H = img.naturalHeight, k = Math.min(1, 200 / W), w = Math.round(W * k), h = Math.round(H * k)
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h
@@ -104,6 +105,11 @@ type PortraitProps = { id?: string | null; name: string; team: string; size?: ''
 // A new player starts afresh (keyed), so the old photo never lingers while the new one loads.
 export function Portrait(props: PortraitProps) {
   return <PortraitImg key={`${props.id}|${props.size}`} {...props} />
+}
+
+// A player on a disc: the shoulders follow its edge and the head rises over it. As wide as --bust.
+export function Bust({ className = '', ...p }: Omit<PortraitProps, 'size'> & { className?: string }) {
+  return <div className={`${styles.bust} ${className}`}><Portrait {...p} size="feat" /></div>
 }
 
 function PortraitImg({ id, name, team, size = '' }: PortraitProps) {
