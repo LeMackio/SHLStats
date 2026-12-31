@@ -2,7 +2,7 @@ import { pick } from '@/i18n'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Col, Cols, Seg } from '@/components/site/Layout'
 import { Empty, Panel } from '@/components/site/Panel'
-import { PlayerLink, TeamBadge } from '@/components/site/TeamBadge'
+import { PlayerLink, Surface, TeamBadge } from '@/components/site/TeamBadge'
 import { TeamToggle } from '@/components/site/TeamToggle'
 import { useData } from '@/data/context'
 import type { LiveEvent } from '@/data/live'
@@ -60,11 +60,12 @@ function Row({ x, d, who }: { x: Item; d: GameDetails; who: ReturnType<typeof us
     if (ev.type === 'so') { sub = ev.goal ? pick('Mål', 'Goal') : 'Miss'; const s = ev.score; right = s && <b className="num">{s[0]}–{s[1]}</b> }
     else sub = ({ gk: x.p === 1 && x.t === '00:00' ? 'Startar i mål' : 'Går in i mål', timeout: 'Timeout', shot: 'Skott på mål', miss: 'Skott utanför', block: 'Täckt skott' } as Record<string, string>)[ev.type]
   }
+  const fill = pairFills(d.home, d.away)[x.side === 'home' ? 0 : 1]
   const shot = ev && SHOTS.includes(ev.type)
   return (
-    <li className={`${styles.row} ${goal || ev?.goal ? `${styles.goal} on-club` : ''} ${shot ? styles.shot : ''}`} style={{ '--c': `var(--${x.side === 'home' ? 'hb' : 'ab'})` } as CSSProperties}>
+    <li className={`${styles.row} ${goal || ev?.goal ? styles.goal : ''} ${shot ? styles.shot : ''}`} style={{ '--c': `var(--${x.side === 'home' ? 'hb' : 'ab'})` } as CSSProperties}>
       <span className={`${styles.t} num`}>{x.p >= 5 ? `${ev?.n ?? ''}` : x.t}</span>
-      <TeamBadge code={d[x.side]} />
+      <Surface.Provider value={goal || ev?.goal ? fill : null}><TeamBadge code={d[x.side]} /></Surface.Provider>
       <span className={styles.who}><span>{main}</span><small>{sub}</small></span>
       <span className={styles.right}>{right}</span>
     </li>

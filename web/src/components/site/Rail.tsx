@@ -1,7 +1,8 @@
 import { useData } from '@/data/context'
 import { navKey, segOf } from '@/lib/router'
+import { onCard } from '@/lib/teams'
 import { Icon } from './Icon'
-import { TeamBadge } from './TeamBadge'
+import { Surface, TeamBadge } from './TeamBadge'
 
 // The pages, in the same order as the phone menu
 const ITEMS: [string, string, string][] = [
@@ -26,7 +27,7 @@ export function Rail({ path, onSearch }: { path: string; onSearch: () => void })
     <nav className="rail" aria-label="Sidor">
       <button className="rail-i" aria-label="Sök spelare, lag eller sida" aria-keyshortcuts="Control+K Meta+K /" onClick={onSearch}><Icon name="search" /><span className="rail-t">Sök</span></button>
       {ITEMS.map(([key, label, icon]) => link(key, key, label, <Icon name={icon} />))}
-      {fav && teams[fav] && link('team', `lag/${fav}`, tName(fav), <TeamBadge code={fav} />)}
+      {fav && teams[fav] && link('team', `lag/${fav}`, tName(fav), <Surface.Provider value={onTeam ? onCard(fav) : null}><TeamBadge code={fav} /></Surface.Provider>)}
     </nav>
   )
 }

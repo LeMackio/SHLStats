@@ -4,11 +4,11 @@ import { liveClock, loadLive, pollLive, type LiveData } from '@/data/live'
 import { fmtDay, fmtTime, oddsTxt, pctTxt, todayStr } from '@/lib/format'
 import { ordinal } from '@/lib/game'
 import { liveTable } from '@/lib/liveTable'
-import { clubCover } from '@/lib/teams'
+import { clubCover, coverColor } from '@/lib/teams'
 import { isFinal, isLive, type Game } from '@/lib/types'
 import { Form } from './Form'
 import { RollNumber } from './RollNumber'
-import { Avatar, TeamBadge } from './TeamBadge'
+import { Avatar, TeamBadge, Surface } from './TeamBadge'
 import styles from './TeamNow.module.css'
 
 const dayTxt = (g: Game) => {
@@ -62,7 +62,7 @@ export function TeamNow({ f }: { f: string }) {
     )
   }
   return (
-    <div className={`${styles.card} on-club`} style={clubCover(f)}>
+    <Surface.Provider value={coverColor(f)}><div className={styles.card} style={clubCover(f)}>
       <a className={styles.name} href={`/lag/${f}`}>{tName(f)}<TeamBadge code={f} size="xl" /></a>
       {me && (
         <dl className={styles.stand}>
@@ -78,6 +78,6 @@ export function TeamNow({ f }: { f: string }) {
           {top.map((p) => <li key={p.id}><a href={`/spelare/${encodeURIComponent(p.id)}`}><Avatar id={p.id} name={p.name} team={f} eager /><b>{p.name}</b><span className="num">{p.pts}</span></a></li>)}
         </ol>
       </div>
-    </div>
+    </div></Surface.Provider>
   )
 }

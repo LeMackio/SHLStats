@@ -1,16 +1,19 @@
-import { useState } from 'react'
+import { createContext, useContext, useState } from 'react'
 import { useData } from '@/data/context'
 import { initials } from '@/lib/format'
-import { TC, tColor } from '@/lib/teams'
+import { needsRim, TC, tColor } from '@/lib/teams'
+
+// The club colour the badges inside lie on: one that would sink into it gets a thin white outline
+export const Surface = createContext<string | null>(null)
 
 // Team badge: the club logo, or the code on the club colour when there is no logo (or it fails to load)
 export function TeamBadge({ code, size = '' }: { code: string; size?: '' | 'md' | 'lg' | 'xl' }) {
   const { teams, tName } = useData()
-  const [broken, setBroken] = useState(false)
+  const [broken, setBroken] = useState(false), on = useContext(Surface)
   const [bg, fg] = TC[code] || ['#5b6b7e', '#fff']
   const logo = !broken && teams[code]?.logo
   return (
-    <span className={`tb ${size} ${logo ? 'logo' : ''}`} style={{ '--tc': bg, '--tt': fg } as React.CSSProperties} title={tName(code)}>
+    <span className={`tb ${size} ${logo ? 'logo' : ''} ${on && needsRim(code, on) ? 'rim' : ''}`} style={{ '--tc': bg, '--tt': fg } as React.CSSProperties} title={tName(code)}>
       <span className="tb-t">{code}</span>
       {logo && <img src={logo} alt="" loading="lazy" onError={() => setBroken(true)} />}
     </span>

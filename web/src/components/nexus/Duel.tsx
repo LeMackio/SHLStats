@@ -1,14 +1,15 @@
+import type { CSSProperties } from 'react'
 import { Select } from '@/components/arc/select/select'
 import { Cmp, CmpRow } from '@/components/match/MatchParts'
 import { CountUp } from '@/components/site/CountUp'
 import { Panel, RoundButton } from '@/components/site/Panel'
-import { TeamBadge } from '@/components/site/TeamBadge'
+import { Surface, TeamBadge } from '@/components/site/TeamBadge'
 import { useData } from '@/data/context'
 import type { Edge } from '@/data/edge'
 import { dec, sum } from '@/lib/format'
 import { expectedGoals } from '@/lib/match'
 import { useKeptState } from '@/lib/pageState'
-import { clubCover, pairColors } from '@/lib/teams'
+import { pairColors, pairFills } from '@/lib/teams'
 import styles from './Nexus.module.css'
 
 const pois = (l: number) => { const o: number[] = []; let p = Math.exp(-l); for (let k = 0; k <= 10; k++) { o.push(p); p *= l / (k + 1) } return o }
@@ -21,12 +22,12 @@ export function Duel({ E }: { E: Edge }) {
   const [h, a] = pair, [lh, la] = expectedGoals(core.model, h, a), ph = pois(lh), pa = pois(la)
   const at = (test: (i: number, j: number) => boolean) => sum(ph.flatMap((x, i) => pa.map((y, j) => (test(i, j) ? x * y : 0))))
   const win = at((i, j) => i > j), draw = at((i, j) => i === j), loss = at((i, j) => i < j), all = win + draw + loss, total = (win + draw * lh / (lh + la)) / all
-  const [hc, ac] = pairColors(h, a), top = Math.max(...ph.slice(0, 7).flatMap((x) => pa.slice(0, 7).map((y) => x * y)))
+  const [hb, ab] = pairFills(h, a), [hc, ac] = pairColors(h, a), top = Math.max(...ph.slice(0, 7).flatMap((x) => pa.slice(0, 7).map((y) => x * y)))
   const opts = [...codes].sort((x, y) => tName(x).localeCompare(tName(y), 'sv')).map((c) => ({ value: c, label: tName(c) }))
   const T = (c: string) => core.teamStats[c] || ({} as Record<string, number>), X = (c: string) => E.teams[c] || [], S = (c: string) => core.standings.find((r) => r.code === c)!
   const row = (label: string, f: (c: string) => number, digits = 2, lowerBetter = false) => { const x = f(h) || 0, y = f(a) || 0; return <CmpRow key={label} label={label} h={dec(x, digits)} a={dec(y, digits)} hv={x} av={y} lowerBetter={lowerBetter} /> }
-  const half = (c: string, p: number, l: number) => (
-    <div className={`${styles.half} on-club`} style={clubCover(c)}><span><TeamBadge code={c} size="lg" />{tName(c)}</span><b className="num"><CountUp text={`${Math.round(p * 100)} %`} dur={500} /></b><small>{dec(l, 2)} förväntade mål</small></div>
+  const half = (c: string, p: number, l: number, bg: string) => (
+    <Surface.Provider value={bg}><div className={styles.half} style={{ '--tc': bg } as CSSProperties}><span><TeamBadge code={c} size="lg" />{tName(c)}</span><b className="num"><CountUp text={`${Math.round(p * 100)} %`} dur={500} /></b><small>{dec(l, 2)} förväntade mål</small></div></Surface.Provider>
   )
   return (
     <>
@@ -37,7 +38,7 @@ export function Duel({ E }: { E: Edge }) {
           <Select label="Bortalag" value={a} onValueChange={(v) => setPair([v === h ? a : h, v])} options={opts} />
         </div>
       </Panel>
-      <section className={styles.versus} aria-label="Vinstchans">{half(h, total, lh)}{half(a, 1 - total, la)}</section>
+      <section className={styles.versus} aria-label="Vinstchans">{half(h, total, lh, hb)}{half(a, 1 - total, la, ab)}</section>
       <div className="ov-row r-two">
         <Panel title="Resultatens chans">
           <div className={styles.matrix}>

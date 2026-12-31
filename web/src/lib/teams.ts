@@ -46,7 +46,14 @@ const covers = (code: string) => (TC[code] || [NONE]).filter((c) => inkOn(c) ===
 export const coverColor = (code: string) => (covers(code)[0] || NONE).replace('#000000', BLACK)
 // The crest drawn as outlines on it: a light tint of the club's colour, or the yellow itself on black
 export const outlineOf = (code: string) => (inkOn(tColor(code)) === '#ffffff' ? mixHex(tColor(code), '#ffffff', 0.45) : tColor(code))
+// The colours of the crests' outer edge that some background here can swallow, read from the logos. A crest gets a thin white outline
+// only on a colour like its own edge: Färjestad's green on green, but not Djurgården's gold on blue.
+const EDGE: Record<string, string> = { FBK: '#008e52', FHC: '#00573f', HV71: '#002d59', IFB: '#0d5540', LHC: '#002e5f', SAIK: '#fbb906' }
+export const needsRim = (code: string, on: string) => !!EDGE[code] && colorDist(EDGE[code], on) < 90
 export const clubCover = (code: string) => ({ '--tc': coverColor(code) }) as CSSProperties
+
+// A yellow half: the crest's outline in it is drawn in black
+export const onYellow = (fill: string) => (inkOn(fill) === '#ffffff' ? '' : 'on-yellow')
 
 export const colorDist = (a: string, b: string) => {
   const [r1, g1, b1] = hexToRgb(a), [r2, g2, b2] = hexToRgb(b), rm = (r1 + r2) / 2
@@ -69,7 +76,10 @@ export const onCard = (code: string, on = panelColor()): string => {
 // The two halves of a match header, where the text is white on both: each club's main colour if they can be told apart (two reds
 // can), else another colour from a logo, the away side's first. Black when there is none.
 const APART = 55
+// Two yellow and black clubs (Brynäs and Skellefteå): one is black and the other yellow, the one whose crest is a yellow shape
+const yellowBlack = (code: string) => TC[code]?.[1] === '#000000'
 export function pairFills(h: string, a: string): [string, string] {
+  if (yellowBlack(h) && yellowBlack(a)) return h === 'SAIK' ? [tColor(h), '#000000'] : ['#000000', tColor(a)]
   const H = covers(h), A = covers(a)
   for (const x of H) for (const y of A) if (colorDist(x, y) >= APART) return [x, y]
   return [H[0] || NONE, '#000000']
@@ -77,6 +87,7 @@ export function pairFills(h: string, a: string): [string, string] {
 // The same two colours in charts and bars on a card
 export function pairColors(h: string, a: string): [string, string] {
   const on = panelColor(), mark = (code: string, c: string) => (shows(c, on) ? c : c === '#000000' ? (inkOn(tColor(code)) === '#ffffff' ? '#ffffff' : tColor(code)) : lift(c, on))
+  if (yellowBlack(h) && yellowBlack(a)) return pairFills(h, a)
   const [x, y] = pairFills(h, a), X = mark(h, x), Y = mark(a, y)
   return [X, colorDist(X, Y) >= APART ? Y : lum(on) < 0.2 ? '#ffffff' : tColor(a)]
 }

@@ -4,7 +4,7 @@ import { ageOf, fmtDay, initials, normName, POS_SHORT } from '@/lib/format'
 import { safeEmbed, safeUrl } from '@/lib/game'
 import { MIN_GP, METRICS, type Card } from '@/lib/cards'
 import { shortName } from '@/lib/stats'
-import { clubCover, onCard, outlineOf, tColor } from '@/lib/teams'
+import { clubCover, coverColor, onCard, outlineOf, tColor } from '@/lib/teams'
 import { pick } from '@/i18n'
 import { useTheme } from '@/lib/theme'
 import { type Clip, type Lineup, type LineupPlayer, type TeamNews } from '@/lib/types'
@@ -14,7 +14,7 @@ import { useNarrow } from '@/lib/useNarrow'
 import { Empty } from './Panel'
 import { CleanImg } from './Portrait'
 import pcard from './PlayerCard.module.css'
-import { Avatar, PlayerLink, TeamBadge } from './TeamBadge'
+import { Avatar, PlayerLink, Surface, TeamBadge } from './TeamBadge'
 import { WeightText } from './WeightText'
 import { Logo } from '@/components/site/Logo'
 
@@ -106,7 +106,7 @@ export function RefHero({ bg, mark, tc, photo, photoCls = '', first, last, badge
         {first && <div className="ref-first">{first}</div>}
         <div className="ref-namerow">
           <h1 className="ref-last" style={{ '--w': Math.max(...String(last).split(/\s+/).map((x) => x.length)) } as React.CSSProperties}>{typeof last === 'string' ? <WeightText text={last} /> : last}</h1>
-          {badge && <span className="ref-badge">{badge}</span>}
+          {badge && <span className="ref-badge"><Surface.Provider value={tc ?? null}>{badge}</Surface.Provider></span>}
         </div>
         {big.length > 0 && <>
           <div className="ref-big">{big.map(([k, v, unit]) => <div key={k}><span>{k}</span><b className="num">{v}{unit && <small>{unit}</small>}</b></div>)}</div>
@@ -361,12 +361,12 @@ export function PlayerCard({ x, link = true }: { x: Card; link?: boolean }) {
   const photo = headshots[x.id]?.[1]
   return (
     <article className="pcard" style={{ '--tc': tColor(x.team) } as React.CSSProperties}>
-      <div className="pc-top pc-hero on-club" style={clubCover(x.team)}>
+      <div className="pc-top pc-hero" style={clubCover(x.team)}>
         <span className="pc-num" aria-hidden="true">{x.num ?? ''}</span>
         {photo && !broken ? <img className="pc-img" src={photo} alt="" onError={() => setBroken(true)} /> : <span className="pc-ini">{initials(x.name)}</span>}
         <div className="pc-war"><span className="lbl">Påverkan</span><span className="big num">{Math.round(x.impact * 100)}%</span></div>
         <div className="pc-info">
-          <div className="pc-team"><TeamBadge code={x.team} size="md" /><span>{tName(x.team)} · #{x.num ?? '–'} · {x.grp === 'G' ? 'MV' : POS_SHORT[x.pos] || 'F'}</span></div>
+          <div className="pc-team"><Surface.Provider value={coverColor(x.team)}><TeamBadge code={x.team} size="md" /></Surface.Provider><span>{tName(x.team)} · #{x.num ?? '–'} · {x.grp === 'G' ? 'MV' : POS_SHORT[x.pos] || 'F'}</span></div>
           <h3 className="pc-name">{link ? <a href={`/spelare/${encodeURIComponent(x.id)}`}>{name}</a> : name}</h3>
           <div className="pc-meta"><span>Ålder <b>{ageOf(x.born)}</b></span><span>Roll <b>{x.role || '–'}</b></span></div>
         </div>

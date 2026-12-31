@@ -21,7 +21,7 @@ import type { Goalie, PlayersData, Skater } from '@/lib/types'
 import { useClubAccent } from '@/lib/useClubAccent'
 import { useNarrow, useWide } from '@/lib/useNarrow'
 import { NotFound } from './NotFound'
-import mock from './SpelareKort.module.css'
+import styles from './Spelare.module.css'
 import pbg from './PointsByGame.module.css'
 
 type Row = (string | number)[]
@@ -75,11 +75,11 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
   )
   const about = (
     <Panel title="Om spelaren">
-      <dl className={mock.bio}>
+      <dl className={styles.bio}>
         {bio.born && <div><dt>Ålder</dt><dd>{ageOf(bio.born)}<small>år</small></dd></div>}
         {bio.h && <div><dt>Längd</dt><dd>{bio.h}<small>cm</small></dd></div>}
         {bio.w && <div><dt>Vikt</dt><dd>{bio.w}<small>kg</small></dd></div>}
-        {facts.map(([k, v]) => <div key={k} className={mock.w}><dt>{k}</dt><dd>{v}</dd></div>)}
+        {facts.map(([k, v]) => <div key={k} className={styles.w}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
     </Panel>
   )
@@ -160,9 +160,10 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
       : <Panel><Empty>Ingen statistik den här säsongen ännu.</Empty></Panel>
   }
   return (
-    <div className={mock.page}>
-      <div className={mock.side}>{kort}{!narrow && !lying && about}</div>
-      <div className={mock.main}><RouteTabs base={`/spelare/${encodeURIComponent(id)}`} tabs={tabList} active={tab} />{body}{lying && about}</div>
+    <div className={styles.page}>
+      <RouteTabs base={`/spelare/${encodeURIComponent(id)}`} tabs={tabList} active={tab} />
+      <div className={styles.side}>{kort}{!narrow && !lying && about}</div>
+      <div className={styles.main}>{body}{lying && about}</div>
     </div>
   )
 }

@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { logoArt } from './web/src/lib/logo.ts';
-import { coverColor, pairFills } from './web/src/lib/teams.ts';
+import { coverColor, needsRim, pairFills } from './web/src/lib/teams.ts';
 
 const SITE = 'https://shlstats.net';
 const { Resvg } = createRequire(new URL('./web/package.json', import.meta.url))('@resvg/resvg-js');
@@ -19,9 +19,9 @@ const n = (x, one, many) => `${x} ${x === 1 ? one : many}`;
 // ---------- Preview pictures, 1200 x 630 ----------
 const W = 1200, H = 630;
 const svgUri = (file) => `data:image/svg+xml;base64,${readFileSync(file).toString('base64')}`;
-// rim: a white outline that follows the crest's shape, as on the site, where it lies on the club's own colour
-const RIM = '<filter id="rim" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="4" result="grown"/><feFlood flood-color="#fff"/><feComposite in2="grown" operator="in" result="white"/><feMerge><feMergeNode in="white"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
-const crest = (code, cx, cy, size, rim) => (existsSync(`site/data/logos/${code}.svg`) ? `<image href="${svgUri(`site/data/logos/${code}.svg`)}" x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}"${rim ? ' filter="url(#rim)"' : ''}/>` : '');
+// on: the colour behind it. A crest that would sink into it gets a thin white outline, as on the site
+const RIM = '<filter id="rim" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="grown"/><feFlood flood-color="#fff"/><feComposite in2="grown" operator="in" result="white"/><feMerge><feMergeNode in="white"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+const crest = (code, cx, cy, size, on) => (existsSync(`site/data/logos/${code}.svg`) ? `<image href="${svgUri(`site/data/logos/${code}.svg`)}" x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}"${on && needsRim(code, on) ? ' filter="url(#rim)"' : ''}/>` : '');
 const text = (s, x, y, size) => `<text x="${x}" y="${y}" font-size="${size}" fill="#fff" text-anchor="middle" letter-spacing="${-size * 0.03}">${esc(s)}</text>`;
 // Drawn once: the same picture is taken from cache/og the next time
 const used = new Set();
@@ -34,9 +34,9 @@ function picture(name, body) {
   return `${SITE}/og/${name}.png?v=${key.slice(0, 8)}`; // a new score is a new address, so apps don't show the old picture
 }
 const homePicture = (codes) => picture('shlstats', `<rect width="${W}" height="${H}" fill="#0c0c0c"/><g transform="translate(300 45) scale(.624) translate(-19 -19)">${logoArt()}</g>${codes.map((c, i) => crest(c, 150 + (i % 7) * 150, 390 + Math.floor(i / 7) * 125, 92)).join('')}`);
-const teamPicture = (t) => picture(`lag-${t.code}`, `<rect width="${W}" height="${H}" fill="${coverColor(t.code)}"/>${crest(t.code, 600, 255, 350, true)}${text(t.name, 600, 540, 76)}`);
+const teamPicture = (t) => picture(`lag-${t.code}`, `<rect width="${W}" height="${H}" fill="${coverColor(t.code)}"/>${crest(t.code, 600, 255, 350, coverColor(t.code))}${text(t.name, 600, 540, 76)}`);
 const matchPicture = (g, final) => picture(`match-${g.id}`, `<rect width="${W}" height="${H}" fill="${pairFills(g.home, g.away)[0]}"/>
-  <path d="M660 0H1200V630H540Z" fill="${pairFills(g.home, g.away)[1]}"/>${crest(g.home, 260, 285, 290, true)}${crest(g.away, 940, 285, 290, true)}
+  <path d="M660 0H1200V630H540Z" fill="${pairFills(g.home, g.away)[1]}"/>${crest(g.home, 260, 285, 290, pairFills(g.home, g.away)[0])}${crest(g.away, 940, 285, 290, pairFills(g.home, g.away)[1])}
   ${final ? text(`${g.hs}–${g.as}`, 600, 322, 104) : text(g.start.slice(11, 16), 600, 312, 82)}${text(day(g.start), 600, 560, 44)}`);
 
 // ---------- The pages ----------

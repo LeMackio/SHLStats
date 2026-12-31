@@ -14,7 +14,7 @@ import { RollNumber } from '@/components/site/RollNumber'
 import { Stakes } from '@/components/match/Stakes'
 import { useSeam } from '@/components/match/useSeam'
 import { Tv } from '@/components/site/Tv'
-import { Avatar, PlayerLink, TeamBadge, TeamLink } from '@/components/site/TeamBadge'
+import { Avatar, PlayerLink, Surface, TeamBadge, TeamLink } from '@/components/site/TeamBadge'
 import { TeamToggle } from '@/components/site/TeamToggle'
 import { useTeamSide } from '@/lib/pageState'
 import { useData } from '@/data/context'
@@ -28,7 +28,7 @@ import { useNarrow } from '@/lib/useNarrow'
 import { expectedGoals } from '@/lib/match'
 import { usePageTitle } from '@/lib/pageTitle'
 import { gsaa, shortName, zoneBad } from '@/lib/stats'
-import { pairColors, pairFills } from '@/lib/teams'
+import { onYellow, pairColors, pairFills } from '@/lib/teams'
 import { isFinal, isLive, type Game, type GameDetails } from '@/lib/types'
 import { NotFound } from './NotFound'
 
@@ -119,8 +119,8 @@ function Match({ g, want }: { g: Game; want: string }) {
     return i >= 0 ? <span className="mh-rec"><span className="gc-rank" style={{ '--zone': zoneBad(i + 1) } as React.CSSProperties}>{i + 1}</span>{core.standings[i].pts} p</span> : null
   }
   // Home on the left, away on the right (the usual order, so no label)
-  const team = (c: string) => (
-    <a className="mteam" href={`/lag/${c}`}><TeamBadge code={c} size="xl" /><b>{tName(c)}</b>{rec(c)}</a>
+  const team = (c: string, bg: string) => (
+    <Surface.Provider value={bg}><a className="mteam" href={`/lag/${c}`}><TeamBadge code={c} size="xl" /><b>{tName(c)}</b>{rec(c)}</a></Surface.Provider>
   )
 
   let body: ReactNode
@@ -135,19 +135,19 @@ function Match({ g, want }: { g: Game; want: string }) {
       <section className="panel mpanel" style={{ '--hc': hc, '--ac': ac, '--hb': hb, '--ab': ab } as React.CSSProperties}>
         <div className="band" ref={band}>
           {/* The home club's colour and logo outline on the left, the away club's on the right, with a liquid seam between them */}
-          <div className={`mbg ${hb === ab ? 'mbg-same' : ''}`} aria-hidden="true">
-            <div className="mbg-side mbg-home"><OutlineLogo code={g.home} /></div>
-            <div className="mbg-side mbg-away"><OutlineLogo code={g.away} /></div>
+          <div className="mbg" aria-hidden="true">
+            <div className={`mbg-side mbg-home ${onYellow(hb)}`}><OutlineLogo code={g.home} /></div>
+            <div className={`mbg-side mbg-away ${onYellow(ab)}`}><OutlineLogo code={g.away} /></div>
           </div>
           <div className="mhead" style={{ '--n': Math.max(tName(g.home).length, tName(g.away).length) } as React.CSSProperties}>
-            {team(g.home)}
+            {team(g.home, hb)}
             <div className="mscore">
               {done || live ? <div className="sc"><RollNumber id={`${g.id}h`} value={hs ?? 0} />–<RollNumber id={`${g.id}a`} value={as ?? 0} /></div> : <div className="sc sm">{fmtTime(g.start)}</div>}
               <div className={`st ${moment ? `moment m-${moment.e.type}` : live ? 'live' : ''}`} aria-live={live ? 'polite' : undefined} key={moment?.key ?? 'status'}>
                 {moment ? <>{moment.e.type === 'goal' ? 'Mål!' : `${parseInt(String(moment.e.desc)) || 2} min`} <b>{shortName(String(moment.e.player || '')) || moment.e.side && d![moment.e.side]}</b></> : done ? statusTxt(g) : live ? <><i className="live-dot" />{liveClock(d?.live ?? null)}</> : fmtDay(g.start)}
               </div>
             </div>
-            {team(g.away)}
+            {team(g.away, ab)}
           </div>
         </div>
         <div className="mmeta" style={{ paddingTop: 14 }}>{meta.map((m) => <span key={m}>{m}</span>)}<Tv g={g} link /></div>

@@ -267,8 +267,6 @@ table.t.tight :is(th, td):first-child { padding-left: 0; }
 .mbg-side { background: var(--tc); }
 .mpanel .band { background: none; }
 .mpanel .band::after, .mbg::after { display: none; }
-/* Two clubs in the same black (Brynäs and Skellefteå): their yellow between them */
-.mbg-same::after { z-index: 2; display: block; background: #ffcc00; clip-path: polygon(55.8% 0, 56.2% 0, 44.2% 100%, 43.8% 100%); }
 .mpanel .mmeta { color: var(--text); font-weight: 500; }
 .mpanel .tabs { margin: 0 auto 16px; }
 .skel-hero { background: var(--panel); }
@@ -592,13 +590,12 @@ table.t td > .teamlink { vertical-align: middle; }
 .coaches b { font: 600 15px/1.2 var(--display); }
 .coaches span:last-child { color: var(--muted); font-size: 13.5px; }
 
-/* ---------- A crest on its own club's colour: a white outline that follows its shape, so it never sinks into the background.
-   Headers have it by themselves; any other surface in club colour gets the class on-club. ---------- */
-.on-club .tb img, .band .tb img, .ref .tb img, .rail-i.on .tb img, .ref .ref-photo.ref-photo.ref-logo {
+/* ---------- A crest that would sink into the club colour behind it (needsRim): a thin white outline that follows its shape ---------- */
+.tb.rim img, .ref .ref-photo.ref-photo.rim {
   --rim: 1px;
   filter: drop-shadow(var(--rim) 0 0 #fff) drop-shadow(calc(var(--rim) * -1) 0 0 #fff) drop-shadow(0 var(--rim) 0 #fff) drop-shadow(0 calc(var(--rim) * -1) 0 #fff);
 }
-.on-club .tb.xl img, .band .tb.xl img, .ref .ref-photo.ref-photo.ref-logo { --rim: 2px; }
-@media (max-width: 700px) { .on-club .tb.xl img, .band .tb.xl img, .ref .ref-photo.ref-photo.ref-logo { --rim: 1.5px; } }
+/* The crest's outline in a yellow half (Brynäs against Skellefteå): yellow would vanish there */
+.mbg-side.on-yellow .ref-mark-svg { color: #000; }
 /* A goalie's games on phones: the two numbers wrap as wholes */
 .pg-opp small:has(i) { display: flex; flex-wrap: wrap; gap: 0 8px; white-space: normal; } .pg-opp small i { font-style: normal; white-space: nowrap; }
