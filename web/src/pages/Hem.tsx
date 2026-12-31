@@ -74,12 +74,6 @@ function Overview() {
         <section className="panel news-card"><NewsBox /></section>
         <section className="panel myteam-card"><MyTeamSide /></section>
       </div>
-      <div className="ov-row r-news">
-        <Panel title="Senaste resultat" more={{ href: '/matcher/spelade', label: 'Alla resultat' }}>
-          {lastGames.length ? <ResultRow games={lastGames} /> : <Empty>Inga spelade matcher ännu.</Empty>}
-        </Panel>
-        <Hottest title="Hetast just nu" />
-      </div>
       {/* Rows of cards; cards in the same row always share the same height */}
       <div className="ov-row r-leaders">
         {/* The table right now: games being played count at their current score and the rows move as goals go in */}
@@ -101,6 +95,12 @@ function Overview() {
             <LeaderList rows={season.goalies.filter((g) => g.gpi >= gmin).sort((a, b) => gkOrder(b) - gkOrder(a))} val={(g) => g} fmt={gkFmt} avatars={false} sub={(g) => `${g.gpi} matcher`} />
           </div>
         </Panel>
+      </div>
+      <div className="ov-row r-news">
+        <Panel title="Senaste resultat" more={{ href: '/matcher/spelade', label: 'Alla resultat' }}>
+          {lastGames.length ? <ResultRow games={lastGames} /> : <Empty>Inga spelade matcher ännu.</Empty>}
+        </Panel>
+        <Hottest title="Hetast just nu" />
       </div>
       <div className="ov-row r-two">
         <Panel title="Kommande matcher" more={{ href: '/matcher', label: 'Alla matcher' }}>

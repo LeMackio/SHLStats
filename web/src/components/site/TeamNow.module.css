@@ -41,9 +41,9 @@
   .top a:hover b, .name:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 }
 /* Wide (a tablet, the unfolded phone): the games beside the players */
-@container (min-width: 620px) {
-  .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: center; }
+@container (min-width: 500px) {
+  .split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 10px; align-items: center; }
   .top { margin: 0; }
 }
 .split { display: flex; flex: 1; flex-direction: column; gap: 14px; }
-@container (min-width: 620px) { .split { display: grid; } }
+@container (min-width: 500px) { .split { display: grid; } }

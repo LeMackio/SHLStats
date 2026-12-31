@@ -15,8 +15,8 @@ const THEME_ICON: Record<ThemeName, ReactNode> = {
 }
 const THEME_LABEL: Record<ThemeName, [string, string]> = { dark: ['Mörkt', 'Mörkt tema'], light: ['Ljust', 'Ljust tema'] }
 
-// Computers: the logo, the score strip's buttons, language and theme in one row, and the score strip (children) under it from
-// one edge of the window to the other, so its games leave at the window's edge; the pages are in the rail. Phones: the logo or
+// Computers: the score strip (children) at the very top, and under it the logo, the strip's buttons, language and theme in one
+// row. The strip goes from one edge of the window to the other, so its games leave at the window's edge; the pages are in the rail. Phones: the logo or
 // the page's name with search.
 export function Header({ path, onSearch, onSettings, children }: {
   path: string
@@ -27,6 +27,7 @@ export function Header({ path, onSearch, onSettings, children }: {
   const seg = segOf(path), pageName = usePageName(path, { phone: true })
   return (
     <header className="top">
+      {children}
       <div className="top-in">
         <a className="brand" href="/" aria-label="SHLstats startsida">
           <Logo />
@@ -49,7 +50,6 @@ export function Header({ path, onSearch, onSettings, children }: {
           <ThemeMenu />
         </div>
       </div>
-      {children}
     </header>
   )
 }

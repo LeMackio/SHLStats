@@ -66,8 +66,8 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - The owner finds big sections "zoomed in": keep charts a third of the page, tables one line per row, and Media's lists small.
 - `PageHead` holds the page's title with its controls or key figures beside it. On phones only the controls show.
 - From 701 px a rail (`Rail`) on the left, light or dark with the theme, is the only menu: search, the pages and the followed team
-  last. The top row holds the logo, the strip's controls (`StripControls`), language and theme. The score strip is a row of its own
-  under it, from one edge of the window to the other, so no game is cut off inside the page. Phones have the bottom menu, and search in the header.
+  last. The score strip is at the very top, from one edge of the window to the other, so no game is cut off inside the page. The
+  row under it holds the logo, the strip's controls (`StripControls`), language and theme. Phones have the bottom menu, and search in the header.
 - Page headers in club colour (`RefHero`, the match header) are one flat, slightly darkened colour with the crest's outline:
   no gradient, fade or text shadow. Tabs (`RouteTabs`) and toggles are pills in a tray.
 - Movement lives in `web/src/motion.css`. It plays once and stops (nothing loops), entrances play on a new page but not
@@ -117,7 +117,9 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 ## Screen sizes
 
 - `--page` (width) and `--z` (zoom) at the top of `look.css` fit the page to the window. A bigger monitor gets a wider page, not
-  a larger one: the owner's is 2560 x 1440 without scaling, and enlarging everything there felt zoomed in. Charts are drawn at the width
+  a larger one: the owner's is 2560 x 1440 without scaling, and enlarging everything there felt zoomed in. The page needn't
+  fill the window: they want it small, with what matters visible without scrolling ("Computers: less height" at the end of look.css;
+  on Hem the whole table shows at once). Charts are drawn at the width
   they get with `<Fit>`, never at a fixed one. Cards that change with their own width use container queries.
 
 ## Layout

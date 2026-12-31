@@ -17,12 +17,14 @@ ol.lb .v, .kpi b, .score, .gr-num, .gr-time, .gr-rank, .tile .v, .ref .num, .pk-
 .mpanel .mscore .sc { font-weight: 600; letter-spacing: -.05em; }
 
 /* ---------- The page follows the window: --page is its width and --z the size of everything in it (dialogs and menus sit
-   outside it). A small computer window shrinks it a little, so more fits; a monitor makes it wider, not larger, and only a 4K
-   screen without scaling in the system enlarges it. Touch screens keep full size. ---------- */
-body { --page: min(2080px, calc(100vw / var(--z))); --z: 1; }
-@media (min-width: 701px) and (max-width: 1559px) and (hover: hover) and (pointer: fine) { body { --z: .9; } }
-@media (min-width: 2900px) { body { --z: 1.2; } }
-@media (min-width: 3500px) { body { --z: 1.5; } }
+   outside it). On a computer everything is a little smaller than the CSS says, in a small
+   window a little more, so more fits; a monitor makes the page wider, not larger, and only a 4K screen without scaling in the
+   system enlarges it. The owner has asked for smaller several times. Touch screens keep full size. ---------- */
+body { --page: min(2000px, calc(100vw / var(--z))); --z: 1; }
+@media (min-width: 701px) and (hover: hover) and (pointer: fine) { body { --z: .86; } }
+@media (min-width: 701px) and (max-width: 1559px) and (hover: hover) and (pointer: fine) { body { --z: .84; } }
+@media (min-width: 2900px) { body { --z: 1.08; } }
+@media (min-width: 3500px) { body { --z: 1.35; } }
 main, header.top, #foot, .rail { zoom: var(--z); }
 
 /* ---------- Round buttons ---------- */
@@ -99,7 +101,7 @@ ol.lb li.fav { border-radius: 10px; border-color: transparent; background: color
   main { gap: 18px; padding-top: 18px; }
 
   header.top { position: relative; top: 0; border: 0; background: none; backdrop-filter: none; }
-  .top-in { display: flex; min-height: 0; align-items: center; gap: 10px; padding-top: 18px; }
+  .top-in { display: flex; min-height: 0; align-items: center; gap: 10px; padding-top: 14px; padding-bottom: 0; }
   .top-in .brand { margin-right: auto; }
   header [class*="_trigger_"] { display: none !important; }
   .theme-btn { width: 42px; height: 42px; border: 0 !important; background: var(--panel) !important; }
@@ -108,7 +110,7 @@ ol.lb li.fav { border-radius: 10px; border-color: transparent; background: color
   .theme-menu .theme-toggle { box-shadow: 0 0 0 6px var(--bg); }
 
   /* From one edge of the window to the other, resting in line with the page: the games slide out past the window's edge */
-  .strip { display: block; margin-top: 14px; padding: 0; border: 0; background: none; }
+  .strip { display: block; margin-top: calc(12px + env(safe-area-inset-top, 0px)); padding: 0; border: 0; background: none; }
   .strip-track { --in: calc(max(0px, (100% - var(--page)) / 2) + var(--edge)); gap: 8px; padding: 0 24px 0 var(--in); -webkit-mask-image: none; mask-image: none; }
   .s-game { border-radius: 14px; background: var(--panel); box-shadow: none; }
   .s-game:hover { background: var(--float); }
@@ -140,7 +142,7 @@ ol.lb li.fav { border-radius: 10px; border-color: transparent; background: color
 
 /* ---------- Hem on computers ---------- */
 .ov-row { gap: 18px; }
-.r-top, .r-news { grid-template-columns: minmax(0, 2.42fr) minmax(0, .95fr); }
+.r-top, .r-news { grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); }
 .myteam-card { overflow: hidden; }
 .pick-side { display: grid; height: 100%; grid-template-rows: auto 1fr; gap: 16px; padding: 22px 20px; }
 .pick-side h2 { margin: 0; font: 600 18px/1.2 var(--display); letter-spacing: -.02em; }
@@ -555,3 +557,23 @@ a.tv:hover { color: var(--text); text-decoration: none; }
 table.t td > .teamlink { vertical-align: middle; }
 @media (max-width: 700px) { .strip-ctrl { display: none; } }
 .chart.mid { display: grid; align-content: center; }
+
+/* ---------- Computers: less height ----------
+   What matters should show without scrolling (the owner's wish), so heads, rows and page headers are lower than on touch screens. */
+@media (min-width: 701px) and (hover: hover) and (pointer: fine) {
+  main { gap: 14px; padding-top: 14px; }
+  .ov-row, .cols { gap: 14px; }
+  .p-head { min-height: 58px; padding: 12px 18px 10px; }
+  .p-body { padding: 0 18px 16px; }
+  .panel > .p-body:first-child { padding-top: 16px; }
+  table.t td { height: 42px; }
+  ol.lb li { min-height: 0; padding-top: 3px; padding-bottom: 3px; }
+  .grow { padding-top: 8px; padding-bottom: 8px; }
+  .news-card .news { min-height: 400px; }
+  .ref .ref-main { min-height: 236px; padding-top: 24px; padding-bottom: 16px; }
+  .ref:has(> .ref-logo) .ref-main { min-height: 196px; }
+  .ref .ref-big { margin: 16px 0 14px; }
+  .ref .ref-big > div { padding: 9px 14px 10px; }
+  .ref .tabs { margin-bottom: 18px; }
+  .ref .ref-stats ~ .tabs { margin-top: 4px; margin-bottom: 16px; }
+}
