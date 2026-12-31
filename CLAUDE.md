@@ -59,7 +59,9 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - Following a team never changes what a page holds, only what is marked: the team's games come first (`favFirst`), its rows are filled
   with `--brand` or a tint of it, and Hem gets its card. The home page has no calendar: the strip already has every game.
 - `PlayerFeature` (`Leaders.tsx`) is the card for one highlighted player: club colour, crest outline, a big number and the photo. The
-  owner calls it perfect, so use it wherever one player is put forward (top lists, `Hottest`, the three stars) instead of a new design.
+  owner calls it perfect, so use it wherever one player is put forward (`Hottest`, the three stars) instead of a new design.
+  Beside a top list (Statistik, Nexus) it is `LeaderCard`, which the owner picked from five: the player large on the club colour without a disc,
+  standing on the line where the grey part with the name and the figures begins.
   The player stands on a disc (`Bust` in `Portrait.tsx`): the shoulders follow its edge, the head rises over it, and every head is equally
   large, however much the club's photo shows. The owner turned down a square panel behind the photo. Text never lies over the photo; its size follows the longest word (`--word`, `--digits`).
 - A row that belongs to a player or a team lights up under the mouse and is clickable all over. The followed team's row is a fill, never an edge line.

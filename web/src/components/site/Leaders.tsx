@@ -51,7 +51,7 @@ export function LeaderSection({ sec, hidden = false }: { sec: LeaderSectionDef; 
       <div className="p-body" id={`lb-${sec.id}`}>
         {!top.length ? <Empty>Ingen statistik ännu.</Empty> : (
           <div className={styles.wrap}>
-            <PlayerFeature p={sel} value={shown[on] ?? shown[0]} label={stat.label} facts={sec.facts?.(sel as never)} seen={!hidden} />
+            <LeaderCard p={sel} value={shown[on] ?? shown[0]} label={stat.label} facts={sec.facts?.(sel as never)} seen={!hidden} />
             <ol className={styles.list}>
               <SlideIndicator kind="pill" active="[data-on]" groupKey={`ltop10-${sec.id}`} dep={`${on}|${statKey}|${hidden}`} />
               {top.map((p, i) => (
@@ -78,23 +78,44 @@ export function Hottest({ team, title, small }: { team?: string; title: string; 
   return p ? <PlayerFeature title={title} p={p} value={`${form[p.id][0]}+${form[p.id][1]}`} label="på 5 matcher" small={small} /> : null
 }
 
-// A player on a card in the club's colour: the name and one big number, and beside them the player on a disc
-// (Bust), over the club's crest, which draws itself like in a page header. The text is sized by its longest word. With a title it is a
-// card of its own on the page; small is a lower one, with the number beside the name.
-export function PlayerFeature({ p, value, label, facts, title, seen = true, small = false, children }: { small?: boolean; p: LeaderRow; value: string; label: string; children?: ReactNode; facts?: [string, string | number][]; title?: string; seen?: boolean }) {
+// The text sizes on a player card follow the longest word of the name and the length of the number
+const fit = (last: string[], value: string) => ({ '--word': Math.max(6, ...last.flatMap((x) => x.split('-')).map((x) => x.length)), '--digits': Math.max(2, value.length) })
+const Meta = ({ p }: { p: LeaderRow }) => <span className={styles.meta}><TeamBadge code={p.team} />{p.team}{p.num ? ` · #${p.num}` : ''} · {POS_SHORT[p.pos] || 'F'}</span>
+
+// The chosen player beside a top list: large on the club's colour, standing on the line where the card's own grey begins, with the
+// name, the number and the other figures under it. On phones it lies down, the player to the left.
+function LeaderCard({ p, value, label, facts, seen }: { p: LeaderRow; value: string; label: string; facts?: [string, string | number][]; seen: boolean }) {
   const { teams } = useData()
   const [first, ...rest] = p.name.split(' ')
   return (
-    <section className={`${styles.feat} ${title ? `panel ${styles.own} ${small ? styles.small : ''}` : ''}`} style={{ ...clubFill(p.team), '--word': Math.max(6, ...rest.flatMap((x) => x.split('-')).map((x) => x.length)), '--digits': Math.max(2, value.length) } as CSSProperties}>
-      <div className={styles.main}>
+    <section className={styles.lead} style={{ ...clubFill(p.team), ...fit(rest, value) } as CSSProperties}>
+      <div className={styles.stage}>
         {seen && <OutlineLogo key={p.team} code={p.team} fallback={teams[p.team]?.logo} always />}
-        {title && <h2>{title}</h2>}
+        <Bust className={styles.stand} id={p.id} name={p.name} team={p.team} />
+      </div>
+      <div className={styles.who}><a className={styles.name} href={`/spelare/${encodeURIComponent(p.id)}`}><span>{first}</span>{rest.join(' ')}</a><Meta p={p} /></div>
+      <span className={styles.big}><b className="num"><CountUp text={value} dur={450} /></b><small>{label}</small></span>
+      {!!facts?.length && <dl className={styles.facts}>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="num">{v}</dd></div>)}</dl>}
+    </section>
+  )
+}
+
+// A player on a card in the club's colour: the name and one big number, and beside them the player on a disc
+// (Bust), over the club's crest, which draws itself like in a page header. The text is sized by its longest word. small is a lower
+// one, with the number beside the name.
+export function PlayerFeature({ p, value, label, title, small = false, children }: { small?: boolean; p: LeaderRow; value: string; label: string; children?: ReactNode; title: string }) {
+  const { teams } = useData()
+  const [first, ...rest] = p.name.split(' ')
+  return (
+    <section className={`panel ${styles.feat} ${small ? styles.small : ''}`} style={{ ...clubFill(p.team), ...fit(rest, value) } as CSSProperties}>
+      <div className={styles.main}>
+        <OutlineLogo key={p.team} code={p.team} fallback={teams[p.team]?.logo} always />
+        <h2>{title}</h2>
         <a className={styles.name} href={`/spelare/${encodeURIComponent(p.id)}`}><span>{first}</span>{rest.join(' ')}</a>
-        <span className={styles.meta}><TeamBadge code={p.team} />{p.team}{p.num ? ` · #${p.num}` : ''} · {POS_SHORT[p.pos] || 'F'}</span>
+        <Meta p={p} />
         <span className={styles.big}><b className="num"><CountUp text={value} dur={450} /></b><small>{label}</small></span>
         <Bust className={styles.photo} id={p.id} name={p.name} team={p.team} />
       </div>
-      {!!facts?.length && <dl className={styles.facts}>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="num">{v}</dd></div>)}</dl>}
       {children && <div className={styles.band}>{children}</div>}
     </section>
   )

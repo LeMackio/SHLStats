@@ -1,28 +1,36 @@
 /* A top list: the chosen player as a tall card in the club's colour, the ten of them in one column beside it */
 .wrap { display: grid; height: 100%; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 12px; }
 .feat { --club: var(--tc); display: flex; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; border-radius: 16px; background: var(--club); color: var(--ci); container-type: inline-size; }
-/* The text to the left (--text wide), the player to the right */
-.feat { --photo: min(46cqi, 180px); --side: 18px; --text: calc(100cqi - var(--photo) - var(--side) * 2); }
+/* The text to the left (--room wide), the player to the right */
+.feat { --photo: min(46cqi, 180px); --side: 18px; --room: calc(100cqi - var(--photo) - var(--side) * 2); }
 .main { position: relative; z-index: 0; display: flex; min-height: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: 9px; padding: 20px calc(var(--photo) + var(--side)) 18px var(--side); overflow: hidden; }
 .feat :global(.ref-mark-svg), .feat :global(.ref-mark) { top: 50%; left: 50%; height: 104%; opacity: .26; }
 .main h2 { margin: 0 0 auto; font: 600 18px/1.2 var(--display); letter-spacing: -.02em; }
-.name { max-width: 100%; color: var(--ci); font: 700 clamp(17px, calc(var(--text) / var(--word) / .56), 38px)/1 var(--display); letter-spacing: -.04em; text-decoration: none !important; }
+.name { max-width: 100%; color: var(--ci); font: 700 clamp(17px, calc(var(--room) / var(--word) / .56), 38px)/1 var(--display); letter-spacing: -.04em; text-decoration: none !important; }
 .name span { display: block; margin-bottom: 4px; color: color-mix(in srgb, var(--ci) 80%, transparent); font-size: max(.58em, 14px); font-weight: 500; letter-spacing: -.02em; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: color-mix(in srgb, var(--ci) 82%, transparent); font-size: 13.5px; }
 .meta :global(.tb) { width: 20px; height: 20px; }
 .big { display: grid; gap: 8px; margin-top: auto; }
-.big b { font: 600 clamp(38px, calc(var(--text) / var(--digits) / .58), 96px)/.8 var(--display); letter-spacing: -.06em; white-space: nowrap; }
+.big b { font: 600 clamp(38px, calc(var(--room) / var(--digits) / .58), 96px)/.8 var(--display); letter-spacing: -.06em; white-space: nowrap; }
 .big small { order: -1; color: color-mix(in srgb, var(--ci) 82%, transparent); font-size: 13.5px; }
 .photo { --bust: calc(var(--photo) - 14px); position: absolute; right: 14px; bottom: 14px; }
-/* Tall (beside a top list): the name over the whole card, the player large in the corner under it */
-@media (min-width: 701px) {
-  .feat:not(.own) { --photo: 62cqi; --text: calc(100cqi - var(--side) * 2); }
-  .feat:not(.own) .main { padding-right: var(--side); }
-  .feat:not(.own) .big b { font-size: clamp(34px, calc((100cqi - var(--photo) - var(--side) - 8px) / var(--digits) / .56), 88px); }
-}
-.facts { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 13px 18px 15px; background: color-mix(in oklab, var(--tc) 78%, #000); }
+
+/* The card beside a top list: the club's colour above, the card's own grey below */
+.lead { display: grid; min-width: 0; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr) auto; overflow: hidden; border-radius: 16px; background: var(--tile); container-type: inline-size; --room: 54cqi; }
+.stage { position: relative; z-index: 0; display: grid; min-height: 0; grid-column: 1 / -1; place-items: end center; overflow: hidden; background: var(--tc); }
+.stage :global(.ref-mark-svg), .stage :global(.ref-mark) { top: 50%; left: 50%; height: 104%; opacity: .26; }
+.stand { --bust: 106cqi; margin: 14px -10cqi 0; }
+.stand::before { display: none; }
+.stand > :global(.portrait) { border-radius: 0; }
+.stand :global(.portrait .ini) { color: color-mix(in srgb, var(--ci) 40%, transparent); }
+.who { display: grid; align-content: end; gap: 9px; min-width: 0; padding: 18px 0 16px 18px; }
+.lead .name { color: inherit; font-size: clamp(17px, calc(var(--room) / var(--word) / .56), 38px); }
+.lead .big { align-content: end; justify-items: end; margin: 0; padding: 18px 18px 18px 10px; }
+.lead .big b { font-size: clamp(28px, calc(34cqi / var(--digits) / .56), 74px); }
+.facts { display: grid; grid-column: 1 / -1; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0 18px 18px; }
 .facts div { display: grid; gap: 5px; }
-.facts dt { color: color-mix(in srgb, var(--ci) 74%, transparent); font-size: 12.5px; }
+.facts dt, .lead .name span, .lead .meta, .lead .big small { color: var(--muted); }
+.facts dt { font-size: 12.5px; }
 .facts dd { margin: 0; font: 600 20px/1 var(--display); letter-spacing: -.03em; }
 
 /* More players on the same card, on the darker band */
@@ -44,18 +52,24 @@
 /* Phones: the card lies down over the list */
 @media (max-width: 700px) {
   .wrap { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .feat:not(.own) .main { min-height: 206px; }
+  .lead { grid-template: 1fr auto auto / 42% minmax(0, 1fr); --room: 50cqi; }
+  .stage { grid-row: 1 / -1; grid-column: 1; }
+  .stand { --bust: 56cqi; margin: 12px -10cqi 0; }
+  .who { grid-column: 2; padding: 16px 14px 0; }
+  .lead .big { grid-column: 2; justify-items: start; padding: 16px 14px; }
+  .lead .big b { font-size: clamp(34px, calc(40cqi / var(--digits) / .56), 60px); }
+  .facts { grid-column: 2; grid-auto-columns: auto; justify-content: space-between; padding: 0 14px 16px; } .facts dd { font-size: 17px; }
 }
 /* A card of its own (Hem, the three stars) */
-.own { --photo: min(46cqi, 250px); --side: 20px; border-radius: var(--soft-radius); }
-.own .main { min-height: 280px; }
-.own .big { margin-top: 10px; }
-.own .big b { font-size: clamp(38px, calc(var(--text) / var(--digits) / .58), 72px); }
+.feat { --photo: min(46cqi, 250px); --side: 20px; border-radius: var(--soft-radius); }
+.feat .main { min-height: 280px; }
+.feat .big { margin-top: 10px; }
+.feat .big b { font-size: clamp(38px, calc(var(--room) / var(--digits) / .58), 72px); }
 /* Low (two of them side by side above other cards): the number stands beside the name */
 .small { --photo: 150px; }
 .small .main { display: grid; min-height: 164px; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; gap: 0 26px; }
 .small .main h2 { grid-column: 1 / -1; }
-.small .name { grid-row: 2; align-self: end; font-size: clamp(17px, calc(var(--text) * .58 / var(--word) / .56), 28px); }
+.small .name { grid-row: 2; align-self: end; font-size: clamp(17px, calc(var(--room) * .58 / var(--word) / .56), 28px); }
 .small .meta { grid-row: 3; margin-top: 8px; }
 .small .big { grid-row: 2 / 4; grid-column: 2; align-self: end; margin: 0; }
 .small .big b { font-size: clamp(34px, 8.4cqi, 54px); }
