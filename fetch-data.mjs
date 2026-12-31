@@ -546,7 +546,7 @@ const HS_CACHE = 'cache/headshots.json';
 const hsCache = readJson(HS_CACHE, {});
 const mediaOf = {};
 for (const s of [cur, prev]) for (const p of [...s.skaters, ...s.goalies]) if (p.ms) mediaOf[p.id] ??= p.ms;
-const todo = [...new Set(Object.entries(mediaOf).filter(([id, ms]) => !headshots[id] && (!(ms in hsCache) || /[?&]w=320\b/.test(hsCache[ms]?.[1]))).map(([, ms]) => ms))];
+const todo = [...new Set(Object.entries(mediaOf).filter(([id, ms]) => !headshots[id] && (!(ms in hsCache) || /[?&]w=[1-5]\d\d\b/.test(hsCache[ms]?.[1]))).map(([, ms]) => ms))];
 let hsFails = 0;
 await inBatches(todo, 6, async (ms) => {
   try {
