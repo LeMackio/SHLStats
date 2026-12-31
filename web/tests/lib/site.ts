@@ -37,8 +37,9 @@ export const test = base.extend<World & { problems: string[] }>({
   lang: ['sv', { option: true }],
   now: [core.updated, { option: true }],
   liveGame: [null, { option: true }],
-  problems: async ({}, use) => { await use([]) },
-  page: async ({ page, fav, lang, now, liveGame, problems }, use, info) => {
+  // eslint-disable-next-line no-empty-pattern -- Playwright wants the braces
+  problems: async ({}, give) => { await give([]) },
+  page: async ({ page, fav, lang, now, liveGame, problems }, give, info) => {
     const game = liveGame ? core.games.find((g) => g.id === liveGame)! : null
     const relay = game ? liveRelay(game) : quietRelay
     await page.clock.setFixedTime(new Date(game ? Date.parse(`${game.start.replace(' ', 'T')}+01:00`) + 90 * 60e3 : now))
@@ -72,7 +73,7 @@ export const test = base.extend<World & { problems: string[] }>({
     page.on('console', (m) => { if (m.type() === 'error' && !redrawn(m.text()) && !known(m.location().url)) problems.push(`console: ${m.text()} ${m.location().url}`) })
     page.on('response', (r) => { if (r.status() >= 400 && !known(r.url())) problems.push(`${r.status()}: ${r.url()}`) })
 
-    await use(page)
+    await give(page)
     if (info.status === info.expectedStatus && !process.env.BASELINE) expect(problems, 'errors while the page was open').toEqual([])
   },
 })

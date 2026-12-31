@@ -9,6 +9,7 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 /* Arc UI (components/arc) styles itself with CSS modules, so Tailwind doesn't scan it for class names */
 @source not "./components/arc";
+@source not "../tests";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
