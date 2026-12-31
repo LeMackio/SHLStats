@@ -11,7 +11,7 @@ import { safeEmbed } from '@/lib/game'
 import { OFFENCE } from '@/lib/match'
 import { useTeamSide } from '@/lib/pageState'
 import { shortName, strengthTag } from '@/lib/stats'
-import { inkOn, pairFills } from '@/lib/teams'
+import { pairFills } from '@/lib/teams'
 import type { GameDetails, GoalEvent, PenaltyEvent } from '@/lib/types'
 import { useNarrow } from '@/lib/useNarrow'
 import styles from './Events.module.css'
@@ -62,7 +62,7 @@ function Row({ x, d, who }: { x: Item; d: GameDetails; who: ReturnType<typeof us
   }
   const shot = ev && SHOTS.includes(ev.type)
   return (
-    <li className={`${styles.row} ${goal || ev?.goal ? styles.goal : ''} ${shot ? styles.shot : ''}`} style={{ '--c': `var(--${x.side === 'home' ? 'hb' : 'ab'})`, '--ci': `var(--${x.side === 'home' ? 'hi' : 'ai'})` } as CSSProperties}>
+    <li className={`${styles.row} ${goal || ev?.goal ? styles.goal : ''} ${shot ? styles.shot : ''}`} style={{ '--c': `var(--${x.side === 'home' ? 'hb' : 'ab'})` } as CSSProperties}>
       <span className={`${styles.t} num`}>{x.p >= 5 ? `${ev?.n ?? ''}` : x.t}</span>
       <TeamBadge code={d[x.side]} />
       <span className={styles.who}><span>{main}</span><small>{sub}</small></span>
@@ -138,7 +138,7 @@ export function MatchEvents({ d }: { d: GameDetails }) {
     ? <TeamToggle home={d.home} away={d.away} side={side} setSide={setSide} panes={{ home: <ShooterTable d={d} side="home" rows={home} />, away: <ShooterTable d={d} side="away" rows={away} /> }} />
     : <div className={styles.shooters} style={{ '--rows': most + 1 } as CSSProperties}>{([['home', home], ['away', away]] as const).map(([s, rows]) => <div key={s}><ShooterTable d={d} side={s} rows={rows} fill={most} /></div>)}</div>}</Panel>
   return (
-    <div className={styles.page} style={{ '--hb': hb, '--ab': ab, '--hi': inkOn(hb), '--ai': inkOn(ab) } as CSSProperties}>
+    <div className={styles.page} style={{ '--hb': hb, '--ab': ab } as CSSProperties}>
       {narrow ? <Cols><Col><EventList d={d} />{map}{shooters}</Col></Cols>
         : shooters ? <Cols w="minmax(0, 1fr) minmax(0, 1.7fr)"><Col><EventList d={d} /></Col><Col>{shooters}</Col></Cols>
           : <EventList d={d} />}

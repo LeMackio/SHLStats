@@ -8,7 +8,7 @@ import type { Edge } from '@/data/edge'
 import { dec, sum } from '@/lib/format'
 import { expectedGoals } from '@/lib/match'
 import { useKeptState } from '@/lib/pageState'
-import { clubFill, pairColors } from '@/lib/teams'
+import { clubCover, pairColors } from '@/lib/teams'
 import styles from './Nexus.module.css'
 
 const pois = (l: number) => { const o: number[] = []; let p = Math.exp(-l); for (let k = 0; k <= 10; k++) { o.push(p); p *= l / (k + 1) } return o }
@@ -26,7 +26,7 @@ export function Duel({ E }: { E: Edge }) {
   const T = (c: string) => core.teamStats[c] || ({} as Record<string, number>), X = (c: string) => E.teams[c] || [], S = (c: string) => core.standings.find((r) => r.code === c)!
   const row = (label: string, f: (c: string) => number, digits = 2, lowerBetter = false) => { const x = f(h) || 0, y = f(a) || 0; return <CmpRow key={label} label={label} h={dec(x, digits)} a={dec(y, digits)} hv={x} av={y} lowerBetter={lowerBetter} /> }
   const half = (c: string, p: number, l: number) => (
-    <div className={styles.half} style={clubFill(c)}><span><TeamBadge code={c} size="lg" />{tName(c)}</span><b className="num"><CountUp text={`${Math.round(p * 100)} %`} dur={500} /></b><small>{dec(l, 2)} förväntade mål</small></div>
+    <div className={styles.half} style={clubCover(c)}><span><TeamBadge code={c} size="lg" />{tName(c)}</span><b className="num"><CountUp text={`${Math.round(p * 100)} %`} dur={500} /></b><small>{dec(l, 2)} förväntade mål</small></div>
   )
   return (
     <>

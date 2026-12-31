@@ -4,7 +4,7 @@ import { liveClock, loadLive, pollLive, type LiveData } from '@/data/live'
 import { fmtDay, fmtTime, oddsTxt, pctTxt, todayStr } from '@/lib/format'
 import { ordinal } from '@/lib/game'
 import { liveTable } from '@/lib/liveTable'
-import { clubFill } from '@/lib/teams'
+import { clubCover } from '@/lib/teams'
 import { isFinal, isLive, type Game } from '@/lib/types'
 import { Form } from './Form'
 import { RollNumber } from './RollNumber'
@@ -62,7 +62,7 @@ export function TeamNow({ f }: { f: string }) {
     )
   }
   return (
-    <div className={styles.card} style={clubFill(f)}>
+    <div className={styles.card} style={clubCover(f)}>
       <a className={styles.name} href={`/lag/${f}`}>{tName(f)}<TeamBadge code={f} size="xl" /></a>
       {me && (
         <dl className={styles.stand}>

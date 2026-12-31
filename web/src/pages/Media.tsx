@@ -13,7 +13,7 @@ import { mediaFile, useFile } from '@/data/loaders'
 import { dec, fmtDay, normName, todayStr } from '@/lib/format'
 import { safeEmbed } from '@/lib/game'
 import { go } from '@/lib/router'
-import { clubFill } from '@/lib/teams'
+import { clubCover } from '@/lib/teams'
 import type { MediaData } from '@/lib/types'
 import { useNarrow } from '@/lib/useNarrow'
 import styles from './Media.module.css'
@@ -91,7 +91,7 @@ function Stage({ videos, list, setList }: { videos: Video[]; list: List; setList
         <Seg id="media-list" fill label="Lista" value={list} onChange={setList} options={[['best', 'Bäst'], ['dream', 'Drömmål'], ['long', 'Distans'], ['nights', 'Målvakter']]} />
       </div>
       {!v ? <Empty>Inga målvideor här ännu. De brukar komma någon timme efter slutsignalen.</Empty> : <div className={styles.deck} style={{ '--n': videos.length } as CSSProperties}>
-        <section className={styles.stage} style={clubFill(v.team)} aria-label={v.name}>
+        <section className={styles.stage} style={clubCover(v.team)} aria-label={v.name}>
           <div className={styles.screen}>
             {playing && src
               ? <iframe title={v.name} src={src} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />

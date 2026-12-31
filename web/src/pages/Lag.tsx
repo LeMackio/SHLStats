@@ -16,7 +16,7 @@ import { dec, fmtDay, mmss, oddsTxt, POS_SHORT, pctTxt, signed, sum } from '@/li
 import { ordinal } from '@/lib/game'
 import { NAT } from '@/lib/nat'
 import { usePageTitle } from '@/lib/pageTitle'
-import { tColor, teamAccent } from '@/lib/teams'
+import { coverColor, teamAccent } from '@/lib/teams'
 import { useTheme } from '@/lib/theme'
 import { useNarrow } from '@/lib/useNarrow'
 import { isFinal, type TeamLine, type ClubHistory, type Game, type GoalClip, type Skater, type TeamNews, type TeamsData } from '@/lib/types'
@@ -62,7 +62,7 @@ export function LagPage({ code, tab: want }: { code: string; tab: string }) {
   return (
     <>
       {/* The profile-style top card, with the club logo where a player's photo would be */}
-      <RefHero bg={teams[code].logo} mark={code} tc={tColor(code)} photo={teams[code].logo} photoCls="ref-logo"
+      <RefHero bg={teams[code].logo} mark={code} tc={coverColor(code)} photo={teams[code].logo} photoCls="ref-logo"
         last={tName(code)} action={<FavButton code={code} />}
         // Only who the team is and where it stands (the record, odds and stats each live in one card below). On the Historia
         // tab the header shows the club's titles instead of this season.

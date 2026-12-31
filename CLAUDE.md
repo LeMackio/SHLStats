@@ -45,8 +45,9 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   are dark in both themes, and `--accent` is the same fill but a team page points it at the club colour. The accent never carries text or thin lines on a light card: use
   `--accent-line` for strokes and `--solid` / `--on-solid` for the strongest slab (black on light, white on dark).
 - Club colours (`TC` in `lib/teams.ts`) are the exact hex codes in the club's logo, never lightened or darkened: the owner wants the same blue as in the
-  crest. Fill a surface with `clubFill(code)` (`--tc`, and `--ci` for the text on it: black on yellow clubs, so never write `#fff` there).
-  On a card use `onCard`, and for two teams `pairColors` / `pairFills`: they take another colour from the same logo when the main one can't be seen.
+  crest. Text on club colour is always white, and never gets a box behind it: a surface with text uses `clubCover` / `coverColor` (a yellow club gets the
+  black of its logo, with the crest's outline in yellow), a match header `pairFills`. `tColor` is the main colour, for surfaces without text (behind
+  a player). On a card use `onCard`, and for two teams `pairColors`: they take another colour from the same logo when the main one can't be seen.
 - Headings, names and figures are Space Grotesk in sentence case; other text is Inter. Archivo is only the number on player cards.
 - The logo is the owner's artwork as paths in `web/src/lib/logo.ts`; never retype it as text. `Logo.tsx` shows it, `npm run icons` in
   `web/` draws the icons from it (the striped S alone), and `pages.mjs` the site's link preview. The owner chose the
@@ -58,12 +59,12 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   container queries. `Board` packs cards of unknown heights and leaves ragged ends; use it only where that is fine.
 - Following a team never changes what a page holds, only what is marked: the team's games come first (`favFirst`), its rows are filled
   with `--brand` or a tint of it, and Hem gets its card. The home page has no calendar: the strip already has every game.
-- `PlayerFeature` (`Leaders.tsx`) is the card for one highlighted player: club colour, crest outline, a big number and the photo. The
-  owner calls it perfect, so use it wherever one player is put forward (`Hottest`, the three stars) instead of a new design.
-  Beside a top list (Statistik, Nexus) it is `LeaderCard`, which the owner picked from five: the player large on the club colour without a disc,
-  standing on the line where the grey part with the name and the figures begins.
-  The player stands on a disc (`Bust` in `Portrait.tsx`): the shoulders follow its edge, the head rises over it, and every head is equally
-  large, however much the club's photo shows. The owner turned down a square panel behind the photo. Text never lies over the photo; its size follows the longest word (`--word`, `--digits`).
+- One player card everywhere (`LeaderCard` in `Leaders.tsx`), which the owner picked from five and calls perfect: the player large on the club
+  colour, standing on the line where the grey part with the name and the figures begins. It stands beside top lists and lies down on phones and
+  in a panel of its own (`PlayerFeature`: `Hottest`, the three stars). Its rows have fixed heights and the name is one line sized to fit, so a
+  long name never changes the card. Text never lies over the photo.
+- Player photos must be sharp: `headshots` holds a 100 px and a 960 px one (`bigPhoto` in `fetch-data.mjs`), and what `Portrait.tsx` cuts out is cut
+  from the full photo. Elsewhere (Media) the player stands on a disc (`Bust`). The owner turned down a square panel behind the photo.
 - A row that belongs to a player or a team lights up under the mouse and is clickable all over. The followed team's row is a fill, never an edge line.
 - The team page is two even rows of three cards. The owner found it cluttered with more: don't repeat there what the league pages show better.
 - A match has its tabs: Spelarstatistik shows both teams side by side from 1100 px, one line per player. Händelser (`Events.tsx`) is one list by

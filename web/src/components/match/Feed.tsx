@@ -6,7 +6,7 @@ import { useData } from '@/data/context'
 import { liveClock, PERIOD_NAME, type LiveEvent } from '@/data/live'
 import { OFFENCE } from '@/lib/match'
 import { useNarrow } from '@/lib/useNarrow'
-import { inkOn, pairColors, tColor } from '@/lib/teams'
+import { coverColor, pairColors } from '@/lib/teams'
 import type { GameDetails } from '@/lib/types'
 
 // Live feed: every shot, block, miss, penalty, goal and goalie change, newest first
@@ -64,7 +64,7 @@ function FeedRow({ e, d, isNew }: { e: LiveEvent; d: GameDetails; isNew: boolean
   const txt = <span className="fd-txt"><b>{main}</b>{sub && <small>{sub}</small>}</span>, time = <span className="fd-t num">{when}</span>
   const icon = <span className="fd-ic">{ICON[e.type]}</span>
   return (
-    <li className={`fd fd-${e.type} fd-${e.side} ${isNew ? 'new' : ''}`} style={{ '--fc': pairColors(d.home, d.away)[e.side === 'home' ? 0 : 1], '--fb': tColor(d[e.side]), '--ci': inkOn(tColor(d[e.side])) } as React.CSSProperties}>
+    <li className={`fd fd-${e.type} fd-${e.side} ${isNew ? 'new' : ''}`} style={{ '--fc': pairColors(d.home, d.away)[e.side === 'home' ? 0 : 1], '--fb': coverColor(d[e.side]) } as React.CSSProperties}>
       {e.side === 'home' ? <>{txt}{icon}{time}</> : <>{time}{icon}{txt}</>}
       {isNew && <span className="fd-band" aria-hidden="true">{e.type === 'goal' && 'Mål!'}</span>}
     </li>

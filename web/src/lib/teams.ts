@@ -38,10 +38,15 @@ const fromHsl = (h: number, s: number, l: number) => {
   return '#' + [R, G, B].map((v) => Math.round(Math.min(1, Math.max(0, v + m)) * 255).toString(16).padStart(2, '0')).join('')
 }
 
-// Text on a club colour: white, or black where white can't be read (yellow, orange)
-export const inkOn = (fill: string) => (contrast(fill, '#ffffff') >= 3.5 ? '#ffffff' : '#0a0a0a')
-// A surface in the club's colour, as CSS variables: --tc the colour and --ci the text on it
-export const clubFill = (code: string) => ({ '--tc': tColor(code), '--ci': inkOn(tColor(code)) }) as CSSProperties
+// Text on an accent: white, or black where white can't be read (yellow, orange)
+export const inkOn = (fill: string) => (contrast(fill, '#ffffff') >= 2.8 ? '#ffffff' : '#0a0a0a')
+// A surface with text on it (page and match headers, Media): the text is white for every club, so a yellow club gets the black of its logo there
+const BLACK = '#1b1b1b' // the black of the cards: a pure one would vanish on the dark theme's page
+const covers = (code: string) => (TC[code] || [NONE]).filter((c) => inkOn(c) === '#ffffff')
+export const coverColor = (code: string) => (covers(code)[0] || NONE).replace('#000000', BLACK)
+// The crest drawn as outlines on it: a light tint of the club's colour, or the yellow itself on black
+export const outlineOf = (code: string) => (inkOn(tColor(code)) === '#ffffff' ? mixHex(tColor(code), '#ffffff', 0.45) : tColor(code))
+export const clubCover = (code: string) => ({ '--tc': coverColor(code) }) as CSSProperties
 
 export const colorDist = (a: string, b: string) => {
   const [r1, g1, b1] = hexToRgb(a), [r2, g2, b2] = hexToRgb(b), rm = (r1 + r2) / 2
@@ -65,10 +70,11 @@ export function pairColors(h: string, a: string): [string, string] {
   const hc = onCard(h)
   return [hc, apart(hc, [onCard(a), ...seen(a)], colorDist(hc, '#8fa3b8') >= 150 ? '#8fa3b8' : '#e3b75a')]
 }
-// The same for the two halves of a match header, each with the colour of its text
+// The same for the two halves of a match header, where the text is white on both. The home side only changes when the away side can't
 export function pairFills(h: string, a: string): [string, string] {
-  const hf = tColor(h)
-  return [hf, apart(hf, TC[a] || [NONE], '#4b5563')]
+  const H = covers(h), A = covers(a), far = (x: string, y: string) => colorDist(x, y) >= 105
+  for (const x of H) for (const y of A) if (far(x, y)) return [x, y]
+  return [H[0] || NONE, '#5b6b7e']
 }
 // The club colour as an accent, with the colour of text on it. on: the surface it must show on (default: the theme's cards)
 export function teamAccent(code: string, on?: string) {

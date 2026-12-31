@@ -4,7 +4,7 @@ import { ageOf, fmtDay, initials, normName, POS_SHORT } from '@/lib/format'
 import { safeEmbed, safeUrl } from '@/lib/game'
 import { MIN_GP, METRICS, type Card } from '@/lib/cards'
 import { shortName } from '@/lib/stats'
-import { clubFill, inkOn, onCard, tColor } from '@/lib/teams'
+import { clubCover, onCard, outlineOf, tColor } from '@/lib/teams'
 import { pick } from '@/i18n'
 import { useTheme } from '@/lib/theme'
 import { type Clip, type Lineup, type LineupPlayer, type TeamNews } from '@/lib/types'
@@ -82,7 +82,7 @@ export function RefHero({ bg, mark, tc, photo, photoCls = '', first, last, badge
   // A row's column names only show when they differ from the row above
   const keysOf = (r: RefRow) => r.cells.map(([k]) => k).join('|')
   return (
-    <section className={`ref ${tc ? 'ref-tinted' : ''}`} style={tc ? ({ '--tc': tc, '--ci': inkOn(tc) } as React.CSSProperties) : undefined}>
+    <section className={`ref ${tc ? 'ref-tinted' : ''}`} style={tc ? ({ '--tc': tc } as React.CSSProperties) : undefined}>
       {/* Behind everything: the club logo as a construction drawing (OutlineLogo). A logo without an SVG gets its outlines from
           this filter instead: edge detection for the lines inside the logo, plus a ring around its shape. */}
       {bg && <>
@@ -221,7 +221,7 @@ export function OutlineLogo({ code, fallback, plan = false, always = false }: { 
         {marks.nodes.map(([x, y], i) => <b key={i} style={{ left: `${x}%`, top: `${y}%`, '--n': i } as React.CSSProperties} />)}
       </span>
     )}
-    <span ref={box} className={`ref-mark-svg ${draw ? 'draw' : ''}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
+    <span ref={box} className={`ref-mark-svg ${draw ? 'draw' : ''}`} style={{ '--edge': outlineOf(code) } as React.CSSProperties} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
   </>
   if (svg === null && fallback) return <img className="ref-mark" src={fallback} alt="" />
   return null
@@ -361,7 +361,7 @@ export function PlayerCard({ x, link = true }: { x: Card; link?: boolean }) {
   const photo = headshots[x.id]?.[1]
   return (
     <article className="pcard" style={{ '--tc': tColor(x.team) } as React.CSSProperties}>
-      <div className="pc-top pc-hero" style={clubFill(x.team)}>
+      <div className="pc-top pc-hero" style={clubCover(x.team)}>
         <span className="pc-num" aria-hidden="true">{x.num ?? ''}</span>
         {photo && !broken ? <img className="pc-img" src={photo} alt="" onError={() => setBroken(true)} /> : <span className="pc-ini">{initials(x.name)}</span>}
         <div className="pc-war"><span className="lbl">Påverkan</span><span className="big num">{Math.round(x.impact * 100)}%</span></div>

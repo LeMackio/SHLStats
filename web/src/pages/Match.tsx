@@ -28,7 +28,7 @@ import { useNarrow } from '@/lib/useNarrow'
 import { expectedGoals } from '@/lib/match'
 import { usePageTitle } from '@/lib/pageTitle'
 import { gsaa, shortName, zoneBad } from '@/lib/stats'
-import { inkOn, pairColors, pairFills } from '@/lib/teams'
+import { pairColors, pairFills } from '@/lib/teams'
 import { isFinal, isLive, type Game, type GameDetails } from '@/lib/types'
 import { NotFound } from './NotFound'
 
@@ -132,7 +132,7 @@ function Match({ g, want }: { g: Game; want: string }) {
 
   return (
     <>
-      <section className={`panel mpanel ${inkOn(hb) === inkOn(ab) ? '' : 'twoink'}`} style={{ '--hc': hc, '--ac': ac, '--hb': hb, '--ab': ab, '--hi': inkOn(hb), '--ai': inkOn(ab) } as React.CSSProperties}>
+      <section className="panel mpanel" style={{ '--hc': hc, '--ac': ac, '--hb': hb, '--ab': ab } as React.CSSProperties}>
         <div className="band" ref={band}>
           {/* The home club's colour and logo outline on the left, the away club's on the right, with a liquid seam between them */}
           <div className="mbg" aria-hidden="true">
@@ -270,7 +270,7 @@ function Preview({ g }: { g: Game }) {
       <Panel title="Form och poängbästa"><div className="hots">{hot(g.home)}{hot(g.away)}</div></Panel>
       </Col>
     </Cols>
-    <Cols w="minmax(0, 1fr) minmax(0, 1fr)">{[g.home, g.away].map((c) => <Col key={c}><Hottest team={c} title={`Hetast i ${tName(c)}`} small /></Col>)}</Cols>
+    <Cols w="minmax(0, 1fr) minmax(0, 1fr)">{[g.home, g.away].map((c) => <Col key={c}><Hottest team={c} title={`Hetast i ${tName(c)}`} /></Col>)}</Cols>
     <H2H g={g} />
     </>
   )

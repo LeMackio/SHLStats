@@ -54,7 +54,14 @@ function cleanPortrait(img: HTMLImageElement, url: string): string {
     if (gone[p - 1] || gone[p + 1] || gone[p - w] || gone[p + w]) d[p * 4 + 3] = Math.round(d[p * 4 + 3] * 0.45)
   }
   cx.putImageData(im, 0, 0)
-  return cv.toDataURL('image/png')
+  // Measured small, cut out of the full photo: the small one only says what to keep, so the player stays as sharp as the club's picture
+  const out = document.createElement('canvas'); out.width = W; out.height = H
+  const o = out.getContext('2d')!
+  o.drawImage(img, 0, 0)
+  o.globalCompositeOperation = 'destination-in'
+  o.imageSmoothingQuality = 'high'
+  o.drawImage(cv, 0, 0, W, H)
+  return out.toDataURL('image/png')
 }
 
 // The photos show anything from a face to the whole upper body, and many end in a straight cut at the shoulders. A Bust hides that:

@@ -134,6 +134,8 @@ const pickSize = (srcset, want) => {
   }).filter((x) => x.w);
   return set.find((x) => x.w >= want)?.url;
 };
+// The player cards show about half the photo's width, on sharp screens at twice the size, so 640 px was blurry there
+const bigPhoto = (srcset) => pickSize(srcset, 960) || pickSize(srcset, 640) || pickSize(srcset, 280);
 const headshots = {};
 const rosters = {};
 const coaches = {}; // the head coach and the assistants; goalie, fitness and other coaches are left out
@@ -143,7 +145,7 @@ await inBatches(codes, 4, async (code) => {
     const groups = await get(`/sports-v2/athletes/by-team-uuid/${uuid}`);
     rosters[code] = groups.flatMap((grp) => grp.players.map((p) => {
       const srcset = p.renderedLatestPortrait?.srcset;
-      const sm = pickSize(srcset, 100), lg = pickSize(srcset, 640) || pickSize(srcset, 280);
+      const sm = pickSize(srcset, 100), lg = bigPhoto(srcset);
       if (sm && lg) headshots[p.uuid] = [sm, lg];
       return { id: p.uuid, name: p.fullName, num: p.jerseyNumber, pos: grp.positionCode, nat: p.nationality };
     }));
@@ -154,7 +156,7 @@ await inBatches(codes, 4, async (code) => {
       const job = p.teamStaffInfo?.[uuid] || p, role = String(job.role || '').trim();
       const head = /^(huvud)?tränare$|^head ?coach$/i.test(role);
       if (job.active === false || (!head && !/^ass(\.|istent|isterande)?[ -]*(tränare|coach)$/i.test(role))) return [];
-      const srcset = p.portraitList?.[0]?.renderedMedia?.srcset, sm = pickSize(srcset, 100), lg = pickSize(srcset, 640) || pickSize(srcset, 280);
+      const srcset = p.portraitList?.[0]?.renderedMedia?.srcset, sm = pickSize(srcset, 100), lg = bigPhoto(srcset);
       if (sm && lg) headshots[p.uuid] = [sm, lg];
       return [{ id: p.uuid, name: p.fullName, nat: p.nationality, ...(head && { head: 1 }), n: job.sortOrder ?? 99 }];
     }).sort((a, b) => (b.head || 0) - (a.head || 0) || a.n - b.n).map(({ n, ...c }) => c);
@@ -544,12 +546,12 @@ const HS_CACHE = 'cache/headshots.json';
 const hsCache = readJson(HS_CACHE, {});
 const mediaOf = {};
 for (const s of [cur, prev]) for (const p of [...s.skaters, ...s.goalies]) if (p.ms) mediaOf[p.id] ??= p.ms;
-const todo = [...new Set(Object.entries(mediaOf).filter(([id, ms]) => !headshots[id] && !(ms in hsCache)).map(([, ms]) => ms))];
+const todo = [...new Set(Object.entries(mediaOf).filter(([id, ms]) => !headshots[id] && (!(ms in hsCache) || /[?&]w=320\b/.test(hsCache[ms]?.[1]))).map(([, ms]) => ms))];
 let hsFails = 0;
 await inBatches(todo, 6, async (ms) => {
   try {
     const r = await get(`/media/render?mediaString=${encodeURIComponent(ms)}&isCroppingEnabled=false`);
-    const sm = pickSize(r.srcset, 100), lg = pickSize(r.srcset, 280);
+    const sm = pickSize(r.srcset, 100), lg = bigPhoto(r.srcset);
     hsCache[ms] = sm && lg ? [sm, lg] : null;
   } catch { hsFails++; }
 });

@@ -1,9 +1,9 @@
 /* The followed team's card on Hem: all of it in the club's colour, one flat surface with the crest and dark
    see-through slabs. It fills the height the row gives it. */
-.card { position: relative; z-index: 0; display: flex; flex-direction: column; gap: 14px; height: 100%; padding: 22px 20px 20px; overflow: hidden; background: var(--tc); color: var(--ci);
-  --slab: rgba(0, 0, 0, .24); --slab-hover: rgba(0, 0, 0, .36); --dim: color-mix(in srgb, var(--ci) 74%, transparent); --form-bg: var(--slab); --form-hover: var(--slab-hover); }
+.card { position: relative; z-index: 0; display: flex; flex-direction: column; gap: 14px; height: 100%; padding: 22px 20px 20px; overflow: hidden; background: var(--tc); color: #fff;
+  --slab: rgba(0, 0, 0, .24); --slab-hover: rgba(0, 0, 0, .36); --dim: color-mix(in srgb, #fff 74%, transparent); --form-bg: var(--slab); --form-hover: var(--slab-hover); }
 /* The name with the club's own crest across from it */
-.name { display: flex; align-items: center; justify-content: space-between; gap: 14px; font: 600 clamp(24px, 9cqi, 32px)/1.02 var(--display); letter-spacing: -.04em; color: var(--ci); text-decoration: none !important; text-wrap: balance; }
+.name { display: flex; align-items: center; justify-content: space-between; gap: 14px; font: 600 clamp(24px, 9cqi, 32px)/1.02 var(--display); letter-spacing: -.04em; color: #fff; text-decoration: none !important; text-wrap: balance; }
 .name :global(.tb) { width: 64px; height: 64px; }
 .card { container-type: inline-size; }
 .stand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
@@ -13,7 +13,7 @@
 /* The last five games as wide as everything else */
 .card [class*="_row_"] > * { flex: 1 1 0; }
 
-.game { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; background: var(--slab); color: var(--ci); text-decoration: none !important; }
+.game { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; background: var(--slab); color: #fff; text-decoration: none !important; }
 .game :global(.tb) { width: 34px; height: 34px; }
 .game > span { display: grid; gap: 3px; min-width: 0; }
 .game b { overflow: hidden; font: 600 16px/1.2 var(--display); letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
@@ -22,7 +22,7 @@
 .chance small { font: 500 12.5px/1 var(--body); letter-spacing: 0; }
 .score { font: 600 26px/1 var(--display); letter-spacing: -.04em; white-space: nowrap; }
 /* The latest result: the two teams on a line each */
-.result { display: grid; gap: 8px; padding: 12px 14px 13px; border-radius: 14px; background: var(--slab); color: var(--ci); text-decoration: none !important; }
+.result { display: grid; gap: 8px; padding: 12px 14px 13px; border-radius: 14px; background: var(--slab); color: #fff; text-decoration: none !important; }
 .result small { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; }
 .result > span { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
 .result > span :global(.tb) { width: 26px; height: 26px; }
@@ -32,7 +32,7 @@
 .games { display: grid; gap: 8px; }
 
 .top { display: grid; flex: 1; align-content: space-evenly; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.top a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 5px 14px; border-radius: 14px; color: var(--ci); text-decoration: none !important; }
+.top a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 5px 14px; border-radius: 14px; color: #fff; text-decoration: none !important; }
 .top :global(.av) { width: 34px; height: 34px; }
 .top b { overflow: hidden; font: 600 15px/1.2 var(--display); letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
 .top span:last-child { font: 600 20px/1 var(--display); letter-spacing: -.03em; }
