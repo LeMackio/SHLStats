@@ -18,6 +18,7 @@ import { usePageTitle } from '@/lib/pageTitle'
 import { gaaTxt, gsaa, gsaaTxt } from '@/lib/stats'
 import { coverColor } from '@/lib/teams'
 import type { Goalie, PlayersData, Skater } from '@/lib/types'
+import { useClubAccent } from '@/lib/useClubAccent'
 import { useNarrow } from '@/lib/useNarrow'
 import { NotFound } from './NotFound'
 import pbg from './PointsByGame.module.css'
@@ -37,6 +38,8 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
   const narrow = useNarrow()
   const bio = P.bios[id]
   usePageTitle(bio?.name)
+  const now = bio && [...core.seasons[cur].skaters, ...core.seasons[cur].goalies].find((p) => p.id === id)
+  useClubAccent(now?.team || bio?.team)
   if (!bio) return <NotFound msg="Spelaren hittades inte." />
 
   const gk = bio.pos === 'GK'

@@ -16,8 +16,8 @@ import { dec, fmtDay, mmss, oddsTxt, POS_SHORT, pctTxt, signed, sum } from '@/li
 import { ordinal } from '@/lib/game'
 import { NAT } from '@/lib/nat'
 import { usePageTitle } from '@/lib/pageTitle'
-import { coverColor, teamAccent } from '@/lib/teams'
-import { useTheme } from '@/lib/theme'
+import { coverColor } from '@/lib/teams'
+import { useClubAccent } from '@/lib/useClubAccent'
 import { useNarrow } from '@/lib/useNarrow'
 import { isFinal, type TeamLine, type ClubHistory, type Game, type GoalClip, type Skater, type TeamNews, type TeamsData } from '@/lib/types'
 import { NotFound } from './NotFound'
@@ -28,18 +28,10 @@ const TABS = ['', 'schema', 'trupp', 'media', 'historik']
 
 export function LagPage({ code, tab: want }: { code: string; tab: string }) {
   const { core, games, tName, teams } = useData()
-  const { current } = useTheme()
   const TD = useFile(teamsFile)
   const s = core.sim[code], r = core.standings.find((t) => t.code === code)
 
-  // Charts and highlights on this page use the club colour, picked to stay readable on the current theme
-  useLayoutEffect(() => {
-    const app = document.getElementById('app'), ta = teamAccent(code)
-    if (!app || !ta) return
-    app.style.setProperty('--accent', ta.accent)
-    app.style.setProperty('--accent-ink', ta.ink)
-    return () => { app.style.removeProperty('--accent'); app.style.removeProperty('--accent-ink') }
-  }, [code, current])
+  useClubAccent(code)
   usePageTitle(teams[code] ? tName(code) : null)
 
   if (!teams[code]) return <NotFound msg="Laget hittades inte." />
