@@ -8,7 +8,7 @@ import { Seg } from './Layout'
 import styles from './Leaders.module.css'
 import { Empty, Panel } from './Panel'
 import { OutlineLogo } from './Pieces'
-import { Bust } from './Portrait'
+import { Cutout } from './Portrait'
 import { SlideIndicator } from './SlideIndicator'
 import { PlayerLink, TeamBadge } from './TeamBadge'
 
@@ -93,7 +93,7 @@ export function LeaderCard({ p, value, label, facts, seen = true, lie = false }:
       <section className={`${styles.lead} ${lie ? styles.lie : ''}`} style={{ '--tc': tc, '--ink': inkOn(tc), '--word': Math.max(6, last.length), '--digits': Math.max(2, value.length) } as CSSProperties}>
         <div className={styles.stage}>
           {seen && <OutlineLogo key={p.team} code={p.team} fallback={teams[p.team]?.logo} always />}
-          <Bust className={styles.stand} id={p.id} name={p.name} team={p.team} />
+          <Cutout key={p.id} className={styles.stand} id={p.id} name={p.name} team={p.team} />
         </div>
         <div className={styles.who}>
           <a className={styles.name} href={p.id ? `/spelare/${encodeURIComponent(p.id)}` : undefined}><span>{rest.length ? first : ''}</span><b>{last}</b></a>

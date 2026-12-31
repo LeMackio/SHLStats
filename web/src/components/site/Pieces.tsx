@@ -167,11 +167,11 @@ async function outlineSvg(code: string) {
     return (OUTLINES[code] = null)
   }
 }
-// On a new page the lines draw themselves; always: every time the drawing appears (a card that changes club). plan: also the drawing's guides and nodes, at the outermost points of the logo's
+// on: the colour behind it, when that isn't the club's main one. On a new page the lines draw themselves; always: every time the drawing appears (a card that changes club). plan: also the drawing's guides and nodes, at the outermost points of the logo's
 // biggest shapes.
 type Plan = { nodes: [number, number][]; xs: number[]; ys: number[] }
 const PLANS = new Map<string, Plan>() // walking along a logo's shapes is slow (half a second on a phone), so each is done once
-export function OutlineLogo({ code, fallback, plan = false, always = false }: { code: string; fallback?: string; plan?: boolean; always?: boolean }) {
+export function OutlineLogo({ code, on, fallback, plan = false, always = false }: { code: string; on?: string; fallback?: string; plan?: boolean; always?: boolean }) {
   const box = useRef<HTMLSpanElement>(null)
   const [draw] = useState(() => always || enteredPage())
   const [marks, setMarks] = useState<Plan | null>(null)
@@ -221,7 +221,7 @@ export function OutlineLogo({ code, fallback, plan = false, always = false }: { 
         {marks.nodes.map(([x, y], i) => <b key={i} style={{ left: `${x}%`, top: `${y}%`, '--n': i } as React.CSSProperties} />)}
       </span>
     )}
-    <span ref={box} className={`ref-mark-svg ${draw ? 'draw' : ''}`} style={{ '--edge': outlineOf(code) } as React.CSSProperties} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
+    <span ref={box} className={`ref-mark-svg ${draw ? 'draw' : ''}`} style={{ '--edge': outlineOf(code, on) } as React.CSSProperties} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
   </>
   if (svg === null && fallback) return <img className="ref-mark" src={fallback} alt="" />
   return null

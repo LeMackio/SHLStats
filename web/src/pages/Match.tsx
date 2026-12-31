@@ -28,7 +28,7 @@ import { useNarrow } from '@/lib/useNarrow'
 import { expectedGoals } from '@/lib/match'
 import { usePageTitle } from '@/lib/pageTitle'
 import { gsaa, shortName, zoneBad } from '@/lib/stats'
-import { onYellow, pairColors, pairFills } from '@/lib/teams'
+import { pairColors, pairFills } from '@/lib/teams'
 import { isFinal, isLive, type Game, type GameDetails } from '@/lib/types'
 import { NotFound } from './NotFound'
 
@@ -136,8 +136,8 @@ function Match({ g, want }: { g: Game; want: string }) {
         <div className="band" ref={band}>
           {/* The home club's colour and logo outline on the left, the away club's on the right, with a liquid seam between them */}
           <div className="mbg" aria-hidden="true">
-            <div className={`mbg-side mbg-home ${onYellow(hb)}`}><OutlineLogo code={g.home} /></div>
-            <div className={`mbg-side mbg-away ${onYellow(ab)}`}><OutlineLogo code={g.away} /></div>
+            <div className="mbg-side mbg-home"><OutlineLogo code={g.home} on={hb} /></div>
+            <div className="mbg-side mbg-away"><OutlineLogo code={g.away} on={ab} /></div>
           </div>
           <div className="mhead" style={{ '--n': Math.max(tName(g.home).length, tName(g.away).length) } as React.CSSProperties}>
             {team(g.home, hb)}

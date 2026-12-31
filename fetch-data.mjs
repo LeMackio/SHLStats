@@ -267,7 +267,7 @@ async function fetchGame(g) {
   } : null;
   return {
     v: 3, // cache version: 2 = shots on goal only, 3 = also who was on the ice (goals' `on`) and the other events (`ev`)
-    id: g.id, start: g.start, home: g.home, away: g.away, hs: g.hs, as: g.as, ot: g.ot, so: g.so, state: g.state, pbpFinal,
+    at: new Date().toISOString(), id: g.id, start: g.start, home: g.home, away: g.away, hs: g.hs, as: g.as, ot: g.ot, so: g.so, state: g.state, pbpFinal,
     arena: first?.arena || '', att: first?.attendance || null,
     periods, team: { home: stat('home', 0), away: stat('away', 0) },
     goals: goals.sort(byTime), pens: pens.sort(byTime), shots, box, gk, ev: otherEvents(list),
@@ -315,7 +315,21 @@ await inBatches(toUpgrade, 6, async (g) => {
     writeJson(`cache/games/${g.id}.json`, d);
   } catch (e) { console.warn('game upgrade failed', g.id, e.message); }
 });
-await inBatches(toFetch, 3, async (g) => {
+// shl.se corrects goals, assists and plus/minus for days after a game. When a player's games don't add up to the season's total, the
+// games are fetched again, unless the copy was taken two weeks after the game (no more corrections then) or less than a day ago.
+const DAY = 864e5, startOf = (g) => Date.parse(g.start.replace(' ', 'T'));
+const sums = new Map(), corrected = new Set();
+for (const d of Object.values(gameDetails)) for (const r of [...(d.box?.home || []), ...(d.box?.away || [])]) if (r.id) {
+  const s = sums.get(r.id) || { g: 0, a: 0, pm: 0, games: [] };
+  s.g += r.g || 0; s.a += r.a || 0; s.pm += r.pm || 0; s.games.push(d); sums.set(r.id, s);
+}
+for (const p of cur.skaters) {
+  const s = sums.get(p.id);
+  if (!s || (s.g === p.g && s.a === p.a && s.pm === p.pm)) continue;
+  for (const d of s.games) if (!d.at || (Date.parse(d.at) < startOf(d) + 14 * DAY && Date.now() - Date.parse(d.at) > DAY)) corrected.add(d.id);
+}
+toFetch.push(...cur.games.filter((g) => corrected.has(g.id) && isFinal(g)));
+await inBatches(toFetch, 6, async (g) => {
   try {
     const d = await fetchGame(g);
     gameDetails[g.id] = d;
@@ -1057,6 +1071,7 @@ console.log([
   `xG weights: ${xgModel.coef.map((c) => `${c.name} ${c.weight}`).join(', ')}`,
   `Edge (${cur.label}): ${Object.keys(eSk).length} skaters, ${Object.keys(eGk).length} goalies, ${eShots.length} shots; unmatched shooters ${eShots.filter((s) => s[0] < 0).length}, unmatched goalies ${eShots.filter((s) => s[1] < 0 && !s[7]).length}`,
   `Team news: ${Object.entries(teamNews).map(([c, n]) => `${c} ${n.length}`).join(', ')} (${clubFails} club sites failed)`,
+  `Games fetched again for corrections: ${corrected.size}`,
   `Meetings: ${Object.values(meetings).reduce((n, m) => n + m.length, 0)} between ${Object.keys(meetings).length} pairs; games upgraded ${toUpgrade.length}`,
   `Unmatched game players:${Object.values(gameDetails).flatMap((d) => [...d.box.home, ...d.box.away]).filter((r) => !r.id).length}`,
 ].join('\n'));

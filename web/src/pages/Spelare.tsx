@@ -127,7 +127,7 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
     // Phones: this season only (no points chart or videos), and the games as rows that open the game
     const card = playerCards(core).get(id)
     let trend: ReactNode = null
-    if (!gk && log.length >= 1) trend = <Panel title="Poängutveckling" className="grow-card"><PointsByGame log={log} /></Panel>
+    if (!gk && log.length >= 1) trend = <Panel title="Poängutveckling" className="grow-card"><PointsByGame log={log} total={(curP as Skater | undefined)?.pts} /></Panel>
     const recent = narrow ? [] : clips.slice(-3).reverse()
     const last5 = [...log].slice(gk ? -10 : -5).reverse()
     const seasonCard = narrow && curP ? <SeasonCard p={curP} gk={gk} team={team} /> : null
@@ -325,10 +325,10 @@ function Career({ rows, gk }: { rows: Row[]; gk: boolean }) {
 
 // Poängutveckling: the season game by game. Four numbers on top (points, pace over 52 games, the current point streak,
 // the last five games), then one bar per game in the site's bar style: goals in the accent, assists lighter on top
-function PointsByGame({ log }: { log: (string | number)[][] }) {
+function PointsByGame({ log, total }: { log: (string | number)[][]; total?: number }) {
   const { gamesById, tName } = useData()
   const games = log.map((r, i) => ({ i, g: n(r[4]), a: n(r[5]), opp: String(r[2]), gid: String(r[0]), start: gamesById[r[0] as string]?.start }))
-  const pts = games.reduce((s, x) => s + x.g + x.a, 0), gp = games.length
+  const pts = total ?? games.reduce((s, x) => s + x.g + x.a, 0), gp = games.length
   let run = 0, best = 0
   for (const x of games) { run = x.g + x.a > 0 ? run + 1 : 0; best = Math.max(best, run) }
   const last5 = games.slice(-5).reduce((s, x) => s + x.g + x.a, 0)

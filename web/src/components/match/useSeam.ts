@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef } from 'react'
 import { enteredPage } from '@/lib/router'
 
 // The seam between the two club colours in the match header moves like liquid: it splashes when the page opens, calms down to
-// a soft curve, and a mouse passing over it stirs it up again. Nothing runs once it is still. Sets --seam (a clip-path for
-// the home side) on the element the returned ref is put on. push(side) lets one club's colour surge into the
+// a soft curve, and a mouse passing over it stirs it up again. Nothing runs once it is still. Sets --seam and --seam-away
+// (clip-paths for the two sides) on the element the returned ref is put on. push(side) lets one club's colour surge into the
 // other's and run back again: a little for a shot, over the whole header for a goal.
 const REST = 1.5, STEPS = 28 // the curve's height at rest (% of the width), and points down the seam
 type Push = (side: 'home' | 'away', how: 'goal' | 'shot') => void
@@ -17,11 +17,14 @@ export function useSeam(ready: boolean) {
     let amp = !calm && enteredPage() ? 11 : REST, phase = 0, raf = 0, last = 0
     let pushed = 0, target = 0, until = 0 // how far the seam is pushed to one side (% of the width), and until when
     const draw = () => {
-      const pts = Array.from({ length: STEPS + 1 }, (_, i) => {
+      const xs = Array.from({ length: STEPS + 1 }, (_, i) => {
         const y = i / STEPS, x = 56 + pushed - 12 * y + amp * (0.7 * Math.sin(y * 5.2 + phase) + 0.3 * Math.sin(y * 9.5 - phase * 1.4))
-        return `${x.toFixed(2)}% ${(y * 100).toFixed(1)}%`
+        return [x, y * 100]
       })
-      el.style.setProperty('--seam', `polygon(0 0, ${pts.join(', ')}, 0 100%)`)
+      // The away side reaches a hair in under the home side, so nothing shows between them
+      const pts = (over: number) => xs.map(([x, y]) => `${(x - over).toFixed(2)}% ${y.toFixed(1)}%`).join(', ')
+      el.style.setProperty('--seam', `polygon(0 0, ${pts(0)}, 0 100%)`)
+      el.style.setProperty('--seam-away', `polygon(100% 0, ${pts(0.4)}, 100% 100%)`)
     }
     const step = (t: number) => {
       const dt = Math.min(0.04, (t - (last || t)) / 1000), extra = amp - REST

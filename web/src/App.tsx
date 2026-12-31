@@ -109,7 +109,8 @@ function Site() {
       <Header path={path} onSearch={() => setSearchOpen(true)} onSettings={() => setSettingsOpen(true)}><Strip /></Header>
       <Rail path={path} onSearch={() => setSearchOpen(true)} />
       <main id="app">
-        <PageErrorBoundary key={path}><Suspense fallback={<Skeleton kind={/^\/(lag|spelare)\//.test(path) ? 'profile' : /^\/match\//.test(path) ? 'match' : 'page'} />}>{renderRoute(path)}</Suspense></PageErrorBoundary>
+        {/* A player's tabs are one page: only what is beside the player card changes */}
+        <PageErrorBoundary key={seg === 'spelare' ? path.split('/', 3).join('/') : path}><Suspense fallback={<Skeleton kind={/^\/(lag|spelare)\//.test(path) ? 'profile' : /^\/match\//.test(path) ? 'match' : 'page'} />}>{renderRoute(path)}</Suspense></PageErrorBoundary>
       </main>
       <Footer stamp={stamp} />
       <BottomNav path={path} />

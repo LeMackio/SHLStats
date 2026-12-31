@@ -4,12 +4,9 @@
 /* The player card: the club's colour above, the card's own grey below. The rows have fixed heights, whatever the name and the number */
 .box { display: grid; min-width: 0; container-type: inline-size; }
 .lead { display: grid; min-width: 0; grid-template: minmax(0, 1fr) 122px auto / minmax(0, 1fr) auto; overflow: hidden; border-radius: 16px; background: var(--tile); --room: 54cqi; }
-.stage { position: relative; z-index: 0; display: grid; min-height: 0; grid-column: 1 / -1; place-items: var(--from, end) center; overflow: hidden; background: var(--tc); }
+.stage { position: relative; z-index: 0; min-height: var(--low, 104cqi); grid-column: 1 / -1; overflow: hidden; background: var(--tc); }
 .stage :global(.ref-mark-svg), .stage :global(.ref-mark) { top: 50%; left: 50%; height: 104%; color: color-mix(in oklab, var(--tc) 45%, var(--ink)); opacity: .26; }
-.stand { --bust: 106cqi; margin: 14px -10cqi 0; }
-.stand::before { display: none; }
-.stand > :global(.portrait) { border-radius: 0; }
-.stand :global(.portrait .ini) { color: color-mix(in srgb, var(--ink) 40%, transparent); }
+.stand :global(.ini) { color: color-mix(in srgb, var(--ink) 40%, transparent); }
 .who { display: grid; align-content: end; gap: 8px; min-width: 0; padding: 0 0 16px 18px; }
 .name { display: grid; min-width: 0; color: inherit; font-family: var(--display); text-decoration: none !important; white-space: nowrap; }
 .name span { overflow: hidden; color: var(--muted); font-size: 16px; font-weight: 500; line-height: 1.2; letter-spacing: -.02em; text-overflow: ellipsis; }
@@ -26,8 +23,7 @@
 
 /* Lying down: the player to the left, as high as the card, the text to the right */
 .lie { --stage: min(42cqi, 210px); --room: calc(100cqi - var(--stage) - 32px); min-height: 236px; grid-template: 1fr auto auto / var(--stage) minmax(0, 1fr); }
-.lie .stage { grid-row: 1 / -1; grid-column: 1; }
-.lie .stand { --bust: var(--stage); position: absolute; bottom: 0; left: 50%; width: auto; height: calc(100% - 12px); max-height: calc(var(--stage) * 1.55); margin: 0; translate: -50% 0; }
+.lie .stage { min-height: 0; grid-row: 1 / -1; grid-column: 1; }
 .lie .who { grid-column: 2; padding: 16px 16px 0; }
 .lie .big { grid-column: 2; justify-items: start; padding: 14px 16px; }
 .lie .big b { display: flex; height: 48px; align-items: center; font-size: clamp(34px, calc(var(--room) * .75 / var(--digits) / .56), 60px); }

@@ -45,14 +45,17 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   are dark in both themes, and `--accent` is the same fill but a team page points it at the club colour. The accent never carries text or thin lines on a light card: use
   `--accent-line` for strokes and `--solid` / `--on-solid` for the strongest slab (black on light, white on dark).
 - Club colours (`TC` in `lib/teams.ts`) are the exact hex codes in the club's logo, never lightened or darkened: the owner wants the same blue as in the
-  crest. Text on club colour is always white, and never gets a box behind it: a surface with text uses `clubCover` / `coverColor` (a yellow club gets the
-  black of its logo, with the crest's outline in yellow), a match header `pairFills`. `tColor` is the main colour, for surfaces without text (behind
-  a player). On a card use `onCard`, and for two teams `pairColors`: the same colours as in the headers (a navy is raised just enough to show on a dark card).
-  Two clubs keep their main colours if they can be told apart, two reds included; otherwise one takes another colour from its logo, and never grey: black.
-  Brynäs against Skellefteå is black against yellow with plain white text on both. Never put a contour round text or bars: the owner turned it down.
+  crest. Every surface in club colour has the club's main colour (`coverColor`), yellow for Brynäs and Skellefteå too: the owner doesn't want
+  black there. Text on club colour is always white, and never gets a box behind it. On a card use `onCard`, and for two teams `pairFills`
+  (match header, goals) or `pairColors` (charts): the same colours in both (a navy is raised just enough to show on a dark card).
+  Two clubs keep their main colours if they can be told apart, two reds included; otherwise one takes another colour from its logo, never
+  grey. Black is only for Brynäs against Skellefteå. `SWAP` holds the pairs the owner decided: Luleå is yellow against Timrå.
+  Never put a contour round text or bars: the owner turned it down.
 - A crest that would sink into the club colour behind it (Färjestad's, not Djurgården's) gets a thin outline that follows its shape: white, or black on yellow. `rimOf`
   decides from the colour of the crest's edge; a surface in club colour only wraps its badges in `Surface` (`TeamBadge.tsx`).
 - A player's page has no header in club colour: the tabs are on top, then the player card on the left, level with the other cards.
+  The card stays put when the tab changes (the page's key in `App.tsx` leaves out the tab).
+- In the match header the crest, name and place stand in the middle of the club's large outlined crest (`--at` in look.css).
 - Headings, names and figures are Space Grotesk in sentence case; other text is Inter. Archivo is only the number on player cards.
 - The logo is the owner's artwork as paths in `web/src/lib/logo.ts`; never retype it as text. `Logo.tsx` shows it, `npm run icons` in
   `web/` draws the icons from it (the striped S alone), and `pages.mjs` the site's link preview. The owner chose the
@@ -68,8 +71,9 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   colour, standing on the line where the grey part with the name and the figures begins. It stands beside top lists and lies down on phones and
   in a panel of its own (`PlayerFeature`: `Hottest`, the three stars), and beside the video in Media. Its rows have fixed heights and the name is one line sized to fit, so a
   long name never changes the card. Text never lies over the photo.
-- Player photos must be sharp: `headshots` holds a 100 px and a 960 px one (`bigPhoto` in `fetch-data.mjs`), and what `Portrait.tsx` cuts out is cut
-  from the full photo. The owner turned down a square panel behind the photo.
+  The photo (`Cutout`) always shows its whole width, so the shoulders are never cut; don't zoom in on the face.
+- Player photos must be sharp: `headshots` holds a 100 px and a 960 px one (`bigPhoto` in `fetch-data.mjs`). The owner turned down a square
+  panel behind the photo.
 - A row that belongs to a player or a team lights up under the mouse and is clickable all over. The followed team's row is a fill, never an edge line.
 - The team page is two even rows of three cards. The owner found it cluttered with more: don't repeat there what the league pages show better.
 - A match has its tabs: Spelarstatistik shows both teams side by side from 1100 px, one line per player. Händelser (`Events.tsx`) is one list by
@@ -143,6 +147,7 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   - On a new machine, the first local run downloads every old season, game and shot once, so it takes a while.
   - A cached game has a version (`v`). Raise it when `fetchGame` gets new fields, and upgrade old ones with as few requests as possible
     (`toUpgrade`). Version 3 has who was on the ice at each goal (`on`), which is what `lines` in `teams.json` counts.
+  - shl.se corrects goals, assists and plus/minus after a game: games that don't add up to a player's season total are fetched again (`corrected`).
   - shl.se has no minutes per game for goalies: `web/src/lib/goalies.ts` counts them from who goes in and out of goal (`toi`), for GAA.
   - `site/data/h2h/<A>-<B>.json` has every regular-season meeting between two of today's teams since 1975/76.
   - `absence.mjs` finds out why a player is missing (`out` in `core.json`): the World Juniors squads on Wikipedia, the suspensions on

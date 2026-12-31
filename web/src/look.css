@@ -591,12 +591,19 @@ table.t td > .teamlink { vertical-align: middle; }
 .coaches span:last-child { color: var(--muted); font-size: 13.5px; }
 
 /* ---------- A crest that would sink into the club colour behind it (rimOf): a thin outline that follows its shape, white, or black on yellow ---------- */
-:is(.tb.rim, .tb.rim-dark) img, .ref .ref-photo.ref-photo.rim {
+:is(.tb.rim, .tb.rim-dark) img, .ref .ref-photo.ref-photo:is(.rim, .rim-dark) {
   --rim-c: #fff;
   filter: drop-shadow(0 0 .45px var(--rim-c)) drop-shadow(0 0 .45px var(--rim-c)) drop-shadow(0 0 .45px var(--rim-c)) drop-shadow(0 0 .45px var(--rim-c));
 }
-.tb.rim-dark img { --rim-c: #000; }
-/* The crest's outline in a yellow half (Brynäs against Skellefteå): yellow would vanish there */
-.mbg-side.on-yellow .ref-mark-svg { color: #000; }
+.tb.rim-dark img, .ref .ref-photo.ref-photo.rim-dark { --rim-c: #000; }
+/* ---------- The match header: each club's crest, name and place stand in the middle of its large outlined crest ---------- */
+.mpanel { --at: 22%; } /* the middle of the home half, from the left; the away half's as far from the right */
+.mbg-home .ref-mark-svg { left: var(--at); } .mbg-away .ref-mark-svg { left: calc(100% - var(--at)); }
+.mpanel .mhead { grid-template-columns: calc(var(--at) * 2) minmax(0, 1fr) calc(var(--at) * 2); gap: 0; align-items: center; padding: 16px 0; }
+.mpanel .mhead .mteam { justify-self: center; width: 100%; align-content: center; gap: 6px; }
+.mpanel .mhead .mteam b { min-height: 0; }
+.mpanel .mhead .mteam .tb.xl { width: 100px; height: 100px; filter: none; opacity: 1; }
+.mpanel .mhead .mscore { justify-self: center; width: max-content; }
+@media (max-width: 700px) { .mpanel { --at: 18%; } .mpanel .mhead { padding: 16px 0; } .mpanel .mhead .mteam .tb.xl { width: 62px; height: 62px; } }
 /* A goalie's games on phones: the two numbers wrap as wholes */
 .pg-opp small:has(i) { display: flex; flex-wrap: wrap; gap: 0 8px; white-space: normal; } .pg-opp small i { font-style: normal; white-space: nowrap; }

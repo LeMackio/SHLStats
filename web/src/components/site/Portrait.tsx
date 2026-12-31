@@ -64,33 +64,6 @@ function cleanPortrait(img: HTMLImageElement, url: string): string {
   return out.toDataURL('image/png')
 }
 
-// The photos show anything from a face to the whole upper body, and many end in a straight cut at the shoulders. A Bust hides that:
-// the shoulders are cut by a disc and the head rises over it. The picture is cut here to suit that player: the head in the middle and as
-// large as everyone else's, and only as wide as the photo reaches on both sides, so the shoulders always fill the disc. Halfway down a head
-// its height so far is about 0.65 of its width, which finds the head in any cut-out.
-const FRAMED = new Map<string, string>()
-const HALF = 0.95, SHAPE = 1.12, AIR = 0.04 // SHAPE: also in Portrait.module.css. half the width in head widths, height per width, and the air over the head in head widths
-function frame(img: HTMLImageElement): string | null {
-  const W = img.naturalWidth, H = img.naturalHeight, k = Math.min(1, 200 / W), w = Math.round(W * k), h = Math.round(H * k)
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h
-  const cx = cv.getContext('2d', { willReadFrequently: true })!
-  cx.drawImage(img, 0, 0, w, h)
-  const d = cx.getImageData(0, 0, w, h).data
-  const span = (y: number) => { let a = -1, b = -1; for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 128) { if (a < 0) a = x; b = x } return a < 0 ? null : [a, b + 1] }
-  let top = 0
-  while (top < h && !((span(top)?.[1] ?? 0) - (span(top)?.[0] ?? 0) > 5)) top++
-  let y = top, s = span(y)
-  while (y < h && !(s && y - top >= (s[1] - s[0]) * 0.65)) s = span(++y)
-  if (!s || y >= h || s[1] - s[0] > w * 0.7) return null // no head to measure: a photo that still has its background
-  const head = s[1] - s[0], mid = (s[0] + s[1]) / 2
-  // How far the body reaches at the bottom of the picture
-  const low = span(Math.floor(Math.min(h, top + head * 2.1)) - 1) ?? [0, w]
-  const half = Math.max(head * 0.66, Math.min(head * HALF, mid - low[0], low[1] - mid, (h - top + head * AIR) / SHAPE / 2))
-  const out = document.createElement('canvas'); out.width = Math.round(half * 2 / k); out.height = Math.round(half * 2 * SHAPE / k)
-  out.getContext('2d')!.drawImage(img, (mid - half) / k, (top - head * AIR) / k, out.width, out.height, 0, 0, out.width, out.height)
-  return out.toDataURL('image/png')
-}
-
 // A photo with its studio background removed once it has loaded (the phone profile card)
 export function CleanImg({ src, className }: { src: string; className: string }) {
   const [shown, setShown] = useState(() => CLEAN.get(src) || src)
@@ -106,50 +79,42 @@ export function CleanImg({ src, className }: { src: string; className: string })
   return <img className={`${className} in`} src={shown} crossOrigin="anonymous" alt="" onLoad={onLoad} onError={() => setBroken(true)} />
 }
 
-type PortraitProps = { id?: string | null; name: string; team: string; size?: '' | 'sm' | 'lg' | 'feat' }
+type PortraitProps = { id?: string | null; name: string; team: string }
 
 // Large portrait in a team-tinted frame that fades out at the bottom; the initials show when there is no photo.
 // A new player starts afresh (keyed), so the old photo never lingers while the new one loads.
-export function Portrait(props: PortraitProps) {
-  return <PortraitImg key={`${props.id}|${props.size}`} {...props} />
+export function Portrait({ size = '', ...p }: PortraitProps & { size?: '' | 'sm' | 'lg' }) {
+  return <div className={`portrait ${size}`} style={{ '--tc': tColor(p.team) } as React.CSSProperties}><Photo key={`${p.id}`} {...p} /></div>
 }
 
-// A player on a disc: the shoulders follow its edge and the head rises over it. As wide as --bust.
-export function Bust({ className = '', ...p }: Omit<PortraitProps, 'size'> & { className?: string }) {
-  return <div className={`${styles.bust} ${className}`}><Portrait {...p} size="feat" /></div>
+// The player on a player card: the whole width of the photo, so both shoulders are there, and never less, since most photos are
+// cut at the arms and that edge has to lie on the card's. A card lower than the photo cuts it at the chest.
+export function Cutout({ className = '', ...p }: PortraitProps & { className?: string }) {
+  return <div className={`${styles.cut} ${className}`} key={`${p.id}`}><Photo {...p} clean /></div>
 }
 
-function PortraitImg({ id, name, team, size = '' }: PortraitProps) {
+// clean: with the studio background taken away. A large photo that can't be read is replaced by the small one, then by the initials.
+function Photo({ id, name, clean = false }: PortraitProps & { clean?: boolean }) {
   const { headshots } = useData()
-  const orig = id ? headshots[id]?.[1] : undefined
-  const feat = size === 'feat'
-  const [src, setSrc] = useState(() => (orig && feat ? FRAMED.get(orig) || CLEAN.get(orig) || orig : orig))
+  const [small, orig] = (id && headshots[id]) || []
+  const [src, setSrc] = useState(() => (orig && clean ? CLEAN.get(orig) || orig : orig))
   const [shown, setShown] = useState(false)
-  const [broken, setBroken] = useState(false)
 
   const onLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    if (feat && orig && !CLEAN.has(orig)) {
+    if (clean && orig && src === orig && !CLEAN.has(orig)) {
       let out = orig
       try { out = cleanPortrait(e.currentTarget, orig) } catch { /* a photo the browser won't let us read: keep it */ }
       CLEAN.set(orig, out)
       if (out !== orig) { setSrc(out); return } // loads again, now cleaned
     }
-    if (feat && orig && !FRAMED.has(orig)) {
-      let out: string | null = null
-      try { out = frame(e.currentTarget) } catch { /* unreadable: shown whole */ }
-      FRAMED.set(orig, out || CLEAN.get(orig) || orig)
-      if (out) { setSrc(out); return }
-    }
     setShown(true)
   }
+  const onError = () => {
+    if (orig && src !== orig && src !== small) { CLEAN.set(orig, orig); setSrc(orig) } else setSrc(src === small ? undefined : small)
+  }
 
-  return (
-    <div className={`portrait ${size}`} style={{ '--tc': tColor(team) } as React.CSSProperties}>
-      {src && !broken && (
-        <img src={src} alt="" className={shown ? 'in' : undefined} crossOrigin={feat ? 'anonymous' : undefined}
-          onLoad={onLoad} onError={() => setBroken(true)} />
-      )}
-      <span className="ini">{initials(name)}</span>
-    </div>
-  )
+  return <>
+    {src && <img src={src} alt="" className={shown ? 'in' : undefined} crossOrigin={clean ? 'anonymous' : undefined} onLoad={onLoad} onError={onError} />}
+    <span className="ini">{initials(name)}</span>
+  </>
 }

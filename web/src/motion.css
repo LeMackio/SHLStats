@@ -66,7 +66,7 @@ a.round { overflow: hidden; }
 
 /* ---------- Match header: a liquid seam between the clubs (useSeam). The home side lies over the away side ---------- */
 .mbg-home { z-index: 1; clip-path: var(--seam, polygon(0 0, 56% 0, 44% 100%, 0 100%)); }
-.mbg-away { clip-path: none; }
+.mbg-away { clip-path: var(--seam-away, none); } /* only its own side: under the home colour it showed as a line along the edge */
 .mbg-side { isolation: isolate; } /* the outlines (z-index -1) stay on their own side */
 
 /* ---------- Live: a new event in the feed and in the match header ----------
