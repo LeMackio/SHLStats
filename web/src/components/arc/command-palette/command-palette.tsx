@@ -8,12 +8,14 @@ import { Command as CommandIcon, Search, X } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
 import styles from "./command-palette.module.css";
 
-export interface CommandItem { id: string; label: string; description?: string; group?: string; keywords?: string[]; icon?: ReactNode; shortcut?: string; }
-export interface CommandPaletteStrings { results?: string; clear?: string; close?: string; shortcut?: string; emptyTitle?: string; emptyHint?: string; }
+export interface CommandItem { id: string; label: string; description?: string; group?: string; keywords?: string[]; icon?: ReactNode; shortcut?: string; /** SHLstats addition: choosing it types this instead of opening something. */ fill?: string; }
+export interface CommandPaletteStrings { results?: string; clear?: string; close?: string; shortcut?: string; emptyTitle?: string; emptyHint?: string; fill?: string; }
 export interface CommandPaletteProps {
   items: CommandItem[]; placeholder?: string; onSelect?: (item: CommandItem) => void; onClose?: () => void; label?: string; /** Focus the search field on mount, for a palette that opens on demand. */ autoFocus?: boolean;
   /** SHLstats addition: your own search over the items (for example ranked and capped), instead of the built-in substring filter. */
   search?: (items: CommandItem[], query: string) => CommandItem[];
+  /** SHLstats addition: the rest of what is being typed, shown after the cursor. Tab, → or the button beside it fills it in. */
+  complete?: (query: string) => { fill: string; ghost: string } | null;
   /** SHLstats addition: the palette's own words, for a site in another language. */
   strings?: CommandPaletteStrings;
 }
@@ -24,7 +26,7 @@ const GLIDE_ROWS = 6;
 /** Rows fade out while the rest glide into their place; when the list snaps they leave at once so nothing overlaps the new rows. */
 const rowExit: Variants = { exit: (glide: boolean) => ({ opacity: 0, transition: glide ? leave : { duration: 0 } }) };
 
-export function CommandPalette({ items, placeholder = "Search commands", onSelect, onClose, label = "Command palette", autoFocus = false, search, strings = {} }: CommandPaletteProps) {
+export function CommandPalette({ items, placeholder = "Search commands", onSelect, onClose, label = "Command palette", autoFocus = false, search, complete, strings = {} }: CommandPaletteProps) {
   const inputId = useId();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -61,8 +63,9 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
     setShift({ list: filtered, glide: filtered.every((item, index) => Math.abs((before.get(item.id) ?? index) - index) <= GLIDE_ROWS) });
   }
   const glide = shift.glide && !reduced;
+  // While typing, the top match is the one Enter opens, so it is marked from the start
   const safeActiveIndex = activeIndex === null
-    ? -1
+    ? (query.trim() && filtered.length ? 0 : -1)
     : Math.min(activeIndex, Math.max(filtered.length - 1, 0));
   const activeId = filtered[safeActiveIndex]?.id;
 
@@ -113,7 +116,10 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
     document.getElementById(`${inputId}-${activeId}`)?.scrollIntoView({ block: "nearest" });
   }, [activeId, inputId]);
 
+  const rest = useMemo(() => (query ? complete?.(query) ?? null : null), [complete, query]);
+  function fillIn(text: string) { setQuery(text); setActiveIndex(null); inputRef.current?.focus(); }
   function choose(item: CommandItem) {
+    if (item.fill) { fillIn(item.fill); return; }
     onSelect?.(item);
     setQuery("");
     setActiveIndex(null);
@@ -121,8 +127,10 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
   }
   function handleKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
     pointer.current = false;
-    if (event.key === "ArrowDown") { event.preventDefault(); setActiveIndex(index => Math.min((index ?? -1) + 1, Math.max(filtered.length - 1, 0))); }
-    if (event.key === "ArrowUp") { event.preventDefault(); setActiveIndex(index => Math.max((index ?? filtered.length) - 1, 0)); }
+    const end = event.currentTarget.selectionStart === query.length && event.currentTarget.selectionEnd === query.length;
+    if (rest && !event.shiftKey && (event.key === "Tab" || (event.key === "ArrowRight" && end))) { event.preventDefault(); fillIn(rest.fill); return; }
+    if (event.key === "ArrowDown") { event.preventDefault(); setActiveIndex(index => Math.min((index ?? safeActiveIndex) + 1, Math.max(filtered.length - 1, 0))); }
+    if (event.key === "ArrowUp") { event.preventDefault(); setActiveIndex(index => Math.max((index ?? (safeActiveIndex < 0 ? filtered.length : safeActiveIndex)) - 1, 0)); }
     if (event.key === "Home") { event.preventDefault(); setActiveIndex(0); }
     if (event.key === "End") { event.preventDefault(); setActiveIndex(Math.max(filtered.length - 1, 0)); }
     // Enter runs the highlighted result; after typing, with nothing highlighted yet, it runs the top match.
@@ -139,7 +147,11 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
     <div className={styles.searchRow}>
       <span className={styles.searchIcon}><Search width={18} height={18} strokeWidth={1.75} aria-hidden="true"/></span>
       <label className={styles.visuallyHidden} htmlFor={inputId}>{label}</label>
-      <input ref={inputRef} id={inputId} role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls={`${inputId}-results`} aria-activedescendant={activeId ? `${inputId}-${activeId}` : undefined} value={query} onChange={event => { setQuery(event.target.value); setActiveIndex(null); }} onKeyDown={handleKeyDown} placeholder={placeholder} autoComplete="off"/>
+      <span className={styles.field}>
+      {rest ? <span className={styles.ghost} aria-hidden="true"><span>{query}</span>{rest.ghost}</span> : null}
+      <input ref={inputRef} id={inputId} role="combobox" aria-autocomplete="both" aria-expanded="true" aria-controls={`${inputId}-results`} aria-activedescendant={activeId ? `${inputId}-${activeId}` : undefined} value={query} onChange={event => { setQuery(event.target.value); setActiveIndex(null); }} onKeyDown={handleKeyDown} placeholder={placeholder} autoComplete="off" spellCheck={false}/>
+      </span>
+      {rest ? <button className={styles.fillButton} type="button" tabIndex={-1} aria-label={strings.fill ?? "Fill in"} onClick={() => fillIn(rest.fill)}>Tab</button> : null}
       <AnimatePresence mode="popLayout" initial={false}>
         {query ? <motion.button key="clear" className={styles.clearButton} type="button" aria-label={strings.clear ?? "Clear search"} onClick={() => { setQuery(""); setActiveIndex(null); inputRef.current?.focus(); }} initial={reduced ? false : { opacity: 0, scale: .6, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: .6, filter: `blur(${motionTokens.blur.subtle}px)`, transition: leave }} transition={reduced ? { duration: 0 } : { default: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.instant } }}><X width={15} height={15} aria-hidden="true"/></motion.button> : null}
       </AnimatePresence>

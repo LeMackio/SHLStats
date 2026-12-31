@@ -4,7 +4,7 @@ import { ageOf, fmtDay, initials, normName, POS_SHORT } from '@/lib/format'
 import { safeEmbed, safeUrl } from '@/lib/game'
 import { MIN_GP, METRICS, type Card } from '@/lib/cards'
 import { shortName } from '@/lib/stats'
-import { readable, tColor, teamHue, vivid } from '@/lib/teams'
+import { clubFill, inkOn, onCard, tColor } from '@/lib/teams'
 import { pick } from '@/i18n'
 import { useTheme } from '@/lib/theme'
 import { type Clip, type Lineup, type LineupPlayer, type TeamNews } from '@/lib/types'
@@ -82,7 +82,7 @@ export function RefHero({ bg, mark, tc, photo, photoCls = '', first, last, badge
   // A row's column names only show when they differ from the row above
   const keysOf = (r: RefRow) => r.cells.map(([k]) => k).join('|')
   return (
-    <section className={`ref ${tc ? 'ref-tinted' : ''}`} style={tc ? ({ '--tc': tc } as React.CSSProperties) : undefined}>
+    <section className={`ref ${tc ? 'ref-tinted' : ''}`} style={tc ? ({ '--tc': tc, '--ci': inkOn(tc) } as React.CSSProperties) : undefined}>
       {/* Behind everything: the club logo as a construction drawing (OutlineLogo). A logo without an SVG gets its outlines from
           this filter instead: edge detection for the lines inside the logo, plus a ring around its shape. */}
       {bg && <>
@@ -312,7 +312,7 @@ export function LineupGrid({ L, code, absent: showAbsent = false }: { L: Lineup 
 export function PlayerCardCompact({ x }: { x: Card }) {
   useTheme()
   const grpName = x.grp === 'G' ? 'målvakter' : x.grp === 'D' ? 'backar' : 'forwards', minGp = x.minGp || MIN_GP, pct = Math.round(x.impact * 100)
-  const tc = readable(teamHue(x.team))
+  const tc = onCard(x.team)
   // The impact as a ring in the team colour; each percentile as a bar row
   const R = 34, C = 2 * Math.PI * R
   return (
@@ -353,7 +353,7 @@ const pColor = (p: number, tc: string) => (p < 0.25 ? 'var(--bad)' : p < 0.5 ? '
 export function PlayerCard({ x, link = true }: { x: Card; link?: boolean }) {
   const { headshots, tName } = useData()
   useTheme()
-  const tc = readable(teamHue(x.team))
+  const tc = onCard(x.team)
   const [broken, setBroken] = useState(false)
   const grpName = x.grp === 'G' ? 'målvakter' : x.grp === 'D' ? 'backar' : 'forwards', minGp = x.minGp || MIN_GP
   const [first, ...rest] = String(x.name).split(' ')
@@ -361,7 +361,7 @@ export function PlayerCard({ x, link = true }: { x: Card; link?: boolean }) {
   const photo = headshots[x.id]?.[1]
   return (
     <article className="pcard" style={{ '--tc': tColor(x.team) } as React.CSSProperties}>
-      <div className="pc-top pc-hero" style={{ '--tc': vivid(teamHue(x.team)) } as React.CSSProperties}>
+      <div className="pc-top pc-hero" style={clubFill(x.team)}>
         <span className="pc-num" aria-hidden="true">{x.num ?? ''}</span>
         {photo && !broken ? <img className="pc-img" src={photo} alt="" onError={() => setBroken(true)} /> : <span className="pc-ini">{initials(x.name)}</span>}
         <div className="pc-war"><span className="lbl">Påverkan</span><span className="big num">{Math.round(x.impact * 100)}%</span></div>

@@ -141,6 +141,7 @@ export interface Core {
   lineups: Record<string, Lineup>
   rosters: Record<string, RosterPlayer[]>
   out?: Record<string, Out>
+  coaches?: Record<string, { id: string; name: string; nat?: string; head?: 1 }[]>
   history: Record<string, { played: number; t: Record<string, [number, number, number, number]> }> // per day: [top6, top10, gold, proj]
   seasonOrder: string[]
   pastStandings: Record<string, (Standing & { rank: number })[]>

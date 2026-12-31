@@ -16,7 +16,7 @@ import { dec, fmtDay, mmss, oddsTxt, POS_SHORT, pctTxt, signed, sum } from '@/li
 import { ordinal } from '@/lib/game'
 import { NAT } from '@/lib/nat'
 import { usePageTitle } from '@/lib/pageTitle'
-import { teamAccent, teamHue, vivid } from '@/lib/teams'
+import { tColor, teamAccent } from '@/lib/teams'
 import { useTheme } from '@/lib/theme'
 import { useNarrow } from '@/lib/useNarrow'
 import { isFinal, type TeamLine, type ClubHistory, type Game, type GoalClip, type Skater, type TeamNews, type TeamsData } from '@/lib/types'
@@ -62,7 +62,7 @@ export function LagPage({ code, tab: want }: { code: string; tab: string }) {
   return (
     <>
       {/* The profile-style top card, with the club logo where a player's photo would be */}
-      <RefHero bg={teams[code].logo} mark={code} tc={vivid(teamHue(code))} photo={teams[code].logo} photoCls="ref-logo"
+      <RefHero bg={teams[code].logo} mark={code} tc={tColor(code)} photo={teams[code].logo} photoCls="ref-logo"
         last={tName(code)} action={<FavButton code={code} />}
         // Only who the team is and where it stands (the record, odds and stats each live in one card below). On the Historia
         // tab the header shows the club's titles instead of this season.
@@ -346,7 +346,7 @@ function Roster({ code, lines }: { code: string; lines?: { F: TeamLine[]; D: Tea
   const { core, cur } = useData()
   const roster = core.rosters[code] || []
   if (!roster.length) return <Panel title="Trupp"><Empty>Truppen kunde inte hämtas.</Empty></Panel>
-  const season = core.seasons[cur]
+  const season = core.seasons[cur], coaches = core.coaches?.[code] || []
   const skStats = new Map(season.skaters.map((p) => [p.id, p])), gkStats = new Map(season.goalies.map((p) => [p.id, p]))
   const group = (pos: 'F' | 'D' | 'GK', title: string) => {
     const list = roster.filter((p) => pos === 'GK' ? p.pos === 'GK' : pos === 'D' ? p.pos === 'D' : !['GK', 'D'].includes(p.pos))
@@ -379,7 +379,11 @@ function Roster({ code, lines }: { code: string; lines?: { F: TeamLine[]; D: Tea
     <>
     <Panel title="Projicerad uppställning"><LineupGrid L={core.lineups[code]} code={code} absent /></Panel>
     {lines && (lines.F.length > 0 || lines.D.length > 0) && <Cols w="minmax(0, 1fr) minmax(0, 1fr)"><Col><TeamLines title="Kedjor" rows={lines.F} team={code} n={6} /></Col><Col><TeamLines title="Backpar" rows={lines.D} team={code} n={6} /></Col></Cols>}
-    <Cols><Col>{group('F', 'Forwards')}</Col><Col>{group('D', 'Backar')}{group('GK', 'Målvakter')}</Col></Cols>
+    <Cols><Col>{group('F', 'Forwards')}</Col><Col>{group('D', 'Backar')}{group('GK', 'Målvakter')}{coaches.length > 0 && (
+      <Panel title="Tränare">
+        <ul className="coaches">{coaches.map((p) => <li key={p.id}><Avatar id={p.id} name={p.name} team={code} /><b>{p.name}</b><span>{p.head ? 'Huvudtränare' : 'Assisterande tränare'}</span></li>)}</ul>
+      </Panel>
+    )}</Col></Cols>
     </>
   )
 }

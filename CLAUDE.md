@@ -44,6 +44,9 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   (black in the light theme, where white would vanish). `--brand` is always that colour, `--mark` is the same on surfaces that
   are dark in both themes, and `--accent` is the same fill but a team page points it at the club colour. The accent never carries text or thin lines on a light card: use
   `--accent-line` for strokes and `--solid` / `--on-solid` for the strongest slab (black on light, white on dark).
+- Club colours (`TC` in `lib/teams.ts`) are the exact hex codes in the club's logo, never lightened or darkened: the owner wants the same blue as in the
+  crest. Fill a surface with `clubFill(code)` (`--tc`, and `--ci` for the text on it: black on yellow clubs, so never write `#fff` there).
+  On a card use `onCard`, and for two teams `pairColors` / `pairFills`: they take another colour from the same logo when the main one can't be seen.
 - Headings, names and figures are Space Grotesk in sentence case; other text is Inter. Archivo is only the number on player cards.
 - The logo is the owner's artwork as paths in `web/src/lib/logo.ts`; never retype it as text. `Logo.tsx` shows it, `npm run icons` in
   `web/` draws the icons from it (the striped S alone), and `pages.mjs` the site's link preview. The owner chose the
@@ -68,7 +71,7 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - From 701 px a rail (`Rail`) on the left, light or dark with the theme, is the only menu: search, the pages and the followed team
   last. The score strip is at the very top, from one edge of the window to the other, so no game is cut off inside the page. The
   row under it holds the logo, the strip's controls (`StripControls`), language and theme. Phones have the bottom menu, and search in the header.
-- Page headers in club colour (`RefHero`, the match header) are one flat, slightly darkened colour with the crest's outline:
+- Page headers in club colour (`RefHero`, the match header) are one flat colour with the crest's outline:
   no gradient, fade or text shadow. Tabs (`RouteTabs`) and toggles are pills in a tray.
 - Movement lives in `web/src/motion.css`. It plays once and stops (nothing loops), entrances play on a new page but not
   between tabs (`enteredPage`), and "reduce motion" turns it off. Text that is split up to move (`WeightText`,
@@ -101,6 +104,8 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - The code is written in Swedish. `web/src/i18n/` has a JSX runtime that translates the text on its way to the page (children,
   `title`, `aria-label`, `label` …), so components need nothing special. English is in `en.ts`: `WORDS`, `PATTERNS` for sentences
   with values in them, and `SAME`.
+- Without a choice of their own, visitors in Sweden get Swedish and others English (`lib/country.ts`: the country comes from Cloudflare
+  through the live relay's address, else the time zone). Search engines always get Swedish.
 - After changing any text, run `npm run i18n` in `web/`. It lists Swedish text without English and must pass.
 - Outside JSX use `t()`, or `pick(sv, en)` when the two are built differently. `translate="no"` on an element leaves its text
   alone (news titles). The SHL's news is in English from
@@ -134,6 +139,8 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   - `absence.mjs` finds out why a player is missing (`out` in `core.json`): the World Juniors squads on Wikipedia, the suspensions on
     shl.se and the clubs' own articles, kept in `cache/absences.json`. An article only counts if it came after the player's own last game, and
     what can't be tied to one player is left out: no reason beats a wrong one. Every text there is a pair, Swedish and English.
+- `lib/ask.ts` is what the search box understands: questions in ordinary words in both languages, the rest of a word (Tab), and the
+  examples shown before anything is typed. The empty box never lists pages or teams.
 - `lib/forecast.ts` is the points forecast on a player's page.
 - `web/` is the site itself, built with React, Vite and Arc UI. `npm run dev` there starts the dev server.
 - CSS order: legacy `web/src/styles.css`, then `web/src/brand.css` (tokens), `web/src/look.css` (the look, where

@@ -22,7 +22,11 @@
 .searchRow:focus-within { background: var(--surface-muted); }
 .searchIcon, .itemIcon { display: grid; flex: none; place-items: center; color: var(--text-muted); }
 .searchIcon { width: 22px; height: 22px; }
-.searchRow input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); }
+.field { position: relative; display: grid; min-width: 0; flex: 1; }
+.ghost { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; color: var(--text-muted); font-size: var(--text-sm); white-space: pre; pointer-events: none; }
+.ghost > span { visibility: hidden; }
+.fillButton { height: 24px; flex: none; padding: 0 9px; border: 0; border-radius: 7px; background: var(--tile); color: var(--foreground); font: 500 var(--text-xs)/1 var(--font-body); cursor: pointer; }
+.searchRow input { position: relative; width: 100%; padding: 0; min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-sm); }
 .searchRow input::placeholder { color: var(--text-muted); }
 .searchRow input:focus-visible { outline: none; }
 

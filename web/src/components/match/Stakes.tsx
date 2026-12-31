@@ -3,24 +3,38 @@ import styles from '@/components/charts/Odds.module.css'
 import { Panel } from '@/components/site/Panel'
 import { TeamBadge } from '@/components/site/TeamBadge'
 import { useData } from '@/data/context'
-import { fmtDay, oddsTxt } from '@/lib/format'
+import { fmtDay, oddsTxt, signed } from '@/lib/format'
 import { stakesOf } from '@/lib/stakes'
+import { onCard } from '@/lib/teams'
 import { isFinal, type Game } from '@/lib/types'
 
-// The game's page before it starts: where each team's season stands after a win, an overtime loss and a loss
+const ASK = { 'Topp 6': 'Chans att nå topp 6', Slutspel: 'Chans att nå slutspel', 'SHL-kval': 'Risk att hamna i SHL-kval' } as const
+
+// The game's page before it starts: the season chance that matters most to each team, today and after a win or a loss here
 export function Stakes({ g }: { g: Game }) {
   const { core, tName } = useData()
   const list = stakesOf(g, core.sim)
   if (!list.length) return null
   return (
-    <Panel title="Det här står på spel">
+    <Panel title="Så mycket betyder matchen">
       <div className={styles.stakes}>
-        {list.map((s) => (
-          <div key={s.code} className={styles.stake}>
-            <div className={styles.stakeHead}><TeamBadge code={s.code} size="md" /><b>{tName(s.code)}</b><span>{s.kind} <b className="num">{oddsTxt(s.now)}</b></span></div>
-            <dl>{([['Vinst', s.win], ['Förlust ÖT', s.otl], ['Förlust', s.loss]] as const).map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="num">{oddsTxt(v)}</dd></div>)}</dl>
-          </div>
-        ))}
+        {list.map((s) => {
+          const now = Math.round(s.now * 100)
+          return (
+            <div key={s.code} className={styles.stake} style={{ '--bar': onCard(s.code) } as CSSProperties}>
+              <div className={styles.stakeHead}><TeamBadge code={s.code} size="md" /><span><b>{tName(s.code)}</b><small>{ASK[s.kind]}</small></span></div>
+              {([['Idag', s.now], ['Vid vinst', s.win], ['Vid förlust', s.loss]] as const).map(([k, v], i) => {
+                const by = Math.round(v * 100) - now
+                return (
+                  <div key={k} className={`${styles.stakeRow} ${i ? '' : styles.today}`}>
+                    <span>{k}</span><i className={styles.stakeBar}><i style={{ width: `${v * 100}%` }} /></i>
+                    <b className="num">{oddsTxt(v)}</b><small className="num">{i && by ? signed(by).replace('-', '−') : ''}</small>
+                  </div>
+                )
+              })}
+            </div>
+          )
+        })}
       </div>
     </Panel>
   )

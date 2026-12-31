@@ -1,13 +1,15 @@
-// Club colours and the colour maths that keeps them readable on every theme
+import type { CSSProperties } from 'react'
 
-// Approximate club colours for badge fallbacks and tints: [background, text]
-export const TC: Record<string, [string, string]> = {
-  BIF: ['#e9a900', '#111'], DIF: ['#0b2d6b', '#fff'], FBK: ['#f3c316', '#10220f'], FHC: ['#0f6b3f', '#fff'],
-  HV71: ['#1545a3', '#ffd400'], IFB: ['#11804a', '#fff'], LHC: ['#0a5bb4', '#fff'], LHF: ['#b3122f', '#fff'],
-  MIF: ['#d31c35', '#fff'], OHK: ['#1d2330', '#fff'], RBK: ['#1a8a3e', '#fff'], SAIK: ['#1b1b1b', '#f5c400'],
-  TIK: ['#b8233a', '#fff'], VLH: ['#1c3968', '#f28c28'], LIF: ['#1a4fa0', '#fff'], IKO: ['#e2231a', '#fff'], MODO: ['#b01f2e', '#fff'],
+// Club colours. Every one is taken from the club's own logo (the hex codes in site/data/logos/<code>.svg) and is used as it is: the
+// main colour first, then the logo's others in the order they stand in when the main one can't be seen or is too like the opponent's.
+export const TC: Record<string, [string, ...string[]]> = {
+  BIF: ['#ffcc00', '#000000'], DIF: ['#0568af', '#e21f26', '#ffec0d'], FBK: ['#008e52', '#e9b646'], FHC: ['#00573f', '#c8102e'],
+  HV71: ['#002d59', '#ffd500'], IFB: ['#0b5640', '#ffd000'], LHC: ['#002e5f', '#c8102e'], LHF: ['#d20a11', '#ffcc00'],
+  MIF: ['#ba0c2f', '#f3c944'], OHK: ['#d70728', '#9d0e1a'], RBK: ['#007a33', '#f6be00', '#ab2328'], SAIK: ['#fbb906', '#000000'],
+  TIK: ['#e33125', '#124a97'], VLH: ['#002f60', '#ec732b'], LIF: ['#00358e'], MODO: ['#d01f2d', '#2c5235'], IKO: ['#e2231a'],
 }
-export const tColor = (c: string) => (TC[c] || ['#5b6b7e'])[0]
+const NONE = '#5b6b7e'
+export const tColor = (c: string) => (TC[c] || [NONE])[0]
 
 export const hexToRgb = (h: string): [number, number, number] => {
   let s = String(h).replace('#', '')
@@ -35,59 +37,44 @@ const fromHsl = (h: number, s: number, l: number) => {
   const [R, G, B] = [[C, X, 0], [X, C, 0], [0, C, X], [0, X, C], [X, 0, C], [C, 0, X]][Math.floor(h) % 6]
   return '#' + [R, G, B].map((v) => Math.round(Math.min(1, Math.max(0, v + m)) * 255).toString(16).padStart(2, '0')).join('')
 }
-const hasHue = ({ s, dd }: { s: number; dd: number }) => s >= 0.2 && dd >= 0.12 // false for black, white and greys
 
-// A club colour made vivid for big coloured backgrounds: full saturation and a lightness where white text still reads well
-export const vivid = (hex: string) => {
-  const c = toHsl(hex)
-  if (!hasHue(c)) return hex
-  return fromHsl(c.h, Math.max(c.s, 0.78), Math.min(0.44, Math.max(0.34, c.l)))
-}
-// The colour that stands for a club in charts and highlights: its main colour, or its second when the main one is black or grey
-export const teamHue = (code: string) => {
-  const [a, b] = TC[code] || ['#5b6b7e']
-  return hasHue(toHsl(a)) || !b || !hasHue(toHsl(b)) ? a : b
-}
+// Text on a club colour: white, or black where white can't be read (yellow, orange)
+export const inkOn = (fill: string) => (contrast(fill, '#ffffff') >= 3.5 ? '#ffffff' : '#0a0a0a')
+// A surface in the club's colour, as CSS variables: --tc the colour and --ci the text on it
+export const clubFill = (code: string) => ({ '--tc': tColor(code), '--ci': inkOn(tColor(code)) }) as CSSProperties
+
 export const colorDist = (a: string, b: string) => {
   const [r1, g1, b1] = hexToRgb(a), [r2, g2, b2] = hexToRgb(b), rm = (r1 + r2) / 2
   return Math.sqrt((2 + rm / 256) * (r1 - r2) ** 2 + 4 * (g1 - g2) ** 2 + (2 + (255 - rm) / 256) * (b1 - b2) ** 2)
 }
-// A club colour that reads on the current cards: coloured clubs keep their hue and only the lightness moves
-export const readable = (c: string, on?: string) => {
-  const panel = on || getComputedStyle(document.documentElement).getPropertyValue('--panel').trim() || '#212934'
-  const dark = lum(panel) < 0.2, base = toHsl(c)
-  if (!hasHue(base)) {
-    let x = c
-    for (let i = 0; i < 5 && contrast(x, panel) < 2.4; i++) x = mixHex(x, dark ? '#ffffff' : '#000000', 0.22)
-    return x
-  }
-  const v = toHsl(vivid(c))
-  let l = v.l, x = fromHsl(v.h, v.s, l)
-  for (let i = 0; i < 8 && contrast(x, panel) < 2.6; i++) { l = Math.min(0.78, Math.max(0.18, l + (dark ? 0.05 : -0.05))); x = fromHsl(v.h, Math.min(1, v.s), l) }
+// The club colour for charts and marks on a card: the first of the logo's colours that shows against the card
+const panelColor = () => getComputedStyle(document.documentElement).getPropertyValue('--panel').trim() || '#212934'
+const seen = (code: string, on = panelColor()) => (TC[code] || [NONE]).filter((c) => contrast(c, on) >= 1.75)
+export const onCard = (code: string, on = panelColor()): string => {
+  const [first] = seen(code, on)
+  if (first) return first
+  // None of them does: the main colour, only lighter or darker
+  const base = toHsl(tColor(code)), dark = lum(on) < 0.2
+  let l = base.l, x = tColor(code)
+  for (let i = 0; i < 12 && contrast(x, on) < 1.75; i++) { l = Math.min(0.85, Math.max(0.1, l + (dark ? 0.05 : -0.05))); x = fromHsl(base.h, base.s, l) }
   return x
 }
-// Two team colours that can be told apart: if too alike, the away side switches to its second colour or a neutral
+// Two teams' colours that can be told apart: if too alike, the away side takes another colour from its logo, or a neutral one
+const apart = (h: string, options: string[], neutral: string) => options.find((c) => colorDist(h, c) >= 150) || neutral
 export function pairColors(h: string, a: string): [string, string] {
-  const hc = readable(teamHue(h))
-  let ac = readable(teamHue(a))
-  if (colorDist(hc, ac) < 150) {
-    const alt = (TC[a] || [])[1], altR = alt && hasHue(toHsl(alt)) ? readable(alt) : null
-    ac = altR && colorDist(hc, altR) >= 150 ? altR : colorDist(hc, '#8fa3b8') >= 150 ? '#8fa3b8' : '#e3b75a'
-  }
-  return [hc, ac]
+  const hc = onCard(h)
+  return [hc, apart(hc, [onCard(a), ...seen(a)], colorDist(hc, '#8fa3b8') >= 150 ? '#8fa3b8' : '#e3b75a')]
 }
-// The same for the two halves of a match header, where white text stands on them
+// The same for the two halves of a match header, each with the colour of its text
 export function pairFills(h: string, a: string): [string, string] {
-  const hf = vivid(teamHue(h)), af = vivid(teamHue(a)), alt = (TC[a] || [])[1]
-  if (colorDist(hf, af) >= 150) return [hf, af]
-  const second = alt && hasHue(toHsl(alt)) ? vivid(alt) : null
-  return [hf, second && colorDist(hf, second) >= 150 ? second : '#4b5563']
+  const hf = tColor(h)
+  return [hf, apart(hf, TC[a] || [NONE], '#4b5563')]
 }
-// The club colour as an accent, with the colour of text on it. on: the surface it must read on (default: the theme's cards)
+// The club colour as an accent, with the colour of text on it. on: the surface it must show on (default: the theme's cards)
 export function teamAccent(code: string, on?: string) {
   if (!TC[code]) return null
-  const pick = readable(teamHue(code), on)
-  return { accent: pick, ink: lum(pick) > 0.35 ? '#10151c' : '#ffffff' }
+  const accent = onCard(code, on)
+  return { accent, ink: inkOn(accent) }
 }
 
 // Win-probability pill tint: the accent for the favourite, red for the underdog

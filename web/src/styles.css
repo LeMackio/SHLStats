@@ -2111,8 +2111,8 @@ footer#foot p { margin: 0; }
   .ref-left { max-width: 56%; }
   .ref-first { font: 300 28px/1.1 var(--body); color: #c8cacf; }
   .ref-namerow { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; margin-top: 2px; }
-  .ref-last { margin: 0; font: 900 58px/1.02 var(--body); text-transform: uppercase; letter-spacing: .005em; color: #fff; }
-  .ref-badge { display: inline-flex; align-items: center; gap: 12px; font: 700 21px var(--body); color: #fff; }
+  .ref-last { margin: 0; font: 900 58px/1.02 var(--body); text-transform: uppercase; letter-spacing: .005em; color: var(--ci); }
+  .ref-badge { display: inline-flex; align-items: center; gap: 12px; font: 700 21px var(--body); color: var(--ci); }
   .ref-badge .tb.md { width: 34px; height: 34px; }
   .ref-badge i { width: 1px; height: 24px; background: rgba(255, 255, 255, .35); }
   .ref-btn { border: 1px solid var(--accent); border-radius: 999px; padding: 7px 18px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: #fff; font: 600 13px var(--body); cursor: pointer; }
@@ -2120,19 +2120,19 @@ footer#foot p { margin: 0; }
   .ref-rule { display: block; width: 190px; height: 2px; margin: 18px 0 20px; background: var(--accent); }
   .ref-big { display: flex; gap: 52px; }
   .ref-big span { display: block; font: 400 13px var(--body); color: var(--muted-ref); margin-bottom: 4px; }
-  .ref-big b { font: 300 40px/1 var(--body); color: #fff; }
+  .ref-big b { font: 300 40px/1 var(--body); color: var(--ci); }
   .ref-big small { font-size: 14px; color: var(--muted-ref); margin-left: 5px; font-weight: 400; }
   .ref-facts { display: grid; grid-template-columns: max-content auto; gap: 11px 34px; margin: 0; font: 400 14px var(--body); }
   .ref-facts dt { color: var(--muted-ref); }
-  .ref-facts dd { margin: 0; font-weight: 700; color: #fff; display: flex; align-items: center; }
+  .ref-facts dd { margin: 0; font-weight: 700; color: var(--ci); display: flex; align-items: center; }
   .ref-facts dd .form { gap: 3px; }
   .ref-stats { position: relative; z-index: 1; margin-top: 26px; padding: 6px 48px 10px; background: rgba(20, 21, 24, .74); backdrop-filter: blur(10px); border-top: 1px solid rgba(255, 255, 255, .06); }
   .ref-row { display: grid; grid-template-columns: 220px repeat(var(--n), minmax(0, 1fr)); align-items: end; padding: 12px 0 10px; }
   .ref-row + .ref-row { border-top: 1px solid color-mix(in srgb, var(--accent) 75%, transparent); }
-  .ref-row-l { font: 400 17px var(--body); color: #fff; padding-bottom: 2px; }
+  .ref-row-l { font: 400 17px var(--body); color: var(--ci); padding-bottom: 2px; }
   .ref-cell { display: grid; justify-items: end; gap: 4px; }
   .ref-cell small { font: 400 11.5px var(--body); color: var(--muted-ref); letter-spacing: .04em; }
-  .ref-cell b { font: 700 22px/1 var(--body); color: #fff; }
+  .ref-cell b { font: 700 22px/1 var(--body); color: var(--ci); }
   .ref .tabs { position: relative; z-index: 1; background: rgba(20, 21, 24, .86); border-top: 1px solid rgba(255, 255, 255, .06); padding: 0 34px; }
   .ref .tabs a { color: var(--muted-ref); }
   .ref .tabs a.on { color: #fff; }
@@ -2421,25 +2421,25 @@ a, .vid-dot, .strip-today, .s-date.today b, .s-date.today span, .rm-tag, details
   .ref-first, .ref-namerow, .ref-left > .ref-rule:first-of-type { max-width: 60%; }
   .ref-first { font: 300 18px/1.15 var(--body); color: #c8cacf; margin-bottom: 2px; }
   .ref-namerow { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 104px; }
-  .ref-last { margin: 0; font: 900 32px/1.02 var(--body); text-transform: uppercase; letter-spacing: .005em; color: #fff; overflow-wrap: anywhere; }
-  .ref-badge { display: inline-flex; align-items: center; gap: 10px; font: 700 16px var(--body); color: #fff; }
+  .ref-last { margin: 0; font: 900 32px/1.02 var(--body); text-transform: uppercase; letter-spacing: .005em; color: var(--ci); overflow-wrap: anywhere; }
+  .ref-badge { display: inline-flex; align-items: center; gap: 10px; font: 700 16px var(--body); color: var(--ci); }
   .ref-badge .tb.md { width: 26px; height: 26px; }
   .ref-badge i { width: 1px; height: 18px; background: rgba(255, 255, 255, .35); }
   .ref-rule { display: block; width: 120px; height: 2px; margin: 14px 0; background: var(--accent); }
   .ref-big { display: flex; flex-wrap: wrap; gap: 10px 26px; }
   .ref-big span { display: block; font: 400 12px var(--body); color: var(--muted-ref); margin-bottom: 3px; }
-  .ref-big b { font: 300 30px/1 var(--body); color: #fff; white-space: nowrap; }
+  .ref-big b { font: 300 30px/1 var(--body); color: var(--ci); white-space: nowrap; }
   .ref-big small { font-size: 12.5px; color: var(--muted-ref); margin-left: 4px; font-weight: 400; }
   .ref-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 9px 16px; margin: 0 0 6px; font: 400 13.5px var(--body); }
   .ref-facts dt { color: var(--muted-ref); }
-  .ref-facts dd { margin: 0; font-weight: 700; color: #fff; display: flex; align-items: center; min-width: 0; }
+  .ref-facts dd { margin: 0; font-weight: 700; color: var(--ci); display: flex; align-items: center; min-width: 0; }
   .ref-stats { position: relative; z-index: 1; margin-top: 14px; padding: 2px 18px 8px; background: rgba(20, 21, 24, .74); border-top: 1px solid rgba(255, 255, 255, .06); }
   .ref-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 6px; padding: 12px 0 10px; }
   .ref-row + .ref-row { border-top: 1px solid color-mix(in srgb, var(--accent) 75%, transparent); }
-  .ref-row-l { grid-column: 1 / -1; font: 700 13px var(--body); color: #fff; }
+  .ref-row-l { grid-column: 1 / -1; font: 700 13px var(--body); color: var(--ci); }
   .ref-cell { display: grid; justify-items: center; gap: 3px; }
   .ref-cell small { font: 400 11.5px var(--body); color: var(--muted-ref); letter-spacing: .04em; }
-  .ref-cell b { font: 700 17px/1 var(--body); color: #fff; }
+  .ref-cell b { font: 700 17px/1 var(--body); color: var(--ci); }
   .ref .tabs { position: relative; z-index: 1; background: rgba(20, 21, 24, .86); border-top: 1px solid rgba(255, 255, 255, .06); }
   .ref .tabs a { color: var(--muted-ref); }
   .ref .tabs a.on { color: #fff; }

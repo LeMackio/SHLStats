@@ -19,10 +19,23 @@ export function useSearchIndex() {
   }, [core, cur, prev, codes, tName])
 }
 
-// The best 8 matches for what was typed: names starting with it first, then the most games played
+// One letter wrong, missing or too many
+const near = (a: string, b: string) => {
+  if (Math.abs(a.length - b.length) > 1) return false
+  let i = 0, j = 0
+  while (a[i] === b[i] && i < a.length) i++
+  while (a[a.length - 1 - j] === b[b.length - 1 - j] && j < Math.min(a.length, b.length) - i) j++
+  return Math.max(a.length, b.length) - i - j <= 1
+}
+
+// The best 8 matches for what was typed: names starting with it first, then those where every typed word starts a word in the name (in any
+// order, with or without a genitive s), and only if there are none, names one letter away. The most games played goes first.
 export function searchHits(index: Hit[], q: string, filter: (h: Hit) => boolean = () => true) {
-  const k = normName(q.trim())
+  const k = normName(q.trim()), typed = k.split(/[\s-]+/)
   if (!k) return []
-  return index.filter((x) => filter(x) && x.key.includes(k))
+  const words = (x: Hit) => x.key.split(/[\s-]+/)
+  const fits = (x: Hit) => x.key.includes(k) || typed.every((w) => words(x).some((n) => n.startsWith(w) || (w.length > 3 && w === `${n}s`)))
+  const all = index.filter(filter), hits = all.filter(fits)
+  return (hits.length ? hits : all.filter((x) => typed.every((w) => words(x).some((n) => n.startsWith(w) || (w.length > 3 && near(n, w))))))
     .sort((a, b) => (Number(b.key.startsWith(k)) - Number(a.key.startsWith(k))) || b.gp - a.gp).slice(0, 8)
 }

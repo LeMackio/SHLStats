@@ -11,11 +11,11 @@
 .who small { color: var(--muted); font-size: 13px; }
 .right { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13.5px; text-align: right; }
 .right b { color: var(--text); font: 600 17px/1 var(--display); letter-spacing: -.02em; white-space: nowrap; }
-.goal { min-height: 60px; background: color-mix(in oklab, var(--c) 84%, #000); color: #fff; }
+.goal { min-height: 60px; background: var(--c); color: var(--ci); }
 .goal .who > span { font: 600 17px/1.2 var(--display); letter-spacing: -.02em; }
-.goal .t, .goal .who small { color: rgba(255, 255, 255, .84); }
-.goal .right b { color: #fff; font-size: 24px; }
-.play { display: grid; width: 34px; height: 34px; padding: 0; place-items: center; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .28); color: #fff; cursor: pointer; }
+.goal .t, .goal .who small { color: color-mix(in srgb, var(--ci) 84%, transparent); }
+.goal .right b { color: var(--ci); font-size: 24px; }
+.play { display: grid; width: 34px; height: 34px; padding: 0; place-items: center; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .28); color: var(--ci); cursor: pointer; }
 .play svg { width: 16px; height: 16px; margin-left: 2px; }
 .play:hover { background: rgba(0, 0, 0, .46); }
 .shot { min-height: 36px; }

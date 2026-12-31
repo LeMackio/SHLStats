@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { isAbroad } from '@/lib/country'
 
 // The site's two languages. All text in the code is Swedish; en.ts holds the English for it, looked up by the Swedish text.
 //
@@ -29,7 +30,9 @@ async function load() {
   // "Visa alla {n}" becomes a pattern; {a} takes any text, which is itself translated, {n} only numbers
   patterns = Object.entries(PATTERNS).map(([sv, en]) => [new RegExp(`^${sv.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(\w+)\}/g, '(?<$1>.+?)').replace(/\(\?<(n\d?)>\.\+\?\)/g, '(?<$1>[\\d.,:/+−– -]+)')}$`), en])
 }
+// The language you chose, or else Swedish in Sweden and English in other countries
 export async function startLang() {
+  if (!saved() && await isAbroad()) lang = 'en'
   if (lang === 'en') await load().catch(() => { lang = 'sv' })
   document.documentElement.lang = lang
 }

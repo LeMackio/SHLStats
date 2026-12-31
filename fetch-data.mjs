@@ -136,6 +136,7 @@ const pickSize = (srcset, want) => {
 };
 const headshots = {};
 const rosters = {};
+const coaches = {}; // the head coach and the assistants; goalie, fitness and other coaches are left out
 await inBatches(codes, 4, async (code) => {
   const uuid = cur.teams[code].uuid;
   try {
@@ -147,6 +148,17 @@ await inBatches(codes, 4, async (code) => {
       return { id: p.uuid, name: p.fullName, num: p.jerseyNumber, pos: grp.positionCode, nat: p.nationality };
     }));
   } catch (e) { console.warn('roster failed', code, e.message); rosters[code] = []; }
+  try {
+    const { staffs } = await get(`/sports-v2/staffs?teamUuid=${uuid}`);
+    coaches[code] = staffs.flatMap((p) => {
+      const job = p.teamStaffInfo?.[uuid] || p, role = String(job.role || '').trim();
+      const head = /^(huvud)?tränare$|^head ?coach$/i.test(role);
+      if (job.active === false || (!head && !/^ass(\.|istent|isterande)?[ -]*(tränare|coach)$/i.test(role))) return [];
+      const srcset = p.portraitList?.[0]?.renderedMedia?.srcset, sm = pickSize(srcset, 100), lg = pickSize(srcset, 640) || pickSize(srcset, 280);
+      if (sm && lg) headshots[p.uuid] = [sm, lg];
+      return [{ id: p.uuid, name: p.fullName, nat: p.nationality, ...(head && { head: 1 }), n: job.sortOrder ?? 99 }];
+    }).sort((a, b) => (b.head || 0) - (a.head || 0) || a.n - b.n).map(({ n, ...c }) => c);
+  } catch (e) { console.warn('coaches failed', code, e.message); coaches[code] = []; }
 });
 // ---------- player identity (game data uses numeric ids, the site uses uuids) ----------
 // Feeds spell names differently ("Mathias Emilio Pettersen" / "Emilio Pettersen", "Hedin Raftheim" / "Raftheim Hedin"),
@@ -797,7 +809,7 @@ const core = {
   games, standings: cur.standings, sim, model,
   history: history.days,
   seasons: { [cur.label]: { skaters: markJuniors(strip(cur.skaters), curJr), goalies: markJuniors(strip(cur.goalies), curJr) }, [prev.label]: { skaters: markJuniors(strip(prev.skaters), prevJr), goalies: markJuniors(strip(prev.goalies), prevJr) } },
-  teamStats, form, lineups, out, rosters, headshots,
+  teamStats, form, lineups, out, rosters, coaches, headshots,
   pastStandings: Object.fromEntries(SEASONS.map((s) => [s.label, s.standings])),
   pastGames: SEASONS.slice(1).flatMap((s) => s.games.filter(isFinal).map((g) => [s.label, g.start.slice(0, 10), g.home, g.away, g.hs, g.as, g.ot || g.so ? 1 : 0])),
   recentClips: allClips.slice(0, 16),

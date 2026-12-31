@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { logoArt } from './web/src/lib/logo.ts';
-import { teamHue, vivid } from './web/src/lib/teams.ts';
+import { inkOn, pairFills, tColor } from './web/src/lib/teams.ts';
 
 const SITE = 'https://shlstats.net';
 const { Resvg } = createRequire(new URL('./web/package.json', import.meta.url))('@resvg/resvg-js');
@@ -20,8 +20,7 @@ const n = (x, one, many) => `${x} ${x === 1 ? one : many}`;
 const W = 1200, H = 630;
 const svgUri = (file) => `data:image/svg+xml;base64,${readFileSync(file).toString('base64')}`;
 const crest = (code, cx, cy, size) => (existsSync(`site/data/logos/${code}.svg`) ? `<image href="${svgUri(`site/data/logos/${code}.svg`)}" x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}"/>` : '');
-const text = (s, x, y, size, more = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="#fff" text-anchor="middle" letter-spacing="${-size * 0.03}" ${more}>${esc(s)}</text>`;
-const colour = (code) => vivid(teamHue(code));
+const text = (s, x, y, size, fill = '#fff') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" letter-spacing="${-size * 0.03}">${esc(s)}</text>`;
 // Drawn once: the same picture is taken from cache/og the next time
 const used = new Set();
 function picture(name, body) {
@@ -33,10 +32,10 @@ function picture(name, body) {
   return `${SITE}/og/${name}.png?v=${key.slice(0, 8)}`; // a new score is a new address, so apps don't show the old picture
 }
 const homePicture = (codes) => picture('shlstats', `<rect width="${W}" height="${H}" fill="#0c0c0c"/><g transform="translate(300 45) scale(.624) translate(-19 -19)">${logoArt()}</g>${codes.map((c, i) => crest(c, 150 + (i % 7) * 150, 390 + Math.floor(i / 7) * 125, 92)).join('')}`);
-const teamPicture = (t) => picture(`lag-${t.code}`, `<rect width="${W}" height="${H}" fill="${colour(t.code)}"/>${crest(t.code, 600, 255, 350)}${text(t.name, 600, 540, 76)}`);
-const matchPicture = (g, final) => picture(`match-${g.id}`, `<rect width="${W}" height="${H}" fill="${colour(g.home)}"/>
-  <path d="M660 0H1200V630H540Z" fill="${colour(g.away)}"/>${crest(g.home, 260, 285, 290)}${crest(g.away, 940, 285, 290)}
-  <rect x="450" y="205" width="300" height="160" rx="36" fill="#0c0c0c"/>${final ? text(`${g.hs}–${g.as}`, 600, 322, 104) : text(g.start.slice(11, 16), 600, 312, 82)}${text(day(g.start), 600, 560, 44)}`);
+const teamPicture = (t) => picture(`lag-${t.code}`, `<rect width="${W}" height="${H}" fill="${tColor(t.code)}"/>${crest(t.code, 600, 255, 350)}${text(t.name, 600, 540, 76, inkOn(tColor(t.code)))}`);
+const matchPicture = (g, final) => picture(`match-${g.id}`, `<rect width="${W}" height="${H}" fill="${pairFills(g.home, g.away)[0]}"/>
+  <path d="M660 0H1200V630H540Z" fill="${pairFills(g.home, g.away)[1]}"/>${crest(g.home, 260, 285, 290)}${crest(g.away, 940, 285, 290)}
+  <rect x="450" y="205" width="300" height="160" rx="36" fill="#0c0c0c"/><rect x="430" y="508" width="340" height="74" rx="24" fill="#0c0c0c"/>${final ? text(`${g.hs}–${g.as}`, 600, 322, 104) : text(g.start.slice(11, 16), 600, 312, 82)}${text(day(g.start), 600, 560, 44)}`);
 
 // ---------- The pages ----------
 export function writePages() {

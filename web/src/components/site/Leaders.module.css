@@ -1,18 +1,18 @@
 /* A top list: the chosen player as a tall card in the club's colour, the ten of them in one column beside it */
 .wrap { display: grid; height: 100%; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 12px; }
-.feat { --club: color-mix(in oklab, var(--tc) 84%, #000); display: flex; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; border-radius: 16px; background: var(--club); color: #fff; container-type: inline-size; }
+.feat { --club: var(--tc); display: flex; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; border-radius: 16px; background: var(--club); color: var(--ci); container-type: inline-size; }
 /* The text to the left (--text wide), the player to the right */
 .feat { --photo: min(46cqi, 180px); --side: 18px; --text: calc(100cqi - var(--photo) - var(--side) * 2); }
 .main { position: relative; z-index: 0; display: flex; min-height: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: 9px; padding: 20px calc(var(--photo) + var(--side)) 18px var(--side); overflow: hidden; }
 .feat :global(.ref-mark-svg), .feat :global(.ref-mark) { top: 50%; left: 50%; height: 104%; opacity: .26; }
 .main h2 { margin: 0 0 auto; font: 600 18px/1.2 var(--display); letter-spacing: -.02em; }
-.name { max-width: 100%; color: #fff; font: 700 clamp(17px, calc(var(--text) / var(--word) / .56), 38px)/1 var(--display); letter-spacing: -.04em; text-decoration: none !important; }
-.name span { display: block; margin-bottom: 4px; color: rgba(255, 255, 255, .8); font-size: max(.58em, 14px); font-weight: 500; letter-spacing: -.02em; }
-.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: rgba(255, 255, 255, .82); font-size: 13.5px; }
+.name { max-width: 100%; color: var(--ci); font: 700 clamp(17px, calc(var(--text) / var(--word) / .56), 38px)/1 var(--display); letter-spacing: -.04em; text-decoration: none !important; }
+.name span { display: block; margin-bottom: 4px; color: color-mix(in srgb, var(--ci) 80%, transparent); font-size: max(.58em, 14px); font-weight: 500; letter-spacing: -.02em; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: color-mix(in srgb, var(--ci) 82%, transparent); font-size: 13.5px; }
 .meta :global(.tb) { width: 20px; height: 20px; }
 .big { display: grid; gap: 8px; margin-top: auto; }
 .big b { font: 600 clamp(38px, calc(var(--text) / var(--digits) / .58), 96px)/.8 var(--display); letter-spacing: -.06em; white-space: nowrap; }
-.big small { order: -1; color: rgba(255, 255, 255, .82); font-size: 13.5px; }
+.big small { order: -1; color: color-mix(in srgb, var(--ci) 82%, transparent); font-size: 13.5px; }
 .photo { --bust: calc(var(--photo) - 14px); position: absolute; right: 14px; bottom: 14px; }
 /* Tall (beside a top list): the name over the whole card, the player large in the corner under it */
 @media (min-width: 701px) {
@@ -20,13 +20,13 @@
   .feat:not(.own) .main { padding-right: var(--side); }
   .feat:not(.own) .big b { font-size: clamp(34px, calc((100cqi - var(--photo) - var(--side) - 8px) / var(--digits) / .56), 88px); }
 }
-.facts { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 13px 18px 15px; background: color-mix(in oklab, var(--tc) 62%, #000); }
+.facts { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 13px 18px 15px; background: color-mix(in oklab, var(--tc) 78%, #000); }
 .facts div { display: grid; gap: 5px; }
-.facts dt { color: rgba(255, 255, 255, .74); font-size: 12.5px; }
+.facts dt { color: color-mix(in srgb, var(--ci) 74%, transparent); font-size: 12.5px; }
 .facts dd { margin: 0; font: 600 20px/1 var(--display); letter-spacing: -.03em; }
 
 /* More players on the same card, on the darker band */
-.band { padding: 8px 10px 10px; background: color-mix(in oklab, var(--tc) 62%, #000); }
+.band { padding: 8px 10px 10px; background: color-mix(in oklab, var(--tc) 78%, #000); }
 
 .list { position: relative; display: grid; grid-auto-rows: minmax(46px, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
 .list li { position: relative; z-index: 1; display: grid; grid-template-columns: 34px 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 0 16px 0 10px; border-radius: 12px; background: var(--tile); cursor: pointer; }

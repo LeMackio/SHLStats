@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useData } from '@/data/context'
 import { liveClock, loadLive, pollLive, type LiveData } from '@/data/live'
 import { fmtDay, fmtTime, oddsTxt, pctTxt, todayStr } from '@/lib/format'
 import { ordinal } from '@/lib/game'
 import { liveTable } from '@/lib/liveTable'
-import { teamHue, vivid } from '@/lib/teams'
+import { clubFill } from '@/lib/teams'
 import { isFinal, isLive, type Game } from '@/lib/types'
 import { Form } from './Form'
 import { RollNumber } from './RollNumber'
@@ -62,7 +62,7 @@ export function TeamNow({ f }: { f: string }) {
     )
   }
   return (
-    <div className={styles.card} style={{ '--tc': vivid(teamHue(f)) } as CSSProperties}>
+    <div className={styles.card} style={clubFill(f)}>
       <a className={styles.name} href={`/lag/${f}`}>{tName(f)}<TeamBadge code={f} size="xl" /></a>
       {me && (
         <dl className={styles.stand}>

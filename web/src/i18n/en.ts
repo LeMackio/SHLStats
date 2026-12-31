@@ -2,6 +2,20 @@
 // around it. The same word with a small or capital first letter only needs one entry. `npm run i18n` lists what is missing.
 
 export const WORDS: Record<string, string> = {
+  'Tränare': 'Coaches',
+  'Huvudtränare': 'Head coach',
+  'Assisterande tränare': 'Assistant coach',
+  'Chans att nå topp 6': 'Chance of the top 6',
+  'Chans att nå slutspel': 'Chance of the playoffs',
+  'Risk att hamna i SHL-kval': 'Risk of the relegation playoff',
+  'Så mycket betyder matchen': 'What this game changes',
+  'Vid vinst': 'With a win',
+  'Vid förlust': 'With a loss',
+  'Prova att söka på': 'Try searching for',
+  'Svar': 'Answers',
+  'Sök eller fråga': 'Search or ask',
+  'Prova ett namn, ett lag eller ”nästa match”.': 'Try a name, a team or “next game”.',
+  'Fyll i': 'Fill in',
   Kedjor: 'Forward lines', 'Gjorda och insläppta mål i lika styrka när alla i kedjan är på isen': 'Goals for and against at even strength with all of them on the ice',
   Miss: 'Missed', 'Startar i mål': 'Starts in goal', 'Går in i mål': 'Comes in as goalie', 'Täckt skott': 'Blocked shot', 'Bara mål': 'Goals only', 'Med skott': 'With shots', 'Inga mål.': 'No goals.', 
   'Inga händelser.': 'No events.', 'Inga skott ännu.': 'No shots yet.', 'Skott på mål, målen inräknade': 'Shots on goal, goals included', 'Skott som täcktes på vägen': 'Shots blocked on the way', Täckta: 'Blocked', 'Alla skottförsök': 'All shot attempts', 'Skott per spelare': 'Shots by player', 'Skott på mål, fem minuter i taget': 'Shots on goal, five minutes at a time',
@@ -138,6 +152,8 @@ export const PATTERNS: Record<string, string> = {
 
 // The same in both languages
 export const SAME = [
+  // What the clubs are called for short (lib/ask.ts)
+  'Brynäs', 'Djurgården', 'Färjestad', 'Frölunda', 'Björklöven', 'Löven', 'Linköping', 'Luleå', 'Malmö', 'Redhawks', 'Örebro', 'Rögle', 'Skellefteå', 'Timrå', 'Växjö', 'Lakers', '{a} assist{b}',
   'Period',
   'Live', 'Form', 'Final', 'Media', 'Nexus', 'Odds', 'Video', 'Preview', 'Arena', 'Beta', 'Auto', 'Center', 'Forward', 'Forwards', 'Powerplay', 'Powerplay %', 'PP%', 'Plus/minus', 'Timeout', 'Bench minor', 'Play in (7–10)', 'Proj.', 'Proj. P', 'xG%', 'CF%', 'FF%', 'GSAx', 'GSAx/60', 'xG/60', 'xG% 5–5', 'Game Score', 'Corsi (CF%)', 'Fenwick (FF%)', 'SHLstats', 'Period 1', 'Period 2', 'Period 3', 'Period {n}', '{n} min', 'SHL {a}', '{a} · SHLstats', 'video',
   'Finland', 'Belarus', 'Japan', 'Hits', 

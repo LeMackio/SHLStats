@@ -184,8 +184,8 @@ ol.lb li.fav { border-radius: 10px; border-color: transparent; background: color
 .gk-row dd { margin: 0; font: 600 16px/1 var(--display); letter-spacing: -.02em; }
 .gk-row dl div:last-child dd { font-size: 24px; letter-spacing: -.04em; }
 /* The second and third star, on the band of the first one's card */
-ol.rstars li, .rstars li:first-child { grid-template-columns: auto minmax(0, 1fr); background: rgba(0, 0, 0, .2); color: #fff; }
-.rstars :is(a, b) { color: #fff; } .rstars small { color: rgba(255, 255, 255, .78); }
+ol.rstars li, .rstars li:first-child { grid-template-columns: auto minmax(0, 1fr); background: rgba(0, 0, 0, .2); color: var(--ci); }
+.rstars :is(a, b) { color: var(--ci); } .rstars small { color: color-mix(in srgb, var(--ci) 78%, transparent); }
 /* Head to head: the totals beside the meetings */
 .h2h { display: grid; gap: 14px; }
 @media (min-width: 1000px) { .h2h { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 28px; } .h2h .tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -247,25 +247,25 @@ table.t.tight :is(th, td):first-child { padding-left: 0; }
 .tabs .sl-pill { top: 0; border-radius: 999px; background: var(--solid); box-shadow: none; }
 
 /* ---------- Page headers in club colour (team, player, game): one flat colour with the crest's outline ---------- */
-.ref { --club: color-mix(in oklab, var(--tc, #333) 84%, #000); --muted-ref: rgba(255, 255, 255, .74); --form-bg: rgba(0, 0, 0, .24); --form-hover: rgba(0, 0, 0, .36); background: var(--club); }
+.ref { --club: var(--tc, #333); --muted-ref: color-mix(in srgb, var(--ci) 74%, transparent); --form-bg: rgba(0, 0, 0, .24); --form-hover: rgba(0, 0, 0, .36); background: var(--club); }
 .ref::before, .ref::after, .ref .ref-bg { display: none; }
 .ref .ref-mark-svg, .ref .ref-mark { opacity: .28; }
 .ref .ref-last, .ref .ref-first { text-shadow: none; }
 .ref .ref-photo { filter: none; }
-.ref .ref-first { font: 500 24px/1.1 var(--display); color: rgba(255, 255, 255, .8); letter-spacing: -.02em; }
+.ref .ref-first { font: 500 24px/1.1 var(--display); color: color-mix(in srgb, var(--ci) 80%, transparent); letter-spacing: -.02em; }
 .ref .ref-badge { font-family: var(--display); font-weight: 600; }
 .ref .ref-big { gap: 8px; margin: 22px 0 20px; }
 .ref .ref-big > div { min-width: 92px; padding: 12px 16px 13px; border-radius: 14px; background: rgba(0, 0, 0, .24); }
-.ref .ref-stats { border: 0; background: color-mix(in oklab, var(--tc, #333) 62%, #000); backdrop-filter: none; }
+.ref .ref-stats { border: 0; background: color-mix(in oklab, var(--tc, #333) 78%, #000); backdrop-filter: none; }
 .ref .ref-stats .ref-row-l { font: 600 17px var(--display); letter-spacing: -.02em; }
 .ref .ref-stats + .tabs { margin-top: 0; }
-.ref .ref-row + .ref-row { border-color: rgba(255, 255, 255, .16); }
+.ref .ref-row + .ref-row { border-color: color-mix(in srgb, var(--ci) 16%, transparent); }
 .ref .tabs { z-index: 1; border: 0; background: rgba(0, 0, 0, .28); }
-.ref .tabs a { color: rgba(255, 255, 255, .8); }
-.ref .tabs a:hover { color: #fff; }
+.ref .tabs a { color: color-mix(in srgb, var(--ci) 80%, transparent); }
+.ref .tabs a:hover { color: var(--ci); }
 .ref .tabs a.on { color: #0a0a0a; }
 .ref .tabs .sl-pill { background: #fff; }
-.mbg-side { background: color-mix(in oklab, var(--tc) 84%, #000); }
+.mbg-side { background: var(--tc); }
 .mpanel .band { background: none; }
 .mpanel .band::after, .mbg::after { display: none; }
 .mpanel .mmeta { color: var(--text); font-weight: 500; }
@@ -282,7 +282,7 @@ table.t.tight :is(th, td):first-child { padding-left: 0; }
   .ref .tabs { margin: 0 32px 24px; }
   /* Under a player's figures the tray lies on the same darker band, drawn by ::after in the tabs' row */
   .ref .ref-stats ~ .tabs { grid-row: 3; grid-column: 1; margin: 10px 32px 22px; }
-  .ref:has(> .ref-stats)::after { display: block; position: static; z-index: 0; grid-row: 3; grid-column: 1; background: color-mix(in oklab, var(--tc, #333) 62%, #000); content: ""; }
+  .ref:has(> .ref-stats)::after { display: block; position: static; z-index: 0; grid-row: 3; grid-column: 1; background: color-mix(in oklab, var(--tc, #333) 78%, #000); content: ""; }
   .mpanel .mhead { padding-bottom: 28px; }
 }
 
@@ -309,7 +309,7 @@ main button[role="combobox"]:hover { background: color-mix(in srgb, var(--text) 
 
 /* ---------- Player card ---------- */
 .pcard { border-radius: 16px; background: var(--tile); }
-.pcard .pc-hero { background: color-mix(in oklab, var(--tc) 84%, #000); }
+.pcard .pc-hero { background: var(--tc); }
 .pcard .pc-hero::after { display: none; }
 .pcard .pc-img { filter: none; }
 .pcard .pc-hero .pc-name, .pcard .pc-hero .pc-war .big { text-shadow: none; }
@@ -366,7 +366,7 @@ a.lu-p:hover { background: color-mix(in srgb, var(--text) 10%, var(--tile)); }
 .feed-card :is(.fd-t, .fd-txt b, .fd-goal .fd-txt b) { font-size: 14px; }
 .feed-card .fd-txt small { font-size: 12px; }
 .feed-card .fd-pill { padding: 4px 11px; font-size: 11.5px; }
-.fd-band { position: absolute; inset: 2px 0; z-index: 2; display: grid; place-items: center; border-radius: 14px; background: var(--fb); color: #fff; font: 700 24px/1 var(--display); pointer-events: none; }
+.fd-band { position: absolute; inset: 2px 0; z-index: 2; display: grid; place-items: center; border-radius: 14px; background: var(--fb); color: var(--ci); font: 700 24px/1 var(--display); pointer-events: none; }
 .fd-penalty .fd-band { background: var(--gold); }
 
 /* The status under the score: a dark see-through chip, so it reads on every club colour */
@@ -415,7 +415,7 @@ a.tv:hover { color: var(--text); text-decoration: none; }
   .ref .ref-stats + .tabs { margin-top: 12px; }
   /* The player stands on the dark band: the season's numbers, or the tabs for a player without any */
   .ref .ref-stats { margin-top: 0; }
-  .ref:has(> .ref-photo:not(.ref-logo)):not(:has(> .ref-stats))::after { content: ""; display: block; position: static; z-index: 0; grid-row: 3; grid-column: 1; background: color-mix(in oklab, var(--tc, #333) 62%, #000); }
+  .ref:has(> .ref-photo:not(.ref-logo)):not(:has(> .ref-stats))::after { content: ""; display: block; position: static; z-index: 0; grid-row: 3; grid-column: 1; background: color-mix(in oklab, var(--tc, #333) 78%, #000); }
   .ref:has(> .ref-photo:not(.ref-logo)):not(:has(> .ref-stats)) > .tabs { grid-column: 1; z-index: 1; margin-top: 12px; }
   /* What a sideways swipe moves (lib/swipeTabs.ts) never widens the page */
   main { overflow-x: clip; }
@@ -577,3 +577,27 @@ table.t td > .teamlink { vertical-align: middle; }
   .ref .tabs { margin-bottom: 18px; }
   .ref .ref-stats ~ .tabs { margin-top: 4px; margin-bottom: 16px; }
 }
+
+/* ---------- Text on a club's colour ----------
+   The colours are the logos' own, so on yellow and orange the text is black: --ci (clubFill in lib/teams.ts), and in a match header
+   one for each half. Where the halves differ, the score between them stands on a dark chip. */
+:root { --ci: #fff; }
+#app { --accent-line: var(--accent); }
+.ref { --text: var(--ci); --muted: color-mix(in srgb, var(--ci) 78%, transparent); --faint: color-mix(in srgb, var(--ci) 68%, transparent); color: var(--ci); }
+.ref-mark-svg { color: color-mix(in oklab, var(--tc, #6b8cff) 45%, var(--ci)); }
+.pcard .pc-hero :is(.pc-war, .pc-info, .pc-name, .pc-name a, .pc-meta, .pc-meta b, .pc-war .lbl) { color: var(--ci); }
+.pcard .pc-hero .pc-war .big { color: var(--ci) !important; }
+.mbg-home, .mpanel .mteam:first-child { --ci: var(--hi, #fff); }
+.mbg-away, .mpanel .mteam:last-child { --ci: var(--ai, #fff); }
+.mpanel .band .mteam, .mpanel .band .mteam b, .mpanel .band .mteam .mh-rec { color: var(--ci); }
+.mpanel:not(.twoink) .mscore { --ci: var(--hi, #fff); }
+.mpanel .band .mscore { color: var(--ci); }
+.mpanel .band .mscore .st:not(.live, .moment) { color: color-mix(in srgb, var(--ci) 84%, transparent); }
+.mpanel.twoink .band .mscore { padding: 10px 18px 12px; border-radius: 18px; background: #0a0a0a; }
+
+/* ---------- The coaches, under the roster ---------- */
+.coaches { display: grid; margin: 0; padding: 0; list-style: none; }
+.coaches li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 52px; font-size: 14.5px; }
+.coaches li + li { border-top: 1px solid var(--border-subtle); }
+.coaches b { font: 600 15px/1.2 var(--display); }
+.coaches span:last-child { color: var(--muted); font-size: 13.5px; }

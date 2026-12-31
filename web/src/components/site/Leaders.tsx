@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { useData } from '@/data/context'
 import { POS_SHORT } from '@/lib/format'
-import { teamHue, vivid } from '@/lib/teams'
+import { clubFill } from '@/lib/teams'
 import { CountUp } from './CountUp'
 import { Seg } from './Layout'
 import styles from './Leaders.module.css'
@@ -85,7 +85,7 @@ export function PlayerFeature({ p, value, label, facts, title, seen = true, smal
   const { teams } = useData()
   const [first, ...rest] = p.name.split(' ')
   return (
-    <section className={`${styles.feat} ${title ? `panel ${styles.own} ${small ? styles.small : ''}` : ''}`} style={{ '--tc': vivid(teamHue(p.team)), '--word': Math.max(6, ...rest.flatMap((x) => x.split('-')).map((x) => x.length)), '--digits': Math.max(2, value.length) } as CSSProperties}>
+    <section className={`${styles.feat} ${title ? `panel ${styles.own} ${small ? styles.small : ''}` : ''}`} style={{ ...clubFill(p.team), '--word': Math.max(6, ...rest.flatMap((x) => x.split('-')).map((x) => x.length)), '--digits': Math.max(2, value.length) } as CSSProperties}>
       <div className={styles.main}>
         {seen && <OutlineLogo key={p.team} code={p.team} fallback={teams[p.team]?.logo} always />}
         {title && <h2>{title}</h2>}
