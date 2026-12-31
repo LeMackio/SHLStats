@@ -21,7 +21,7 @@ export const WORDS: Record<string, string> = {
   'Inga händelser.': 'No events.', 'Inga skott ännu.': 'No shots yet.', 'Skott på mål, målen inräknade': 'Shots on goal, goals included', 'Skott som täcktes på vägen': 'Shots blocked on the way', Täckta: 'Blocked', 'Alla skottförsök': 'All shot attempts', 'Skott per spelare': 'Shots by player', 'Skott på mål, fem minuter i taget': 'Shots on goal, five minutes at a time',
   'Inga möten ännu': 'No games yet', 'Inga möten ännu.': 'No games yet.', 'Lagen har inte mötts i SHL sedan 1975.': 'The teams haven’t met in the SHL since 1975.', 'Vinster per årtionde': 'Wins by decade', 'Längsta sviter': 'Longest streaks', 'vinst i rad': 'win in a row', 'vinster i rad': 'wins in a row', 'Största segrar': 'Biggest wins', 'Målrikaste matchen': 'Highest-scoring game',
   'Vinster på hemmaplan': 'Home wins', 'Vinster efter övertid': 'Wins after overtime', oavgjorda: 'ties', 'Prognos för säsongen': 'Season forecast',
-  'Hetast just nu': 'Hottest right now', 'på 5 matcher': 'in 5 games', 'mål och assist': 'goals and assists',
+  'Om spelaren': 'About', 'Hetast just nu': 'Hottest right now', 'på 5 matcher': 'in 5 games', 'mål och assist': 'goals and assists',
   // The odds over time, what a game means, and shot profiles
   'Oddsen över tid': 'The odds over time', 'Välj lag': 'Pick a team', 'Det här står på spel': 'What’s at stake', 'Matcherna som betyder mest': 'The games that matter most', 'Vid förlust och vid vinst': 'With a loss and with a win',
   Ändring: 'Change', 'Slutspelschansen mot förra matchdagen, i procentenheter': 'The playoff chance against the previous game day, in percentage points',

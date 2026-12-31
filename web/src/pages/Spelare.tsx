@@ -4,23 +4,24 @@ import { Bars } from '@/components/charts/Bars'
 import { LineChart } from '@/components/charts/Basic'
 import { Board, Col, Cols, RouteTabs, type TabDef } from '@/components/site/Layout'
 import { Empty, Panel, Skeleton } from '@/components/site/Panel'
-import { ClipCard, PlayerCardCompact, RefHero } from '@/components/site/Pieces'
+import { ClipCard, PlayerCardCompact } from '@/components/site/Pieces'
 import { Forecast } from '@/components/site/Forecast'
 import { ShotProfile } from '@/components/site/ShotProfile'
+import { LeaderCard } from '@/components/site/Leaders'
 import { TeamBadge, TeamLink } from '@/components/site/TeamBadge'
 import { useData } from '@/data/context'
 import { playersFile, useFile } from '@/data/loaders'
-import { ageOf, dateParts, dec, fmtDate, fmtDay, mmss, POS_SHORT, signed, sum } from '@/lib/format'
+import { ageOf, dateParts, dec, fmtDate, fmtDay, mmss, signed, sum } from '@/lib/format'
 import { ordinal, resultFor } from '@/lib/game'
 import { playerCards } from '@/lib/cards'
 import { NAT } from '@/lib/nat'
 import { usePageTitle } from '@/lib/pageTitle'
 import { gaaTxt, gsaa, gsaaTxt } from '@/lib/stats'
-import { coverColor } from '@/lib/teams'
 import type { Goalie, PlayersData, Skater } from '@/lib/types'
 import { useClubAccent } from '@/lib/useClubAccent'
-import { useNarrow } from '@/lib/useNarrow'
+import { useNarrow, useWide } from '@/lib/useNarrow'
 import { NotFound } from './NotFound'
+import mock from './SpelareKort.module.css'
 import pbg from './PointsByGame.module.css'
 
 type Row = (string | number)[]
@@ -34,8 +35,8 @@ export function SpelarePage({ id, tab }: { id: string; tab: string }) {
 }
 
 function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
-  const { core, cur, gamesById, tName, teams, headshots } = useData()
-  const narrow = useNarrow()
+  const { core, cur, gamesById, tName } = useData()
+  const narrow = useNarrow(), lying = !useWide(1101)
   const bio = P.bios[id]
   usePageTitle(bio?.name)
   const now = bio && [...core.seasons[cur].skaters, ...core.seasons[cur].goalies].find((p) => p.id === id)
@@ -53,7 +54,6 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
   const tabList: TabDef[] = [{ key: '', label: 'Översikt' }, { key: 'karriar', label: 'Karriär' },
     ...(narrow ? [] : [{ key: 'matchlogg', label: 'Matchlogg' }]), ...(clips.length ? [{ key: 'mal', label: 'Målvideor', count: clips.length }] : [])]
   const tab = tabList.some((t) => t.key === want) ? want : ''
-  const [first, ...rest] = String(bio.name).split(' ')
 
   // The profile-style top card (this season in the stats band)
   const chrono = [...careerRows].reverse() // oldest first
@@ -67,18 +67,22 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
     ...(chrono.length && !narrow ? [['SHL-debut', `${yr(chrono[0][0] as string)}/${String(chrono[0][0]).slice(-2)}`] as [string, string]] : []),
     ...(earlier.length && !narrow ? [['Tidigare', earlier.slice(-2).reverse().map((e) => `${e.code} ${span(e)}`).join(', ')] as [string, string]] : []),
   ]
-  const cells = (p: Skater | Goalie): [string, ReactNode][] => gk
-    ? [['SM', (p as Goalie).gpi], ['V', (p as Goalie).w_ ?? '–'], ['Rädd%', dec((p as Goalie).svp, 2)], ['GAA', dec((p as Goalie).gaa, 2)], ['Nollor', (p as Goalie).so], ['Räddn.', (p as Goalie).sv], ['GSAA', dec(gsaa(p as Goalie, season))]]
-    : [['SM', (p as Skater).gp], [pick('M', 'G'), (p as Skater).g], ['A', (p as Skater).a], ['P', (p as Skater).pts], ['P/M', dec((p as Skater).gp ? (p as Skater).pts / (p as Skater).gp : 0, 2)], ['+/-', signed((p as Skater).pm)], ['Utv', (p as Skater).pim], ['Skott', (p as Skater).sog], ['Istid', mmss((p as Skater).toi)]]
-
-  const hero = (
-    <RefHero bg={teams[team]?.logo} mark={team} tc={coverColor(team)} photo={headshots[id]?.[1]} first={first} last={rest.join(' ')}
-      badge={<><TeamBadge code={team} size="md" /><b>#{bio.num ?? '–'}</b><i /><b>{gk ? 'MV' : POS_SHORT[bio.pos] || 'F'}</b></>}
-      big={[...(bio.h ? [['Längd', bio.h, 'cm']] : []), ...(bio.w ? [['Vikt', bio.w, 'kg']] : []), ...(bio.born ? [['Ålder', ageOf(bio.born), 'år']] : [])] as [string, ReactNode, string][]}
-      facts={facts} rows={curP ? [{ label: `Grundserien ${cur.replace('-', '/')}`, cells: cells(curP) }] : []}
-      tabs={<RouteTabs base={`/spelare/${encodeURIComponent(id)}`} tabs={tabList} active={tab} />} />
+  const G = curP as Goalie | undefined, S = curP as Skater | undefined
+  const kort = (
+    <LeaderCard lie={lying} p={{ id, name: bio.name, team, pos: bio.pos, num: bio.num }} value={!curP ? '–' : gk ? dec(G!.svp, 2) : String(S!.pts)} label={gk ? 'Rädd%' : 'Poäng'}
+      facts={!curP ? undefined : gk ? [['SM', G!.gpi], ['V', G!.w_ ?? '–'], ['GAA', dec(G!.gaa, 2)], ['Nollor', G!.so], ['GSAA', dec(gsaa(G!, season))]]
+        : [['SM', S!.gp], [pick('M', 'G'), S!.g], ['A', S!.a], ['+/-', signed(S!.pm)], ['Skott', S!.sog], ...(narrow ? [] : [['Istid', mmss(S!.toi)] as [string, string]])]} />
   )
-
+  const about = (
+    <Panel title="Om spelaren">
+      <dl className={mock.bio}>
+        {bio.born && <div><dt>Ålder</dt><dd>{ageOf(bio.born)}<small>år</small></dd></div>}
+        {bio.h && <div><dt>Längd</dt><dd>{bio.h}<small>cm</small></dd></div>}
+        {bio.w && <div><dt>Vikt</dt><dd>{bio.w}<small>kg</small></dd></div>}
+        {facts.map(([k, v]) => <div key={k} className={mock.w}><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+    </Panel>
+  )
   const gdate = (gid: string) => gamesById[gid] ? fmtDay(gamesById[gid].start) : ''
   const res = (gid: string, code: string) => {
     const g = gamesById[gid]
@@ -125,7 +129,7 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
     let trend: ReactNode = null
     if (!gk && log.length >= 1) trend = <Panel title="Poängutveckling" className="grow-card"><PointsByGame log={log} /></Panel>
     const recent = narrow ? [] : clips.slice(-3).reverse()
-    const last5 = [...log].slice(-5).reverse()
+    const last5 = [...log].slice(gk ? -10 : -5).reverse()
     const seasonCard = narrow && curP ? <SeasonCard p={curP} gk={gk} team={team} /> : null
     const pcard = card ? <Panel title="Spelarkort"><PlayerCardCompact x={card} /></Panel> : null
     const shots = <ShotProfile id={id} />
@@ -152,10 +156,15 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
     body = card || trend || recent.length || log.length
       // The player's level and latest games, the points and the goals, and where the shots go. A goalie has no points or goals.
       ? narrow ? <Cols><Col>{seasonCard}{aim}{pcard}{trend}{shots}{latest}</Col></Cols>
-        : <Cols><Col>{pcard}{latest}</Col><Col>{trend}{goals}</Col><Col>{aim}{shots}</Col></Cols>
+        : <Cols><Col>{trend}{latest}{goals}</Col><Col>{pcard}{aim}{shots}</Col></Cols>
       : <Panel><Empty>Ingen statistik den här säsongen ännu.</Empty></Panel>
   }
-  return <>{hero}{body}</>
+  return (
+    <div className={mock.page}>
+      <div className={mock.side}>{kort}{!narrow && !lying && about}</div>
+      <div className={mock.main}><RouteTabs base={`/spelare/${encodeURIComponent(id)}`} tabs={tabList} active={tab} />{body}{lying && about}</div>
+    </div>
+  )
 }
 
 // Phones: this season at a glance, per-game numbers and where the player ranks in the team and in the league
