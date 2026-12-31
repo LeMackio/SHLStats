@@ -12,7 +12,7 @@ import { useData } from '@/data/context'
 import { dec, mmss, POS_SHORT, signed } from '@/lib/format'
 import { safeEmbed } from '@/lib/game'
 import { recapFacts, recapText, threeStars } from '@/lib/match'
-import { shortName, strengthTag } from '@/lib/stats'
+import { gaaTxt, gsaaTxt, shortName, strengthTag } from '@/lib/stats'
 import { pairColors } from '@/lib/teams'
 import type { BoxRow, GameDetails, Lineup, LineupPlayer } from '@/lib/types'
 import { useNarrow, useWide } from '@/lib/useNarrow'
@@ -160,8 +160,9 @@ export function GoalieRows({ rows }: { rows: { id?: string | null; name: string;
   )
 }
 export function MatchGoalies({ d }: { d: GameDetails }) {
+  const { core, cur } = useData()
   const rows = (['home', 'away'] as const).flatMap((s) => (d.gk[s] || []).filter((r) => r.soga > 0).map((r) => ({ id: r.id, name: r.name, team: d[s],
-    nums: [['Skott', r.soga], ['Insl.', r.ga], ['Rädd%', dec(r.svs / r.soga * 100, 1)]] as [string, string | number][] })))
+    nums: [['Skott', r.soga], ['Insl.', r.ga], ['GAA', gaaTxt(r.ga, r.toi)], ['GSAA', gsaaTxt(r.svs, r.ga, core.seasons[cur])], ['Rädd%', dec(r.svs / r.soga * 100, 1)]] as [string, string | number][] })))
   return rows.length ? <Panel title="Målvakter"><GoalieRows rows={rows} /></Panel> : null
 }
 

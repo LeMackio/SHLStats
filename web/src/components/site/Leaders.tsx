@@ -85,7 +85,7 @@ type CardProps = { p: LeaderRow; value: string; label: string; facts?: [string, 
 // The card for one player: large on the club's colour, standing on the line where the card's own grey begins, with the name, the number
 // and the other figures under it. lie: lying down, with the player to the left (phones, and where the card is alone in a panel).
 // The name is always on one line, sized to fit, in a row of a fixed height: a long name never changes the card.
-function LeaderCard({ p, value, label, facts, seen = true, lie = false }: CardProps & { seen?: boolean; lie?: boolean }) {
+export function LeaderCard({ p, value, label, facts, seen = true, lie = false }: CardProps & { seen?: boolean; lie?: boolean }) {
   const { teams } = useData()
   const [first, ...rest] = p.name.split(' '), last = rest.join(' ') || first, tc = tColor(p.team)
   return (
@@ -96,7 +96,7 @@ function LeaderCard({ p, value, label, facts, seen = true, lie = false }: CardPr
           <Bust className={styles.stand} id={p.id} name={p.name} team={p.team} />
         </div>
         <div className={styles.who}>
-          <a className={styles.name} href={`/spelare/${encodeURIComponent(p.id)}`}><span>{rest.length ? first : ''}</span><b>{last}</b></a>
+          <a className={styles.name} href={p.id ? `/spelare/${encodeURIComponent(p.id)}` : undefined}><span>{rest.length ? first : ''}</span><b>{last}</b></a>
           <span className={styles.meta}><TeamBadge code={p.team} />{p.team}{p.num ? ` · #${p.num}` : ''} · {POS_SHORT[p.pos] || 'F'}</span>
         </div>
         <span className={styles.big}><small>{label}</small><b className="num"><CountUp text={value} dur={450} /></b></span>

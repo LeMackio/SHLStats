@@ -47,7 +47,9 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
 - Club colours (`TC` in `lib/teams.ts`) are the exact hex codes in the club's logo, never lightened or darkened: the owner wants the same blue as in the
   crest. Text on club colour is always white, and never gets a box behind it: a surface with text uses `clubCover` / `coverColor` (a yellow club gets the
   black of its logo, with the crest's outline in yellow), a match header `pairFills`. `tColor` is the main colour, for surfaces without text (behind
-  a player). On a card use `onCard`, and for two teams `pairColors`: they take another colour from the same logo when the main one can't be seen.
+  a player). On a card use `onCard`, and for two teams `pairColors`: the same colours as in the headers (a navy is raised just enough to show on a dark card).
+  Two clubs keep their main colours if they can be told apart, two reds included; otherwise one takes another colour from its logo, and never grey: black.
+- A crest on its own club's colour has a white outline that follows its shape: headers do it themselves, other surfaces get the class `on-club`.
 - Headings, names and figures are Space Grotesk in sentence case; other text is Inter. Archivo is only the number on player cards.
 - The logo is the owner's artwork as paths in `web/src/lib/logo.ts`; never retype it as text. `Logo.tsx` shows it, `npm run icons` in
   `web/` draws the icons from it (the striped S alone), and `pages.mjs` the site's link preview. The owner chose the
@@ -61,10 +63,10 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   with `--brand` or a tint of it, and Hem gets its card. The home page has no calendar: the strip already has every game.
 - One player card everywhere (`LeaderCard` in `Leaders.tsx`), which the owner picked from five and calls perfect: the player large on the club
   colour, standing on the line where the grey part with the name and the figures begins. It stands beside top lists and lies down on phones and
-  in a panel of its own (`PlayerFeature`: `Hottest`, the three stars). Its rows have fixed heights and the name is one line sized to fit, so a
+  in a panel of its own (`PlayerFeature`: `Hottest`, the three stars), and beside the video in Media. Its rows have fixed heights and the name is one line sized to fit, so a
   long name never changes the card. Text never lies over the photo.
 - Player photos must be sharp: `headshots` holds a 100 px and a 960 px one (`bigPhoto` in `fetch-data.mjs`), and what `Portrait.tsx` cuts out is cut
-  from the full photo. Elsewhere (Media) the player stands on a disc (`Bust`). The owner turned down a square panel behind the photo.
+  from the full photo. The owner turned down a square panel behind the photo.
 - A row that belongs to a player or a team lights up under the mouse and is clickable all over. The followed team's row is a fill, never an edge line.
 - The team page is two even rows of three cards. The owner found it cluttered with more: don't repeat there what the league pages show better.
 - A match has its tabs: Spelarstatistik shows both teams side by side from 1100 px, one line per player. Händelser (`Events.tsx`) is one list by
@@ -138,6 +140,7 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   - On a new machine, the first local run downloads every old season, game and shot once, so it takes a while.
   - A cached game has a version (`v`). Raise it when `fetchGame` gets new fields, and upgrade old ones with as few requests as possible
     (`toUpgrade`). Version 3 has who was on the ice at each goal (`on`), which is what `lines` in `teams.json` counts.
+  - shl.se has no minutes per game for goalies: `web/src/lib/goalies.ts` counts them from who goes in and out of goal (`toi`), for GAA.
   - `site/data/h2h/<A>-<B>.json` has every regular-season meeting between two of today's teams since 1975/76.
   - `absence.mjs` finds out why a player is missing (`out` in `core.json`): the World Juniors squads on Wikipedia, the suspensions on
     shl.se and the clubs' own articles, kept in `cache/absences.json`. An article only counts if it came after the player's own last game, and

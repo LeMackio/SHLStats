@@ -135,7 +135,7 @@ function Match({ g, want }: { g: Game; want: string }) {
       <section className="panel mpanel" style={{ '--hc': hc, '--ac': ac, '--hb': hb, '--ab': ab } as React.CSSProperties}>
         <div className="band" ref={band}>
           {/* The home club's colour and logo outline on the left, the away club's on the right, with a liquid seam between them */}
-          <div className="mbg" aria-hidden="true">
+          <div className={`mbg ${hb === ab ? 'mbg-same' : ''}`} aria-hidden="true">
             <div className="mbg-side mbg-home"><OutlineLogo code={g.home} /></div>
             <div className="mbg-side mbg-away"><OutlineLogo code={g.away} /></div>
           </div>

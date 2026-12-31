@@ -52,29 +52,33 @@ export const colorDist = (a: string, b: string) => {
   const [r1, g1, b1] = hexToRgb(a), [r2, g2, b2] = hexToRgb(b), rm = (r1 + r2) / 2
   return Math.sqrt((2 + rm / 256) * (r1 - r2) ** 2 + 4 * (g1 - g2) ** 2 + (2 + (255 - rm) / 256) * (b1 - b2) ** 2)
 }
-// The club colour for charts and marks on a card: the first of the logo's colours that shows against the card
+// The club colour for charts and marks on a card is the same one as in its headers. Two exceptions, where it couldn't be seen: yellow on a
+// light card is the club's black, and a navy on a dark card is raised just enough to show, still the same blue.
 const panelColor = () => getComputedStyle(document.documentElement).getPropertyValue('--panel').trim() || '#212934'
-const seen = (code: string, on = panelColor()) => (TC[code] || [NONE]).filter((c) => contrast(c, on) >= 1.75)
-export const onCard = (code: string, on = panelColor()): string => {
-  const [first] = seen(code, on)
-  if (first) return first
-  // None of them does: the main colour, only lighter or darker
-  const base = toHsl(tColor(code)), dark = lum(on) < 0.2
-  let l = base.l, x = tColor(code)
-  for (let i = 0; i < 12 && contrast(x, on) < 1.75; i++) { l = Math.min(0.85, Math.max(0.1, l + (dark ? 0.05 : -0.05))); x = fromHsl(base.h, base.s, l) }
+const lift = (c: string, on: string) => {
+  const { h, s, l } = toHsl(c)
+  let x = c
+  for (let k = l; k < 0.8 && contrast(x, on) < 2.1; k += 0.01) x = fromHsl(h, s, k)
   return x
 }
-// Two teams' colours that can be told apart: if too alike, the away side takes another colour from its logo, or a neutral one
-const apart = (h: string, options: string[], neutral: string) => options.find((c) => colorDist(h, c) >= 150) || neutral
-export function pairColors(h: string, a: string): [string, string] {
-  const hc = onCard(h)
-  return [hc, apart(hc, [onCard(a), ...seen(a)], colorDist(hc, '#8fa3b8') >= 150 ? '#8fa3b8' : '#e3b75a')]
+const shows = (c: string, on: string) => contrast(c, on) >= 1.75
+export const onCard = (code: string, on = panelColor()): string => {
+  const main = tColor(code)
+  return shows(main, on) ? main : inkOn(main) === '#ffffff' ? lift(main, on) : coverColor(code)
 }
-// The same for the two halves of a match header, where the text is white on both. The home side only changes when the away side can't
+// The two halves of a match header, where the text is white on both: each club's main colour if they can be told apart (two reds
+// can), else another colour from a logo, the away side's first. Black when there is none.
+const APART = 55
 export function pairFills(h: string, a: string): [string, string] {
-  const H = covers(h), A = covers(a), far = (x: string, y: string) => colorDist(x, y) >= 105
-  for (const x of H) for (const y of A) if (far(x, y)) return [x, y]
-  return [H[0] || NONE, '#5b6b7e']
+  const H = covers(h), A = covers(a)
+  for (const x of H) for (const y of A) if (colorDist(x, y) >= APART) return [x, y]
+  return [H[0] || NONE, '#000000']
+}
+// The same two colours in charts and bars on a card
+export function pairColors(h: string, a: string): [string, string] {
+  const on = panelColor(), mark = (code: string, c: string) => (shows(c, on) ? c : c === '#000000' ? (inkOn(tColor(code)) === '#ffffff' ? '#ffffff' : tColor(code)) : lift(c, on))
+  const [x, y] = pairFills(h, a), X = mark(h, x), Y = mark(a, y)
+  return [X, colorDist(X, Y) >= APART ? Y : lum(on) < 0.2 ? '#ffffff' : tColor(a)]
 }
 // The club colour as an accent, with the colour of text on it. on: the surface it must show on (default: the theme's cards)
 export function teamAccent(code: string, on?: string) {

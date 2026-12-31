@@ -224,7 +224,7 @@ export interface GoalEvent {
 }
 
 export interface BoxRow { id: string | null; name: string; num?: number | null; pos: string; line?: number; g: number; a: number; pm: number; toi: number; sog: number; pim: number; ppg?: number; hits: number; blk: number; fow: number; fol: number }
-export interface GkRow { id: string | null; name: string; num?: number | null; line?: number; ga: number; soga: number; svs: number }
+export interface GkRow { id: string | null; name: string; num?: number | null; line?: number; ga: number; soga: number; svs: number; toi?: number }
 export interface PenaltyEvent { p: number; t: string; team: 'home' | 'away'; player?: PlayerRef | null; desc: string; off?: string }
 export interface PeriodRow { p: number; h: number; a: number; hs?: number; as?: number }
 export interface ShotEvent { p: number; t: string; team: 'home' | 'away'; x?: number; y?: number }

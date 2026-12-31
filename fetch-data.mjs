@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { assembleSite } from './assemble-site.mjs';
 import { buildRatings, simulate, winProb } from './model.mjs';
+import { goalieKey, goalieSeconds } from './web/src/lib/goalies.ts';
 import { articleText, juniorSquad, KEYWORDS, reasonFor, shown, suspensions } from './absence.mjs';
 import { processShots, trainXG, zoneOf } from './edge.mjs';
 
@@ -337,6 +338,12 @@ for (const g of cur.games) {
 }
 if (fixedResults.length) console.log(`Results corrected from play-by-play (schedule said level): ${fixedResults.join(', ')}`);
 
+// Each goalie's time in the game, for the goals-against average
+for (const d of Object.values(gameDetails)) {
+  const toi = goalieSeconds([...(d.ev || []), ...(d.goals || [])], isFinal(d));
+  for (const side of ['home', 'away']) for (const r of d.gk?.[side] || []) if (r.soga > 0) r.toi = toi[goalieKey(side, r.name)];
+}
+
 // The feed's "SOG" (shots on goal) field actually counts goals, so shots on goal are counted from the
 // play-by-play instead: shots on goal (goalSection > 0) plus goals, per period and in total. Saves follow from them.
 for (const d of Object.values(gameDetails)) {
@@ -652,7 +659,7 @@ for (const d of detailsByDate) {
     }
     const won = side === 'home' ? d.hs > d.as : d.as > d.hs;
     for (const r of d.box[side] || []) if (r.id) (gamelogs[r.id] ??= []).push([d.id, code, opp, side === 'home' ? 1 : 0, r.g, r.a, r.pm, r.toi, r.sog, r.pim, r.hits, r.blk]);
-    for (const r of d.gk[side] || []) if (r.id && r.soga > 0) (goalieLogs[r.id] ??= []).push([d.id, code, opp, side === 'home' ? 1 : 0, r.ga, r.soga, r.svs, won ? 1 : 0]);
+    for (const r of d.gk[side] || []) if (r.id && r.soga > 0) (goalieLogs[r.id] ??= []).push([d.id, code, opp, side === 'home' ? 1 : 0, r.ga, r.soga, r.svs, won ? 1 : 0, r.toi || 0]);
     // The most recent game's line combinations become the projected lineup
     const lineRef = (r) => ({ id: r.id, name: r.name, num: r.num, pos: r.pos });
     const F = {}, D = {};

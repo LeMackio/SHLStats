@@ -1,4 +1,5 @@
 import { normName, sum } from '@/lib/format'
+import { goalieKey, goalieSeconds } from '@/lib/goalies'
 import { isFinal, isLive, type BoxRow, type Game, type GameDetails, type GkRow, type GoalEvent, type Lineup, type PlayerRef, type Season } from '@/lib/types'
 import { dataUrl } from './context'
 import { LIVE_API, loadLive, type LiveBox, type LiveData } from './live'
@@ -66,6 +67,8 @@ function liveBox(L: LiveData, ref: (name: unknown, side: Side) => PlayerRef | nu
       k.soga = k.ga + k.svs
     }
   }
+  const toi = goalieSeconds(ev)
+  for (const side of ['home', 'away'] as const) for (const k of gks[side].values()) k.toi = toi[goalieKey(side, k.name)]
   const both = <T,>(m: Record<Side, Map<string, T>>) => ({ home: [...m.home.values()], away: [...m.away.values()] })
   return { box: both(rows), gk: both(gks) }
 }

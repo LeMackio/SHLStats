@@ -62,7 +62,7 @@ export function TeamNow({ f }: { f: string }) {
     )
   }
   return (
-    <div className={styles.card} style={clubCover(f)}>
+    <div className={`${styles.card} on-club`} style={clubCover(f)}>
       <a className={styles.name} href={`/lag/${f}`}>{tName(f)}<TeamBadge code={f} size="xl" /></a>
       {me && (
         <dl className={styles.stand}>

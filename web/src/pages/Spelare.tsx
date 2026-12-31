@@ -15,7 +15,7 @@ import { ordinal, resultFor } from '@/lib/game'
 import { playerCards } from '@/lib/cards'
 import { NAT } from '@/lib/nat'
 import { usePageTitle } from '@/lib/pageTitle'
-import { gsaa } from '@/lib/stats'
+import { gaaTxt, gsaa, gsaaTxt } from '@/lib/stats'
 import { coverColor } from '@/lib/teams'
 import type { Goalie, PlayersData, Skater } from '@/lib/types'
 import { useNarrow } from '@/lib/useNarrow'
@@ -93,9 +93,9 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
         <div className="tscroll">
           {!log.length ? <Empty>Inga matcher den här säsongen.</Empty> : gk ? (
             <table className="t">
-              <thead><tr><th className="l">Datum</th><th className="l">Motstånd</th><th className="l">Resultat</th><th>Skott</th><th>Räddn.</th><th>Insl.</th><th>Rädd%</th></tr></thead>
+              <thead><tr><th className="l">Datum</th><th className="l">Motstånd</th><th className="l">Resultat</th><th>Skott</th><th>Räddn.</th><th>Insl.</th><th>GAA</th><th>GSAA</th><th>Rädd%</th></tr></thead>
               <tbody>{[...log].reverse().map((r) => (
-                <tr key={r[0]}><td className="l">{gdate(r[0] as string)}</td><td className="l">{r[3] ? 'mot' : 'på'} <TeamLink code={r[2] as string} name /></td><td className="l">{res(r[0] as string, r[1] as string)}</td><td>{r[5]}</td><td>{r[6]}</td><td>{r[4]}</td><td className="hl">{svPct(r)}</td></tr>
+                <tr key={r[0]}><td className="l">{gdate(r[0] as string)}</td><td className="l">{r[3] ? 'mot' : 'på'} <TeamLink code={r[2] as string} name /></td><td className="l">{res(r[0] as string, r[1] as string)}</td><td>{r[5]}</td><td>{r[6]}</td><td>{r[4]}</td><td>{gaaTxt(n(r[4]), n(r[8]))}</td><td>{gsaaTxt(n(r[6]), n(r[4]), season)}</td><td className="hl">{svPct(r)}</td></tr>
               ))}</tbody>
             </table>
           ) : (
@@ -137,10 +137,10 @@ function Player({ P, id, want }: { P: PlayersData; id: string; want: string }) {
           <Panel title="Senaste matcherna" more={{ href: `/spelare/${encodeURIComponent(id)}/matchlogg`, label: 'Hela loggen' }}>
             <div className="tscroll">
               <table className="t">
-                <thead><tr><th className="l">Datum</th><th className="l">Motstånd</th>{gk ? <th>Rädd%</th> : <><th>{pick('M', 'G')}</th><th>A</th><th>+/-</th></>}</tr></thead>
+                <thead><tr><th className="l">Datum</th><th className="l">Motstånd</th>{gk ? <><th>GAA</th><th>GSAA</th><th>Rädd%</th></> : <><th>{pick('M', 'G')}</th><th>A</th><th>+/-</th></>}</tr></thead>
                 <tbody>{last5.map((r) => (
                   <tr key={r[0]}><td className="l">{gdate(r[0] as string)}</td><td className="l"><TeamLink code={r[2] as string} name /></td>
-                    {gk ? <td className="hl">{svPct(r)}</td> : <><td>{r[4]}</td><td>{r[5]}</td><td>{signed(n(r[6]))}</td></>}</tr>
+                    {gk ? <><td>{gaaTxt(n(r[4]), n(r[8]))}</td><td>{gsaaTxt(n(r[6]), n(r[4]), season)}</td><td className="hl">{svPct(r)}</td></> : <><td>{r[4]}</td><td>{r[5]}</td><td>{signed(n(r[6]))}</td></>}</tr>
                 ))}</tbody>
               </table>
             </div>
@@ -186,7 +186,7 @@ function SeasonCard({ p, gk, team }: { p: Skater | Goalie; gk: boolean; team: st
 
 // Phones: this season's games as rows; a tap opens the game. The five latest show, the rest behind a button
 function GameRows({ log, gk }: { log: Row[]; gk: boolean }) {
-  const { gamesById, tName } = useData()
+  const { gamesById, tName, core, cur } = useData()
   const [all, setAll] = useState(false)
   return (
     <>
@@ -199,7 +199,7 @@ function GameRows({ log, gk }: { log: Row[]; gk: boolean }) {
           return (
             <a key={r[0]} className="pg-row" href={`/match/${r[0]}`} hidden={i >= 5 && !all}>
               <span className="pg-d">{dp.d}/{dp.m}</span>
-              <span className="pg-opp"><TeamBadge code={r[2] as string} /><span><b>{tName(r[2] as string)}</b><small>{r[3] ? 'Hemma' : 'Borta'}</small></span></span>
+              <span className="pg-opp"><TeamBadge code={r[2] as string} /><span><b>{tName(r[2] as string)}</b><small>{gk ? <><i>GAA {gaaTxt(n(r[4]), n(r[8]))}</i> <i>GSAA {gsaaTxt(n(r[6]), n(r[4]), core.seasons[cur])}</i></> : r[3] ? 'Hemma' : 'Borta'}</small></span></span>
               <span className={`pg-res ${win ? 'w' : 'l'}`}>{win ? 'V' : pick('F', 'L')} {mine}–{th}{g.ot || g.so ? <> <small>ÖT</small></> : null}</span>
               <span className="pg-st">{gk
                 ? <><b className="num">{dec(n(r[5]) ? n(r[6]) / n(r[5]) * 100 : 0, 1)}</b><small>Rädd%</small></>

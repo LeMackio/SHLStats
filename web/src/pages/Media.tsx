@@ -1,11 +1,10 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { Select } from '@/components/arc/select/select'
-import { CountUp } from '@/components/site/CountUp'
 import { PageHead, Seg } from '@/components/site/Layout'
 import { Empty, PageState, Panel, RoundButton, Skeleton } from '@/components/site/Panel'
 import { ClipCard } from '@/components/site/Pieces'
-import { Bust } from '@/components/site/Portrait'
+import { LeaderCard } from '@/components/site/Leaders'
 import { TeamBadge } from '@/components/site/TeamBadge'
 import { useData } from '@/data/context'
 import { edgeFile, metres, videosOf, type Edge, type GoalVideo, type Video } from '@/data/edge'
@@ -13,7 +12,6 @@ import { mediaFile, useFile } from '@/data/loaders'
 import { dec, fmtDay, normName, todayStr } from '@/lib/format'
 import { safeEmbed } from '@/lib/game'
 import { go } from '@/lib/router'
-import { clubCover } from '@/lib/teams'
 import type { MediaData } from '@/lib/types'
 import { useNarrow } from '@/lib/useNarrow'
 import styles from './Media.module.css'
@@ -75,6 +73,7 @@ function Media({ M, E, want }: { M: MediaData; E: Edge; want: string }) {
 }
 
 function Stage({ videos, list, setList }: { videos: Video[]; list: List; setList: (l: List) => void }) {
+  const { core } = useData()
   const [i, setI] = useState(0)
   const [playing, setPlaying] = useState(false)
   const strip = useRef<HTMLOListElement>(null), narrow = useNarrow()
@@ -84,14 +83,14 @@ function Stage({ videos, list, setList }: { videos: Video[]; list: List; setList
     setI(next); setPlaying(false)
     if (row && li) row.scrollTo({ left: li.offsetLeft - (row.clientWidth - li.offsetWidth) / 2, top: li.offsetTop - (row.clientHeight - li.offsetHeight) / 2, behavior: 'smooth' })
   }
-  const src = v && safeEmbed(v.embed)
+  const src = v && safeEmbed(v.embed), who = v && Object.values(core.rosters).flat().find((p) => p.id === v.pid)
   return (
     <>
       <div className={styles.bar}>
         <Seg id="media-list" fill label="Lista" value={list} onChange={setList} options={[['best', 'Bäst'], ['dream', 'Drömmål'], ['long', 'Distans'], ['nights', 'Målvakter']]} />
       </div>
       {!v ? <Empty>Inga målvideor här ännu. De brukar komma någon timme efter slutsignalen.</Empty> : <div className={styles.deck} style={{ '--n': videos.length } as CSSProperties}>
-        <section className={styles.stage} style={clubCover(v.team)} aria-label={v.name}>
+        <section className={styles.stage} aria-label={v.name}>
           <div className={styles.screen}>
             {playing && src
               ? <iframe title={v.name} src={src} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />
@@ -101,18 +100,10 @@ function Stage({ videos, list, setList }: { videos: Video[]; list: List; setList
                 </button>}
           </div>
           <div className={styles.panel}>
-            <div className={styles.who}>
-              {v.pid ? <a href={`/spelare/${encodeURIComponent(v.pid)}`}>{v.name}</a> : <b>{v.name}</b>}
-              <a className={styles.meta} href={`/match/${v.gid}`}><TeamBadge code={v.team} />{versus(v)}<span>{fmtDay(v.date)}</span></a>
-            </div>
-            {!narrow && <div className={styles.player}><Bust id={v.pid} name={v.name} team={v.team} /></div>}
-            <div className={styles.nums}>
-              {(v.kind === 'goal'
-                ? [[chance(v.shot.xg), 'Chans'], [`${dec(metres(v.shot), 1)} m`, 'Avstånd'], v.score ? [`${v.score[0]}–${v.score[1]}`, v.gwg ? 'Avgörande' : ['Ställning', 'Powerplay', 'Boxplay'][v.shot.str]] : [['5–5', 'PP', 'BP'][v.shot.str], 'Spelläge']]
-                : [[String(v.saves), `av ${v.faced} skott`], [`${dec(v.saves / v.faced * 100, 1)} %`, 'Räddade'], [`${v.above > 0 ? '+' : ''}${dec(v.above, 1)}`, 'Mål stoppade']]
-              ).map(([big, small]) => <span key={small}><b className="num"><CountUp text={big} dur={700} /></b><small>{small}</small></span>)}
-            </div>
-            <div className={styles.steps}><b className="num">{i + 1} / {videos.length}</b><span><RoundButton icon="left" label="Föregående" onClick={() => pick(i - 1)} /><RoundButton icon="right" label="Nästa" onClick={() => pick(i + 1)} /></span></div>
+            <LeaderCard lie={narrow} p={{ id: v.pid || '', name: v.name, team: v.team, pos: v.kind === 'night' ? 'GK' : who?.pos || '', num: who?.num }} {...(v.kind === 'goal'
+              ? { value: chance(v.shot.xg), label: 'Chans', facts: [['Avstånd', `${dec(metres(v.shot), 1)} m`], v.score ? [v.gwg ? 'Avgörande' : ['Ställning', 'Powerplay', 'Boxplay'][v.shot.str], `${v.score[0]}–${v.score[1]}`] : ['Spelläge', ['5–5', 'PP', 'BP'][v.shot.str]]] as [string, string][] }
+              : { value: String(v.saves), label: 'Räddningar', facts: [['Skott', v.faced], ['Rädd%', dec(v.saves / v.faced * 100, 1)], ['GSAA', `${v.above > 0 ? '+' : ''}${dec(v.above, 1)}`]] as [string, string | number][] })} />
+            <div className={styles.steps}><a className={styles.meta} href={`/match/${v.gid}`}>{versus(v)}<span>{fmtDay(v.date)}</span></a><span><RoundButton icon="left" label="Föregående" onClick={() => pick(i - 1)} /><RoundButton icon="right" label="Nästa" onClick={() => pick(i + 1)} /></span></div>
           </div>
         </section>
         <div className={styles.side}><ol className={styles.strip} ref={strip}>

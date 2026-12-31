@@ -1,5 +1,5 @@
 import type { GoalEvent, Goalie, Season, Skater } from './types'
-import { sum } from './format'
+import { dec, sum } from './format'
 
 // Goalies need this many games to count in the leader lists: 30 % of the most games anyone has played
 export const goalieMinGp = (goalies: Goalie[]) => Math.max(1, Math.round(Math.max(0, ...goalies.map((g) => g.gpi)) * 0.3))
@@ -9,7 +9,11 @@ export const lgSv = (goalies: Goalie[]) => {
   const sv = sum(goalies.map((g) => g.sv)), ga = sum(goalies.map((g) => g.ga))
   return sv / Math.max(1, sv + ga)
 }
-export const gsaa = (g: Goalie, season: Season) => g.sv - (g.sv + g.ga) * lgSv(season.goalies)
+export const gsaa = (g: Pick<Goalie, 'sv' | 'ga'>, season: Season) => g.sv - (g.sv + g.ga) * lgSv(season.goalies)
+
+// One game's goals against per 60 minutes (null without minutes) and saves above average, as text
+export const gaaTxt = (ga: number, toi?: number | null) => (toi ? dec(ga * 3600 / toi, 2) : '–')
+export const gsaaTxt = (sv: number, ga: number, season: Season) => { const v = gsaa({ sv, ga }, season); return (v > 0 ? '+' : '') + dec(v, 1) }
 
 // "Lucas Elvenes" → "L. Elvenes" (phones)
 export const shortName = (n?: string | null) => {

@@ -5,7 +5,7 @@ import { TeamBadge } from '@/components/site/TeamBadge'
 import { useData } from '@/data/context'
 import { fmtDay, oddsTxt, signed } from '@/lib/format'
 import { stakesOf } from '@/lib/stakes'
-import { onCard } from '@/lib/teams'
+import { pairColors } from '@/lib/teams'
 import { isFinal, type Game } from '@/lib/types'
 
 const ASK = { 'Topp 6': 'Chans att nå topp 6', Slutspel: 'Chans att nå slutspel', 'SHL-kval': 'Risk att hamna i SHL-kval' } as const
@@ -13,7 +13,7 @@ const ASK = { 'Topp 6': 'Chans att nå topp 6', Slutspel: 'Chans att nå slutspe
 // The game's page before it starts: the season chance that matters most to each team, today and after a win or a loss here
 export function Stakes({ g }: { g: Game }) {
   const { core, tName } = useData()
-  const list = stakesOf(g, core.sim)
+  const list = stakesOf(g, core.sim), pair = pairColors(g.home, g.away)
   if (!list.length) return null
   return (
     <Panel title="Så mycket betyder matchen">
@@ -21,7 +21,7 @@ export function Stakes({ g }: { g: Game }) {
         {list.map((s) => {
           const now = Math.round(s.now * 100)
           return (
-            <div key={s.code} className={styles.stake} style={{ '--bar': onCard(s.code) } as CSSProperties}>
+            <div key={s.code} className={styles.stake} style={{ '--bar': pair[s.code === g.home ? 0 : 1] } as CSSProperties}>
               <div className={styles.stakeHead}><TeamBadge code={s.code} size="md" /><span><b>{tName(s.code)}</b><small>{ASK[s.kind]}</small></span></div>
               {([['Idag', s.now], ['Vid vinst', s.win], ['Vid förlust', s.loss]] as const).map(([k, v], i) => {
                 const by = Math.round(v * 100) - now

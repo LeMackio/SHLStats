@@ -62,7 +62,7 @@ function Row({ x, d, who }: { x: Item; d: GameDetails; who: ReturnType<typeof us
   }
   const shot = ev && SHOTS.includes(ev.type)
   return (
-    <li className={`${styles.row} ${goal || ev?.goal ? styles.goal : ''} ${shot ? styles.shot : ''}`} style={{ '--c': `var(--${x.side === 'home' ? 'hb' : 'ab'})` } as CSSProperties}>
+    <li className={`${styles.row} ${goal || ev?.goal ? `${styles.goal} on-club` : ''} ${shot ? styles.shot : ''}`} style={{ '--c': `var(--${x.side === 'home' ? 'hb' : 'ab'})` } as CSSProperties}>
       <span className={`${styles.t} num`}>{x.p >= 5 ? `${ev?.n ?? ''}` : x.t}</span>
       <TeamBadge code={d[x.side]} />
       <span className={styles.who}><span>{main}</span><small>{sub}</small></span>

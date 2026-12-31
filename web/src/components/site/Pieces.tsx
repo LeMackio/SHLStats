@@ -361,7 +361,7 @@ export function PlayerCard({ x, link = true }: { x: Card; link?: boolean }) {
   const photo = headshots[x.id]?.[1]
   return (
     <article className="pcard" style={{ '--tc': tColor(x.team) } as React.CSSProperties}>
-      <div className="pc-top pc-hero" style={clubCover(x.team)}>
+      <div className="pc-top pc-hero on-club" style={clubCover(x.team)}>
         <span className="pc-num" aria-hidden="true">{x.num ?? ''}</span>
         {photo && !broken ? <img className="pc-img" src={photo} alt="" onError={() => setBroken(true)} /> : <span className="pc-ini">{initials(x.name)}</span>}
         <div className="pc-war"><span className="lbl">Påverkan</span><span className="big num">{Math.round(x.impact * 100)}%</span></div>
