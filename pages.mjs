@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { logoArt } from './web/src/lib/logo.ts';
-import { coverColor, needsRim, pairFills } from './web/src/lib/teams.ts';
+import { coverColor, pairFills, rimOf } from './web/src/lib/teams.ts';
 
 const SITE = 'https://shlstats.net';
 const { Resvg } = createRequire(new URL('./web/package.json', import.meta.url))('@resvg/resvg-js');
@@ -19,14 +19,15 @@ const n = (x, one, many) => `${x} ${x === 1 ? one : many}`;
 // ---------- Preview pictures, 1200 x 630 ----------
 const W = 1200, H = 630;
 const svgUri = (file) => `data:image/svg+xml;base64,${readFileSync(file).toString('base64')}`;
-// on: the colour behind it. A crest that would sink into it gets a thin white outline, as on the site
-const RIM = '<filter id="rim" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="grown"/><feFlood flood-color="#fff"/><feComposite in2="grown" operator="in" result="white"/><feMerge><feMergeNode in="white"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
-const crest = (code, cx, cy, size, on) => (existsSync(`site/data/logos/${code}.svg`) ? `<image href="${svgUri(`site/data/logos/${code}.svg`)}" x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}"${on && needsRim(code, on) ? ' filter="url(#rim)"' : ''}/>` : '');
+// on: the colour behind it. A crest that would sink into it gets a thin outline, as on the site
+const rimFilter = (id, color) => `<filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="grown"/><feFlood flood-color="${color}"/><feComposite in2="grown" operator="in" result="edge"/><feMerge><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+const RIMS = rimFilter('rim', '#fff') + rimFilter('rim-dark', '#000');
+const crest = (code, cx, cy, size, on) => (existsSync(`site/data/logos/${code}.svg`) ? `<image href="${svgUri(`site/data/logos/${code}.svg`)}" x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}"${on && rimOf(code, on) ? ` filter="url(#${rimOf(code, on)})"` : ''}/>` : '');
 const text = (s, x, y, size) => `<text x="${x}" y="${y}" font-size="${size}" fill="#fff" text-anchor="middle" letter-spacing="${-size * 0.03}">${esc(s)}</text>`;
 // Drawn once: the same picture is taken from cache/og the next time
 const used = new Set();
 function picture(name, body) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Space Grotesk" font-weight="700">${body.includes('#rim') ? RIM : ''}${body}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Space Grotesk" font-weight="700">${body.includes('#rim') ? RIMS : ''}${body}</svg>`;
   const key = `${createHash('sha1').update(svg).digest('hex').slice(0, 16)}.png`, file = `cache/og/${key}`;
   if (!existsSync(file)) writeFileSync(file, new Resvg(svg, { fitTo: { mode: 'width', value: W }, font: { fontFiles: [FONT], loadSystemFonts: false, defaultFontFamily: 'Space Grotesk' } }).render().asPng());
   used.add(key);

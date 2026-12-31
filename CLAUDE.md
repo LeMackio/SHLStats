@@ -50,7 +50,7 @@ Fan site with stats for the Swedish Hockey League, live at https://shlstats.net.
   a player). On a card use `onCard`, and for two teams `pairColors`: the same colours as in the headers (a navy is raised just enough to show on a dark card).
   Two clubs keep their main colours if they can be told apart, two reds included; otherwise one takes another colour from its logo, and never grey: black.
   Brynäs against Skellefteå is black against yellow with plain white text on both. Never put a contour round text or bars: the owner turned it down.
-- A crest that would sink into the club colour behind it (Färjestad's, not Djurgården's) gets a thin white outline that follows its shape. `needsRim`
+- A crest that would sink into the club colour behind it (Färjestad's, not Djurgården's) gets a thin outline that follows its shape: white, or black on yellow. `rimOf`
   decides from the colour of the crest's edge; a surface in club colour only wraps its badges in `Surface` (`TeamBadge.tsx`).
 - A player's page has no header in club colour: the tabs are on top, then the player card on the left, level with the other cards.
 - Headings, names and figures are Space Grotesk in sentence case; other text is Inter. Archivo is only the number on player cards.

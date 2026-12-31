@@ -16,7 +16,7 @@ import { dec, fmtDay, mmss, oddsTxt, POS_SHORT, pctTxt, signed, sum } from '@/li
 import { ordinal } from '@/lib/game'
 import { NAT } from '@/lib/nat'
 import { usePageTitle } from '@/lib/pageTitle'
-import { coverColor, needsRim } from '@/lib/teams'
+import { coverColor, rimOf } from '@/lib/teams'
 import { useClubAccent } from '@/lib/useClubAccent'
 import { useNarrow } from '@/lib/useNarrow'
 import { isFinal, type TeamLine, type ClubHistory, type Game, type GoalClip, type Skater, type TeamNews, type TeamsData } from '@/lib/types'
@@ -51,7 +51,7 @@ export function LagPage({ code, tab: want }: { code: string; tab: string }) {
   for (const g of teamGames) if (g.home === code && g.arena) arenaCount[g.arena] = (arenaCount[g.arena] || 0) + 1
   const arenas = Object.keys(arenaCount).sort((a, b) => arenaCount[b] - arenaCount[a])
 
-  const logoCls = 'ref-logo' + (needsRim(code, coverColor(code)) ? ' rim' : '')
+  const logoCls = ['ref-logo', rimOf(code, coverColor(code))].join(' ')
 
   return (
     <>

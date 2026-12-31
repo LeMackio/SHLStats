@@ -43,7 +43,7 @@
 /* Wide (a tablet, the unfolded phone): the games beside the players */
 @container (min-width: 500px) {
   .split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 10px; align-items: center; }
-  .top { margin: 0; }
+  .top { margin: 0; } .top a { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; padding-inline: 6px; } .top :global(.av) { width: 30px; height: 30px; }
 }
 .split { display: flex; flex: 1; flex-direction: column; gap: 14px; }
 @container (min-width: 500px) { .split { display: grid; } }

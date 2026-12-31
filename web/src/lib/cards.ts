@@ -34,7 +34,7 @@ const IMPACT_W: Record<'F' | 'D', Record<string, number>> = {
 export const MIN_GP = 10
 // Goalies get their own card: save %, saves above an average goalie, goals against, shutouts, wins and workload
 const GK_METRICS: Metric[] = [
-  { k: 'svp', label: 'Räddningsprocent', f: (x) => (x as Acc).sv / Math.max(1, (x as Acc).sv + (x as Acc).ga) },
+  { k: 'svp', label: 'Rädd%', f: (x) => (x as Acc).sv / Math.max(1, (x as Acc).sv + (x as Acc).ga) },
   { k: 'gsaa', label: 'Räddat över snittet', f: (x) => (x as Acc).gsaa / Math.max(1, (x as Acc).mins) * 60 },
   { k: 'gaa', label: 'Få insläppta', f: (x) => -(x as Acc).ga / Math.max(1, (x as Acc).mins) * 60 },
   { k: 'so', label: 'Nollor', f: (x) => (x as Acc).so / Math.max(1, x.gp) },

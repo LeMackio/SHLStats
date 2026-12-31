@@ -590,11 +590,12 @@ table.t td > .teamlink { vertical-align: middle; }
 .coaches b { font: 600 15px/1.2 var(--display); }
 .coaches span:last-child { color: var(--muted); font-size: 13.5px; }
 
-/* ---------- A crest that would sink into the club colour behind it (needsRim): a thin white outline that follows its shape ---------- */
-.tb.rim img, .ref .ref-photo.ref-photo.rim {
-  --rim: 1px;
-  filter: drop-shadow(var(--rim) 0 0 #fff) drop-shadow(calc(var(--rim) * -1) 0 0 #fff) drop-shadow(0 var(--rim) 0 #fff) drop-shadow(0 calc(var(--rim) * -1) 0 #fff);
+/* ---------- A crest that would sink into the club colour behind it (rimOf): a thin outline that follows its shape, white, or black on yellow ---------- */
+:is(.tb.rim, .tb.rim-dark) img, .ref .ref-photo.ref-photo.rim {
+  --rim-c: #fff;
+  filter: drop-shadow(0 0 .45px var(--rim-c)) drop-shadow(0 0 .45px var(--rim-c)) drop-shadow(0 0 .45px var(--rim-c)) drop-shadow(0 0 .45px var(--rim-c));
 }
+.tb.rim-dark img { --rim-c: #000; }
 /* The crest's outline in a yellow half (Brynäs against Skellefteå): yellow would vanish there */
 .mbg-side.on-yellow .ref-mark-svg { color: #000; }
 /* A goalie's games on phones: the two numbers wrap as wholes */

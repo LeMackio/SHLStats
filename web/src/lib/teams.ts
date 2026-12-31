@@ -46,10 +46,11 @@ const covers = (code: string) => (TC[code] || [NONE]).filter((c) => inkOn(c) ===
 export const coverColor = (code: string) => (covers(code)[0] || NONE).replace('#000000', BLACK)
 // The crest drawn as outlines on it: a light tint of the club's colour, or the yellow itself on black
 export const outlineOf = (code: string) => (inkOn(tColor(code)) === '#ffffff' ? mixHex(tColor(code), '#ffffff', 0.45) : tColor(code))
-// The colours of the crests' outer edge that some background here can swallow, read from the logos. A crest gets a thin white outline
-// only on a colour like its own edge: Färjestad's green on green, but not Djurgården's gold on blue.
+// The colours of the crests' outer edge that some background here can swallow, read from the logos. A crest gets a thin outline
+// only on a colour like its own edge: Färjestad's green on green, but not Djurgården's gold on blue. White, or black on a light colour (yellow).
 const EDGE: Record<string, string> = { FBK: '#008e52', FHC: '#00573f', HV71: '#002d59', IFB: '#0d5540', LHC: '#002e5f', SAIK: '#fbb906' }
-export const needsRim = (code: string, on: string) => !!EDGE[code] && colorDist(EDGE[code], on) < 90
+export const rimOf = (code: string, on: string): '' | 'rim' | 'rim-dark' =>
+  !EDGE[code] || colorDist(EDGE[code], on) >= 90 ? '' : inkOn(on) === '#ffffff' ? 'rim' : 'rim-dark'
 export const clubCover = (code: string) => ({ '--tc': coverColor(code) }) as CSSProperties
 
 // A yellow half: the crest's outline in it is drawn in black
